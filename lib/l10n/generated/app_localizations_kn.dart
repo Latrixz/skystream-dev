@@ -2587,4 +2587,17 @@ class AppLocalizationsKn extends AppLocalizations {
   String syncFailed(String error) {
     return 'ಸಿಂಕ್ ಆಗಲಿಲ್ಲ: $error';
   }
+
+  @override
+  String get syncDevicesTitle => 'ಈ ಸಿಂಕ್‌ನಲ್ಲಿರುವ ಸಾಧನಗಳು';
+
+  @override
+  String get syncDevicesNote =>
+      'ಯಾವ ಸಾಧನವೂ ಮುಖ್ಯವಲ್ಲ: ಇವುಗಳಲ್ಲಿ ಯಾವುದಾದರೂ ಹೊಸ ಸಾಧನ ಸೇರಿಸಬಹುದು ಅಥವಾ ಸಿಂಕ್ ನಿಲ್ಲಿಸಬಹುದು.';
+
+  @override
+  String get syncThisDevice => 'ಈ ಸಾಧನ';
+
+  @override
+  String get syncForget => 'ಪಟ್ಟಿಯಿಂದ ತೆಗೆದುಹಾಕಿ';
 }

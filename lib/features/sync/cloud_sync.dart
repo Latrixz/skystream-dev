@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/widgets.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:http/http.dart' as http;
@@ -58,6 +60,44 @@ class CloudSync {
 
   String? lastError;
 
+  /// This device, as the others list it.
+  String get deviceId {
+    var id = _meta?.get('deviceId') as String?;
+    if (id == null) {
+      id = List.generate(
+        16,
+        (_) => _alphabet[Random.secure().nextInt(_alphabet.length)],
+      ).join();
+      _meta?.put('deviceId', id);
+    }
+    return id;
+  }
+
+  String deviceName = 'Device';
+
+  static Future<String> _nameOfThisDevice() async {
+    final info = DeviceInfoPlugin();
+    try {
+      if (Platform.isAndroid) {
+        final a = await info.androidInfo;
+        final tv =
+            a.systemFeatures.contains('android.software.leanback') ||
+            a.systemFeatures.contains('android.hardware.type.television');
+        final model = '${a.manufacturer} ${a.model}'.trim();
+        return '${tv ? 'Android TV' : 'Android'} · $model';
+      }
+      if (Platform.isMacOS)
+        return 'Mac · ${(await info.macOsInfo).computerName}';
+      if (Platform.isWindows) {
+        return 'Windows · ${(await info.windowsInfo).computerName}';
+      }
+      if (Platform.isIOS) return 'iPhone · ${(await info.iosInfo).name}';
+      if (Platform.isLinux)
+        return 'Linux · ${(await info.linuxInfo).prettyName}';
+    } catch (_) {}
+    return 'Device';
+  }
+
   @visibleForTesting
   set client(http.Client c) => _client = c;
 
@@ -83,6 +123,7 @@ class CloudSync {
     _library = library;
     _onHistoryChanged = onHistoryChanged;
     _meta ??= meta ?? await Hive.openBox<dynamic>('sync_box');
+    if (timers) deviceName = await _nameOfThisDevice();
     for (final s in _subs) {
       await s.cancel();
     }
@@ -334,6 +375,40 @@ class CloudSync {
     return v.toString();
   }
 
+  /// The devices in this sync, most recently synced first.
+  Future<List<SyncDevice>> devices() async {
+    final c = code;
+    if (c == null) return const [];
+    final r = await _client.get(
+      Uri.parse('$server/v1/devices'),
+      headers: _auth(c),
+    );
+    if (r.statusCode != 200) throw SyncException('server ${r.statusCode}');
+    final list =
+        (jsonDecode(r.body) as Map<String, dynamic>)['devices'] as List;
+    return [
+      for (final d in list.cast<Map<String, dynamic>>())
+        SyncDevice(
+          id: d['id'] as String,
+          name: Uri.decodeComponent(d['name'] as String),
+          lastSeen: DateTime.fromMillisecondsSinceEpoch(
+            (d['lastSeen'] as num).toInt(),
+          ),
+          isThis: d['id'] == deviceId,
+        ),
+    ];
+  }
+
+  /// Takes a device off the list (it reappears if it syncs again).
+  Future<void> forgetDevice(String id) async {
+    final c = code;
+    if (c == null) return;
+    await _client.delete(
+      Uri.parse('$server/v1/devices/$id'),
+      headers: _auth(c),
+    );
+  }
+
   // --- Pairing a device by PIN (no code typed on a TV remote) ---
 
   /// A PIN for this device to show; another device enters it.
@@ -364,6 +439,19 @@ class CloudSync {
     );
     return r.statusCode == 200;
   }
+}
+
+class SyncDevice {
+  const SyncDevice({
+    required this.id,
+    required this.name,
+    required this.lastSeen,
+    required this.isThis,
+  });
+  final String id;
+  final String name;
+  final DateTime lastSeen;
+  final bool isThis;
 }
 
 class SyncException implements Exception {

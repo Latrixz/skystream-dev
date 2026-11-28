@@ -2572,4 +2572,17 @@ class AppLocalizationsHi extends AppLocalizations {
   String syncFailed(String error) {
     return 'सिंक नहीं हो सका: $error';
   }
+
+  @override
+  String get syncDevicesTitle => 'इस सिंक में डिवाइस';
+
+  @override
+  String get syncDevicesNote =>
+      'कोई डिवाइस मुख्य नहीं है: इनमें से कोई भी नया डिवाइस जोड़ सकता है या सिंक बंद कर सकता है।';
+
+  @override
+  String get syncThisDevice => 'यह डिवाइस';
+
+  @override
+  String get syncForget => 'सूची से हटाएँ';
 }

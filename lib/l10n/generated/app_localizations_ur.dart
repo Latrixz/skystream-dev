@@ -2582,4 +2582,17 @@ class AppLocalizationsUr extends AppLocalizations {
   String syncFailed(String error) {
     return 'Couldn\'t sync: $error';
   }
+
+  @override
+  String get syncDevicesTitle => 'Devices in this sync';
+
+  @override
+  String get syncDevicesNote =>
+      'No device is the main one: any of them can add another device or stop syncing.';
+
+  @override
+  String get syncThisDevice => 'This device';
+
+  @override
+  String get syncForget => 'Remove from list';
 }

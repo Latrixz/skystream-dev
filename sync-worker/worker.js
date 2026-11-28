@@ -32,6 +32,17 @@ function codeFrom(request) {
   return CODE_RE.test(code) ? code : null;
 }
 
+// The device asking, recorded so every device can list the others.
+function seen(env, space, request) {
+  const id = (request.headers.get('x-device-id') || '').slice(0, 40);
+  if (!/^[A-Za-z0-9_-]{8,40}$/.test(id)) return null;
+  const name = (request.headers.get('x-device-name') || 'Device').slice(0, 60);
+  return env.DB.prepare(
+    `INSERT INTO devices (space, id, name, last_seen) VALUES (?, ?, ?, ?)
+     ON CONFLICT (space, id) DO UPDATE SET name = excluded.name, last_seen = excluded.last_seen`,
+  ).bind(space, id, name, Date.now());
+}
+
 async function existing(env, space) {
   return env.DB.prepare('SELECT seq FROM spaces WHERE space = ?').bind(space).first();
 }
@@ -43,8 +54,8 @@ async function handle(request, env) {
     return new Response(null, {
       headers: {
         'access-control-allow-origin': '*',
-        'access-control-allow-headers': 'authorization, content-type',
-        'access-control-allow-methods': 'GET, POST, OPTIONS',
+        'access-control-allow-headers': 'authorization, content-type, x-device-id, x-device-name',
+        'access-control-allow-methods': 'GET, POST, DELETE, OPTIONS',
       },
     });
   }
@@ -69,6 +80,8 @@ async function handle(request, env) {
     const space = await spaceOf(code);
     const row = await existing(env, space);
     if (!row) return json({ error: 'unknown code' }, 404);
+    const mark = seen(env, space, request);
+    if (mark) await mark.run();
     const since = Number(url.searchParams.get('since') || 0) || 0;
     const { results } = await env.DB.prepare(
       'SELECT kind, k, updated_at, deleted, data, seq FROM entries WHERE space = ? AND seq > ? ORDER BY seq LIMIT 5000',
@@ -102,6 +115,8 @@ async function handle(request, env) {
     const entries = Array.isArray(body?.entries) ? body.entries : [];
     if (entries.length > MAX_ENTRIES) return json({ error: 'too many' }, 413);
     const stmts = [env.DB.prepare('UPDATE spaces SET seq = seq + 1 WHERE space = ?').bind(space)];
+    const mark = seen(env, space, request);
+    if (mark) stmts.push(mark);
     for (const e of entries) {
       if (!KINDS.has(e?.kind) || typeof e.key !== 'string' || e.key.length > 600) continue;
       const updatedAt = Number(e.updatedAt) || 0;
@@ -119,6 +134,27 @@ async function handle(request, env) {
       );
     }
     await env.DB.batch(stmts);
+    return json({ ok: true });
+  }
+
+  // The devices in a space, most recent first; DELETE /v1/devices/<id> removes one from the list.
+  if (path === '/v1/devices' && request.method === 'GET') {
+    const code = codeFrom(request);
+    if (!code) return json({ error: 'bad code' }, 400);
+    const space = await spaceOf(code);
+    if (!(await existing(env, space))) return json({ error: 'unknown code' }, 404);
+    const { results } = await env.DB.prepare(
+      'SELECT id, name, last_seen FROM devices WHERE space = ? ORDER BY last_seen DESC LIMIT 50',
+    )
+      .bind(space)
+      .all();
+    return json({ devices: results.map((r) => ({ id: r.id, name: r.name, lastSeen: r.last_seen })) });
+  }
+  const dev = path.match(/^\/v1\/devices\/([A-Za-z0-9_-]{8,40})$/);
+  if (dev && request.method === 'DELETE') {
+    const code = codeFrom(request);
+    if (!code) return json({ error: 'bad code' }, 400);
+    await env.DB.prepare('DELETE FROM devices WHERE space = ? AND id = ?').bind(await spaceOf(code), dev[1]).run();
     return json({ ok: true });
   }
 

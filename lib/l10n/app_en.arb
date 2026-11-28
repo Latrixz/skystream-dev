@@ -1932,5 +1932,9 @@
   "syncPinNotFound": "That PIN wasn't found or has expired.",
   "syncStop": "Stop syncing on this device",
   "syncFailed": "Couldn't sync: {error}",
-  "@syncFailed": {"placeholders": {"error": {"type": "String"}}}
+  "@syncFailed": {"placeholders": {"error": {"type": "String"}}},
+  "syncDevicesTitle": "Devices in this sync",
+  "syncDevicesNote": "No device is the main one: any of them can add another device or stop syncing.",
+  "syncThisDevice": "This device",
+  "syncForget": "Remove from list"
 }

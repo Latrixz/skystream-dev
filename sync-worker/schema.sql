@@ -19,3 +19,10 @@ CREATE TABLE IF NOT EXISTS pairings (
   code TEXT,
   expires_at INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS devices (
+  space TEXT NOT NULL,
+  id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  last_seen INTEGER NOT NULL,
+  PRIMARY KEY (space, id)
+);

@@ -4505,6 +4505,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t sync: {error}'**
   String syncFailed(String error);
+
+  /// No description provided for @syncDevicesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices in this sync'**
+  String get syncDevicesTitle;
+
+  /// No description provided for @syncDevicesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'No device is the main one: any of them can add another device or stop syncing.'**
+  String get syncDevicesNote;
+
+  /// No description provided for @syncThisDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get syncThisDevice;
+
+  /// No description provided for @syncForget.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from list'**
+  String get syncForget;
 }
 
 class _AppLocalizationsDelegate

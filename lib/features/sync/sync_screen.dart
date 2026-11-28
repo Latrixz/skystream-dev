@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../l10n/generated/app_localizations.dart';
+import '../../shared/focus/text_field_keys.dart';
 import 'cloud_sync.dart';
 
 /// Settings > Sync: start or join a sync, pair a TV by PIN, see the code.
@@ -19,6 +20,9 @@ class _SyncScreenState extends State<SyncScreen> {
   final _sync = CloudSync.instance;
   final _codeField = TextEditingController();
   final _pinField = TextEditingController();
+  late final _codeFocus = FocusNode(onKeyEvent: _keysFor(_codeField));
+  late final _pinFocus = FocusNode(onKeyEvent: _keysFor(_pinField));
+  List<SyncDevice>? _devices;
   bool _busy = false;
   String? _message;
   String? _pin;
@@ -28,6 +32,38 @@ class _SyncScreenState extends State<SyncScreen> {
   void initState() {
     super.initState();
     _sync.status.addListener(_changed);
+    _loadDevices();
+  }
+
+  /// A remote's arrows leave the field: up/down always, right at the end of
+  /// the text (to the button beside it).
+  FocusOnKeyEventCallback _keysFor(TextEditingController c) => (node, event) {
+    if ((event is KeyDownEvent || event is KeyRepeatEvent) &&
+        event.logicalKey == LogicalKeyboardKey.arrowRight &&
+        c.selection.isCollapsed &&
+        c.selection.baseOffset >= c.text.length &&
+        !deferToSoftKeyboard(node)) {
+      node.focusInDirection(TraversalDirection.right);
+      return KeyEventResult.handled;
+    }
+    return remoteTextFieldKeys(node, event);
+  };
+
+  Future<void> _loadDevices() async {
+    if (!_sync.enabled) return;
+    try {
+      final list = await _sync.devices();
+      if (mounted) setState(() => _devices = list);
+    } catch (_) {}
+  }
+
+  String _when(DateTime t) {
+    final now = DateTime.now();
+    final sameDay =
+        t.year == now.year && t.month == now.month && t.day == now.day;
+    final time = TimeOfDay.fromDateTime(t).format(context);
+    if (sameDay) return time;
+    return '${MaterialLocalizations.of(context).formatShortDate(t)} $time';
   }
 
   @override
@@ -36,11 +72,15 @@ class _SyncScreenState extends State<SyncScreen> {
     _pinPoll?.cancel();
     _codeField.dispose();
     _pinField.dispose();
+    _codeFocus.dispose();
+    _pinFocus.dispose();
     super.dispose();
   }
 
   void _changed() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() {});
+    if (_sync.enabled && _devices == null) _loadDevices();
   }
 
   Future<void> _run(Future<void> Function() action) async {
@@ -87,7 +127,11 @@ class _SyncScreenState extends State<SyncScreen> {
   Future<void> _addDevice(AppLocalizations l10n) => _run(() async {
     final ok = await _sync.approvePin(_pinField.text);
     _message = ok ? l10n.syncDeviceAdded : l10n.syncPinNotFound;
-    if (ok) _pinField.clear();
+    if (ok) {
+      _pinField.clear();
+      // The new device appears once it has synced.
+      Future<void>.delayed(const Duration(seconds: 8), _loadDevices);
+    }
   });
 
   @override
@@ -113,7 +157,11 @@ class _SyncScreenState extends State<SyncScreen> {
             Expanded(
               child: TextField(
                 controller: _codeField,
+                focusNode: _codeFocus,
                 textCapitalization: TextCapitalization.characters,
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9-]')),
+                ],
                 decoration: InputDecoration(
                   hintText: l10n.syncCodeHint,
                   border: const OutlineInputBorder(),
@@ -210,10 +258,47 @@ class _SyncScreenState extends State<SyncScreen> {
           alignment: Alignment.centerLeft,
           child: FilledButton(
             autofocus: true,
-            onPressed: _busy ? null : () => _run(_sync.sync),
+            onPressed: _busy
+                ? null
+                : () => _run(() async {
+                    await _sync.sync();
+                    await _loadDevices();
+                  }),
             child: Text(l10n.syncNow),
           ),
         ),
+        const SizedBox(height: 28),
+        Text(l10n.syncDevicesTitle, style: theme.textTheme.titleMedium),
+        const SizedBox(height: 4),
+        Text(l10n.syncDevicesNote, style: theme.textTheme.bodySmall),
+        const SizedBox(height: 8),
+        for (final d in _devices ?? const <SyncDevice>[])
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(
+              d.name.startsWith('Android TV')
+                  ? Icons.tv_rounded
+                  : d.name.startsWith('Android') || d.name.startsWith('iPhone')
+                  ? Icons.smartphone_rounded
+                  : Icons.computer_rounded,
+            ),
+            title: Text(d.name),
+            subtitle: Text(
+              d.isThis
+                  ? '${l10n.syncThisDevice} · ${_when(d.lastSeen)}'
+                  : _when(d.lastSeen),
+            ),
+            trailing: d.isThis
+                ? null
+                : IconButton(
+                    tooltip: l10n.syncForget,
+                    icon: const Icon(Icons.close_rounded),
+                    onPressed: () async {
+                      await _sync.forgetDevice(d.id);
+                      await _loadDevices();
+                    },
+                  ),
+          ),
         const SizedBox(height: 28),
         Text(l10n.syncAddDevice, style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
@@ -225,7 +310,9 @@ class _SyncScreenState extends State<SyncScreen> {
               width: 180,
               child: TextField(
                 controller: _pinField,
+                focusNode: _pinFocus,
                 keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 maxLength: 6,
                 decoration: InputDecoration(
                   hintText: l10n.syncPinHint,
