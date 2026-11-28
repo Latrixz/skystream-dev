@@ -227,6 +227,7 @@ void main() {
               _InMemorySettings(storage),
             ),
             appThemeModeProvider.overrideWithValue(ThemeMode.dark),
+            appThemeSelectionProvider.overrideWithValue(AppThemeChoice.dark),
             generalSettingsProvider.overrideWithValue(const GeneralSettings()),
             appVersionProvider.overrideWith((ref) async => '1.0.0 +1'),
             cacheSizeProvider.overrideWith((ref) async => 0),

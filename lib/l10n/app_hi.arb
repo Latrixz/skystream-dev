@@ -738,5 +738,6 @@
   "volumeLevellingOff": "बंद - हर वीडियो अपनी आवाज़ में चलता है",
   "cloudStreamRepoLinkTitle": "यह रिपॉज़िटरी जोड़ें?",
   "cloudStreamRepoLinkMessage": "एक लिंक इस CloudStream रिपॉज़िटरी को जोड़ना चाहता है। केवल उन्हीं रिपॉज़िटरी को जोड़ें जिन पर आपको भरोसा है: उनके एक्सटेंशन ऐप के अंदर चलते हैं।",
-  "cloudStreamRepoLinkAlreadyAdded": "{name} पहले से जोड़ा हुआ है"
+  "cloudStreamRepoLinkAlreadyAdded": "{name} पहले से जोड़ा हुआ है",
+  "pink": "गुलाबी"
 }

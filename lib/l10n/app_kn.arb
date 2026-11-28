@@ -738,5 +738,6 @@
   "volumeLevellingOff": "ಆಫ್ - ಪ್ರತಿ ವೀಡಿಯೊ ತನ್ನದೇ ಧ್ವನಿಯಲ್ಲಿ ಪ್ಲೇ ಆಗುತ್ತದೆ",
   "cloudStreamRepoLinkTitle": "ಈ ರೆಪೊಸಿಟರಿ ಸೇರಿಸಬೇಕೇ?",
   "cloudStreamRepoLinkMessage": "ಒಂದು ಲಿಂಕ್ ಈ CloudStream ರೆಪೊಸಿಟರಿಯನ್ನು ಸೇರಿಸಲು ಕೇಳುತ್ತಿದೆ. ನೀವು ನಂಬುವ ರೆಪೊಸಿಟರಿಗಳನ್ನು ಮಾತ್ರ ಸೇರಿಸಿ: ಅವುಗಳ ಎಕ್ಸ್‌ಟೆನ್ಶನ್‌ಗಳು ಆ್ಯಪ್‌ನೊಳಗೆ ಚಲಿಸುತ್ತವೆ.",
-  "cloudStreamRepoLinkAlreadyAdded": "{name} ಈಗಾಗಲೇ ಸೇರಿಸಲಾಗಿದೆ"
+  "cloudStreamRepoLinkAlreadyAdded": "{name} ಈಗಾಗಲೇ ಸೇರಿಸಲಾಗಿದೆ",
+  "pink": "ಗುಲಾಬಿ"
 }

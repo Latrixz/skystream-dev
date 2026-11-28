@@ -288,6 +288,7 @@ void main() {
       expect((await _get(before)).status, 200);
 
       await proxy.debugKillSocket();
+      proxy.debugMarkStale(); // as after the app went to the background
       await Future<void>.delayed(const Duration(milliseconds: 50));
 
       await proxy.startServer();

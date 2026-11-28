@@ -225,7 +225,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get light => 'ಲೈಟ್';
 
   @override
-  String get pink => 'Pink';
+  String get pink => 'ಗುಲಾಬಿ';
 
   @override
   String get later => 'ನಂತರ';

@@ -5,6 +5,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 
 import '../media/cenc.dart';
 import '../media/dash_manifest.dart';
@@ -127,7 +128,12 @@ class LocalProxyService {
     // background (iOS does when it suspends the app), and every source then
     // failed until the app was force-quit. A server that no longer answers
     // is replaced.
-    if (_server != null && await _answers()) return;
+    _watchLifecycle();
+    if (_server != null && (!_mayBeStale || await _answers())) {
+      _mayBeStale = false;
+      return;
+    }
+    _mayBeStale = false;
     if (_server != null) {
       try {
         await _server!.close(force: true);
@@ -163,6 +169,27 @@ class LocalProxyService {
   /// this service unaware (tests).
   @visibleForTesting
   Future<void> debugKillSocket() async => _server?.close(force: true);
+
+  /// Set when the app goes to the background, the only time the system
+  /// closes the socket; the next start then checks the server still answers.
+  bool _mayBeStale = false;
+  AppLifecycleListener? _lifecycle;
+
+  void _watchLifecycle() {
+    if (_lifecycle != null) return;
+    try {
+      _lifecycle = AppLifecycleListener(
+        onHide: () => _mayBeStale = true,
+        onPause: () => _mayBeStale = true,
+      );
+    } catch (_) {
+      // No widgets binding (plain Dart tests): nothing suspends the app.
+    }
+  }
+
+  /// Marks the server for a check on the next start (tests).
+  @visibleForTesting
+  void debugMarkStale() => _mayBeStale = true;
 
   /// Whether the running server still accepts a connection.
   Future<bool> _answers() async {

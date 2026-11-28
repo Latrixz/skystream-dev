@@ -224,7 +224,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get light => 'लाइट';
 
   @override
-  String get pink => 'Pink';
+  String get pink => 'गुलाबी';
 
   @override
   String get later => 'बाद में';

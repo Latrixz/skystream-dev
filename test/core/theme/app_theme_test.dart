@@ -50,10 +50,11 @@ void main() {
     /// the nearest of these.
     const shippedWeights = {400, 500, 600, 700, 800, 900};
 
-    test('both themes typeset in the bundled family', () {
+    test('every theme typesets in the bundled family', () {
       for (final theme in [
         AppTheme.createDarkTheme(null),
         AppTheme.createLightTheme(null),
+        AppTheme.createPinkTheme(),
       ]) {
         final styles = <String, TextStyle?>{
           'displayLarge': theme.textTheme.displayLarge,
@@ -251,6 +252,7 @@ void main() {
     for (final (name, theme) in [
       ('dark', AppTheme.createDarkTheme(null)),
       ('light', AppTheme.createLightTheme(null)),
+      ('pink', AppTheme.createPinkTheme()),
     ]) {
       test('$name bodySmall clears AA on every surface it lands on', () {
         final style = theme.textTheme.bodySmall!;

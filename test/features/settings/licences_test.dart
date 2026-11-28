@@ -53,6 +53,7 @@ void main() {
             SettingsRepository(storage),
           ),
           appThemeModeProvider.overrideWithValue(ThemeMode.dark),
+          appThemeSelectionProvider.overrideWithValue(AppThemeChoice.dark),
           generalSettingsProvider.overrideWithValue(const GeneralSettings()),
           appVersionProvider.overrideWith((ref) async => '2.8.1 +1'),
           cacheSizeProvider.overrideWith((ref) async => 0),

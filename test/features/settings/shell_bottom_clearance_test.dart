@@ -118,6 +118,7 @@ void main() {
           notificationServiceProvider.overrideWithValue(NotificationService()),
           trackingAuthProvider.overrideWith(_SignedOutTrackers.new),
           appThemeModeProvider.overrideWithValue(ThemeMode.dark),
+          appThemeSelectionProvider.overrideWithValue(AppThemeChoice.dark),
           generalSettingsProvider.overrideWithValue(const GeneralSettings()),
           playerSettingsProvider.overrideWithBuild(
             (_, _) => const PlayerSettings(),
