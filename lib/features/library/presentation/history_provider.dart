@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/storage/history_repository.dart';
 import '../../../../core/domain/entity/multimedia_item.dart';
 import '../../settings/presentation/general_settings_provider.dart';
+import '../../sync/cloud_sync.dart';
 
 export '../../../../core/storage/history_repository.dart' show HistoryItem;
 
@@ -12,6 +13,11 @@ part 'history_provider.g.dart';
 class WatchHistory extends _$WatchHistory {
   @override
   List<HistoryItem> build() {
+    void onRemote() => refresh();
+    CloudSync.instance.remoteChanges.addListener(onRemote);
+    ref.onDispose(
+      () => CloudSync.instance.remoteChanges.removeListener(onRemote),
+    );
     final repository = ref.watch(historyRepositoryProvider);
     return latestPerTitle(repository.getWatchHistory());
   }
@@ -116,9 +122,13 @@ List<HistoryItem> latestPerTitle(List<HistoryItem> history) {
 /// A title as sources write it differently: case, punctuation and a trailing
 /// year aside ("Love in Disguise (2026)" and "Love in Disguise" are one).
 String historyTitleKey(String title) {
-  final noYear = title.replaceAll(RegExp(r'\s*[(\[]\s*(19|20)\d\d\s*[)\]]\s*$'), '');
-  final key = noYear
-      .toLowerCase()
-      .replaceAll(RegExp(r'[^\p{L}\p{N}]', unicode: true), '');
+  final noYear = title.replaceAll(
+    RegExp(r'\s*[(\[]\s*(19|20)\d\d\s*[)\]]\s*$'),
+    '',
+  );
+  final key = noYear.toLowerCase().replaceAll(
+    RegExp(r'[^\p{L}\p{N}]', unicode: true),
+    '',
+  );
   return key.isEmpty ? title : key;
 }

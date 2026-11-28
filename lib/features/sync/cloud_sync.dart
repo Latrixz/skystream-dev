@@ -1,0 +1,356 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:flutter/widgets.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import 'package:http/http.dart' as http;
+
+import '../../core/storage/storage_service.dart';
+
+/// Continue Watching and bookmarks, kept in step across a person's devices.
+///
+/// Devices that share a sync code share a space on the sync server
+/// (sync-worker/ in this repo). Each history or bookmark entry is synced on
+/// its own, newest change winning; deletions travel as tombstones. The code is
+/// the only credential, so it is shown only on the device's own Sync screen.
+class CloudSync {
+  CloudSync._();
+  static final CloudSync instance = CloudSync._();
+
+  /// A separate instance, for tests that play two devices.
+  @visibleForTesting
+  CloudSync.forTest();
+
+  static const String server = 'https://skystream-sync.airroom.workers.dev';
+  static const String _alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  static const Duration _debounce = Duration(seconds: 15);
+  static const Duration _every = Duration(minutes: 1);
+
+  /// Bumped after changes from other devices were written locally.
+  final ValueNotifier<int> remoteChanges = ValueNotifier<int>(0);
+
+  /// Bumped when the code, last sync or error changed (for the Sync screen).
+  final ValueNotifier<int> status = ValueNotifier<int>(0);
+
+  Box<dynamic>? _history;
+  Box<dynamic>? _library;
+  VoidCallback _onHistoryChanged = () {};
+  Box<dynamic>? _meta;
+  final List<StreamSubscription<BoxEvent>> _subs = [];
+  final Set<String> _suppress = {};
+  Timer? _debounceTimer;
+  Timer? _periodic;
+  AppLifecycleListener? _lifecycle;
+  bool _running = false;
+  bool _again = false;
+  http.Client _client = http.Client();
+
+  String? get code => _meta?.get('code') as String?;
+  bool get enabled => code != null;
+  DateTime? get lastSync {
+    final ms = _meta?.get('lastSync') as int?;
+    return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);
+  }
+
+  String? lastError;
+
+  @visibleForTesting
+  set client(http.Client c) => _client = c;
+
+  Box<dynamic> _box(String kind) => kind == 'h' ? _history! : _library!;
+
+  /// After storage is open. Safe to call again (a restarted app tree).
+  Future<void> start(StorageService storage) => attach(
+    history: storage.historyBoxForSync,
+    library: storage.libraryBoxForSync,
+    meta: null,
+    onHistoryChanged: storage.markHistoryChanged,
+  );
+
+  /// [start] with the boxes given directly (tests pass their own).
+  Future<void> attach({
+    required Box<dynamic> history,
+    required Box<dynamic> library,
+    required Box<dynamic>? meta,
+    required VoidCallback onHistoryChanged,
+    bool timers = true,
+  }) async {
+    _history = history;
+    _library = library;
+    _onHistoryChanged = onHistoryChanged;
+    _meta ??= meta ?? await Hive.openBox<dynamic>('sync_box');
+    for (final s in _subs) {
+      await s.cancel();
+    }
+    _subs
+      ..clear()
+      ..add(_box('h').watch().listen((e) => _onLocal('h', e)))
+      ..add(_box('b').watch().listen((e) => _onLocal('b', e)));
+    if (!timers) return;
+    _lifecycle ??= AppLifecycleListener(
+      onPause: flushSoon,
+      onHide: flushSoon,
+      onResume: () {
+        if (enabled) unawaited(sync());
+      },
+    );
+    _periodic?.cancel();
+    _periodic = Timer.periodic(_every, (_) {
+      if (enabled) unawaited(sync());
+    });
+    if (enabled) unawaited(sync());
+  }
+
+  void _onLocal(String kind, BoxEvent e) {
+    final id = '$kind|${e.key}';
+    if (_suppress.remove(id)) return;
+    if (!enabled) return;
+    _meta!.put('u|$id', DateTime.now().millisecondsSinceEpoch);
+    _addPending({id});
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(_debounce, () => unawaited(sync()));
+  }
+
+  Set<String> get _pending =>
+      ((_meta?.get('pending') as List?) ?? const []).cast<String>().toSet();
+
+  void _addPending(Set<String> ids) =>
+      _meta!.put('pending', {..._pending, ...ids}.toList());
+
+  /// Sync soon, e.g. when the app goes to the background.
+  void flushSoon() {
+    if (!enabled) return;
+    _debounceTimer?.cancel();
+    unawaited(sync());
+  }
+
+  static String newCode() {
+    final r = Random.secure();
+    return List.generate(
+      20,
+      (_) => _alphabet[r.nextInt(_alphabet.length)],
+    ).join();
+  }
+
+  static String normalise(String code) =>
+      code.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
+
+  /// "ABCD-EFGH-JKLM-NPQR-STUV".
+  static String pretty(String code) => [
+    for (var i = 0; i < code.length; i += 4)
+      code.substring(i, min(i + 4, code.length)),
+  ].join('-');
+
+  Map<String, String> _auth(String code) => {
+    'authorization': 'Bearer $code',
+    'content-type': 'application/json',
+  };
+
+  /// Starts a new sync for this device's history and bookmarks.
+  Future<void> create() async {
+    final c = newCode();
+    final r = await _client.post(
+      Uri.parse('$server/v1/spaces'),
+      headers: _auth(c),
+    );
+    if (r.statusCode != 200) throw SyncException('server ${r.statusCode}');
+    await _enable(c);
+  }
+
+  /// Joins the devices that use [rawCode]. Returns false for an unknown code.
+  Future<bool> join(String rawCode) async {
+    final c = normalise(rawCode);
+    if (c.length != 20) return false;
+    final r = await _client.get(
+      Uri.parse('$server/v1/changes?since=0'),
+      headers: _auth(c),
+    );
+    if (r.statusCode == 404 || r.statusCode == 400) return false;
+    if (r.statusCode != 200) throw SyncException('server ${r.statusCode}');
+    await _enable(c);
+    return true;
+  }
+
+  Future<void> _enable(String c) async {
+    await _meta!.putAll({'code': c, 'cursor': 0});
+    // Everything here goes up once; the newer copy of each entry wins.
+    final ids = <String>{};
+    for (final kind in const ['h', 'b']) {
+      final box = _box(kind);
+      for (final key in box.keys) {
+        final id = '$kind|$key';
+        ids.add(id);
+        if (_meta!.get('u|$id') == null) {
+          final v = box.get(key);
+          final ts = kind == 'h' && v is Map
+              ? (v['timestamp'] as int? ?? 1)
+              : 1;
+          await _meta!.put('u|$id', ts);
+        }
+      }
+    }
+    _addPending(ids);
+    status.value++;
+    await sync();
+  }
+
+  /// Stops syncing on this device; what it holds stays.
+  Future<void> stop() async {
+    await _meta!.deleteAll(['code', 'cursor', 'pending', 'lastSync']);
+    lastError = null;
+    status.value++;
+  }
+
+  /// Sends this device's changes, then takes the others'.
+  Future<void> sync() async {
+    final c = code;
+    if (c == null || _history == null) return;
+    if (_running) {
+      _again = true;
+      return;
+    }
+    _running = true;
+    try {
+      do {
+        _again = false;
+        await _push(c);
+        await _pull(c);
+      } while (_again);
+      await _meta!.put('lastSync', DateTime.now().millisecondsSinceEpoch);
+      lastError = null;
+    } catch (e) {
+      lastError = e.toString();
+    } finally {
+      _running = false;
+      status.value++;
+    }
+  }
+
+  Future<void> _push(String c) async {
+    final pending = _pending.toList();
+    for (var i = 0; i < pending.length; i += 400) {
+      final batch = pending.sublist(i, min(i + 400, pending.length));
+      final entries = <Map<String, dynamic>>[];
+      final sent = <String, int>{};
+      for (final id in batch) {
+        final cut = id.indexOf('|');
+        final kind = id.substring(0, cut);
+        final key = id.substring(cut + 1);
+        final box = _box(kind);
+        final value = box.get(key);
+        final updatedAt =
+            _meta!.get('u|$id') as int? ??
+            DateTime.now().millisecondsSinceEpoch;
+        sent[id] = updatedAt;
+        entries.add({
+          'kind': kind,
+          'key': key,
+          'updatedAt': updatedAt,
+          'deleted': value == null,
+          if (value != null) 'data': _jsonSafe(value),
+        });
+      }
+      final r = await _client.post(
+        Uri.parse('$server/v1/push'),
+        headers: _auth(c),
+        body: jsonEncode({'entries': entries}),
+      );
+      if (r.statusCode == 404) {
+        await stop();
+        throw SyncException('unknown code');
+      }
+      if (r.statusCode != 200) throw SyncException('server ${r.statusCode}');
+      // A change made while this was on its way stays pending.
+      final left = _pending
+        ..removeWhere(
+          (id) => sent[id] != null && sent[id] == _meta!.get('u|$id'),
+        );
+      await _meta!.put('pending', left.toList());
+    }
+  }
+
+  Future<void> _pull(String c) async {
+    final since = _meta!.get('cursor') as int? ?? 0;
+    final r = await _client.get(
+      Uri.parse('$server/v1/changes?since=$since'),
+      headers: _auth(c),
+    );
+    if (r.statusCode != 200) throw SyncException('server ${r.statusCode}');
+    final body = jsonDecode(r.body) as Map<String, dynamic>;
+    var changed = false;
+    for (final e in (body['entries'] as List).cast<Map<String, dynamic>>()) {
+      final kind = e['kind'] as String;
+      if (kind != 'h' && kind != 'b') continue;
+      final key = e['key'] as String;
+      final id = '$kind|$key';
+      final theirs = (e['updatedAt'] as num).toInt();
+      final ours = _meta!.get('u|$id') as int? ?? 0;
+      if (theirs <= ours) continue;
+      final box = _box(kind);
+      if (e['deleted'] == true) {
+        if (box.containsKey(key)) {
+          _suppress.add(id);
+          await box.delete(key);
+        }
+      } else {
+        _suppress.add(id);
+        await box.put(key, e['data']);
+      }
+      await _meta!.put('u|$id', theirs);
+      changed = true;
+    }
+    await _meta!.put('cursor', (body['seq'] as num).toInt());
+    if (changed) {
+      _onHistoryChanged();
+      remoteChanges.value++;
+    }
+  }
+
+  static Object? _jsonSafe(Object? v) {
+    if (v is Map) {
+      return {for (final e in v.entries) '${e.key}': _jsonSafe(e.value)};
+    }
+    if (v is List) return v.map(_jsonSafe).toList();
+    if (v == null || v is num || v is String || v is bool) return v;
+    return v.toString();
+  }
+
+  // --- Pairing a device by PIN (no code typed on a TV remote) ---
+
+  /// A PIN for this device to show; another device enters it.
+  Future<String> requestPin() async {
+    final r = await _client.post(Uri.parse('$server/v1/pair'));
+    if (r.statusCode != 200) throw SyncException('server ${r.statusCode}');
+    return (jsonDecode(r.body) as Map<String, dynamic>)['pin'] as String;
+  }
+
+  /// Joins once another device has approved [pin]: true when joined, false
+  /// while waiting, null when the PIN expired.
+  Future<bool?> checkPin(String pin) async {
+    final r = await _client.get(Uri.parse('$server/v1/pair/$pin'));
+    if (r.statusCode == 404) return null;
+    if (r.statusCode != 200) return false;
+    final c = (jsonDecode(r.body) as Map<String, dynamic>)['code'] as String?;
+    if (c == null) return false;
+    return join(c);
+  }
+
+  /// Lets the device showing [pin] join this device's sync.
+  Future<bool> approvePin(String pin) async {
+    final c = code;
+    if (c == null) return false;
+    final r = await _client.post(
+      Uri.parse('$server/v1/pair/${pin.trim()}'),
+      headers: _auth(c),
+    );
+    return r.statusCode == 200;
+  }
+}
+
+class SyncException implements Exception {
+  SyncException(this.message);
+  final String message;
+  @override
+  String toString() => message;
+}

@@ -1,0 +1,8 @@
+name = "skystream-sync"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "skystream-sync"
+database_id = "9d022a25-5121-41a3-a835-3d5efbf8a5d9"

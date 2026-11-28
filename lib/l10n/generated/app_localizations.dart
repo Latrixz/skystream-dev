@@ -4355,6 +4355,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t load more titles'**
   String get categoryLoadMoreFailed;
+
+  /// No description provided for @sync.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get sync;
+
+  /// No description provided for @syncOffSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Off - Continue Watching and bookmarks stay on this device'**
+  String get syncOffSubtitle;
+
+  /// No description provided for @syncOnSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'On - last synced {time}'**
+  String syncOnSubtitle(String time);
+
+  /// No description provided for @syncNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'not yet'**
+  String get syncNotYet;
+
+  /// No description provided for @syncIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Continue Watching and bookmarks the same on all your devices. Devices with the same sync code share them.'**
+  String get syncIntro;
+
+  /// No description provided for @syncStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start syncing'**
+  String get syncStart;
+
+  /// No description provided for @syncJoinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join with a code'**
+  String get syncJoinTitle;
+
+  /// No description provided for @syncCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync code'**
+  String get syncCodeHint;
+
+  /// No description provided for @syncJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get syncJoin;
+
+  /// No description provided for @syncUnknownCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That code wasn\'t found. Check it and try again.'**
+  String get syncUnknownCode;
+
+  /// No description provided for @syncPairTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair with a PIN'**
+  String get syncPairTitle;
+
+  /// No description provided for @syncPairBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Easier on a TV. Show a PIN here, then on a device that\'s already syncing open Settings > Sync > Add a device and enter it.'**
+  String get syncPairBody;
+
+  /// No description provided for @syncShowPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Show a PIN'**
+  String get syncShowPin;
+
+  /// No description provided for @syncPinExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The PIN expired. Show a new one.'**
+  String get syncPinExpired;
+
+  /// No description provided for @syncYourCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Your sync code'**
+  String get syncYourCode;
+
+  /// No description provided for @syncCodeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with this code sees your Continue Watching and bookmarks. Scan the QR with a phone to copy the code.'**
+  String get syncCodeNote;
+
+  /// No description provided for @syncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNow;
+
+  /// No description provided for @syncAddDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a device'**
+  String get syncAddDevice;
+
+  /// No description provided for @syncAddDeviceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the PIN the other device shows.'**
+  String get syncAddDeviceBody;
+
+  /// No description provided for @syncPinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN'**
+  String get syncPinHint;
+
+  /// No description provided for @syncAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get syncAdd;
+
+  /// No description provided for @syncDeviceAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Device added. It syncs in a moment.'**
+  String get syncDeviceAdded;
+
+  /// No description provided for @syncPinNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'That PIN wasn\'t found or has expired.'**
+  String get syncPinNotFound;
+
+  /// No description provided for @syncStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop syncing on this device'**
+  String get syncStop;
+
+  /// No description provided for @syncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sync: {error}'**
+  String syncFailed(String error);
 }
 
 class _AppLocalizationsDelegate

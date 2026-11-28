@@ -16,6 +16,8 @@ import 'package:skystream/l10n/generated/app_localizations.dart';
 
 import '../../../core/providers/locale_provider.dart';
 import '../../../core/router/app_router.dart';
+import '../../sync/cloud_sync.dart';
+import '../../sync/sync_screen.dart';
 import 'cache_provider.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -42,9 +44,12 @@ class SettingsScreen extends ConsumerWidget {
               // card by spacingMd, so a horizontal inset here would be paid
               // for twice and the cards would sit further in than on the
               // Accounts screen, which never added one.
-              padding: const EdgeInsets.symmetric(
-                vertical: LayoutConstants.spacingSm,
-              ).copyWith(bottom: LayoutConstants.shellBottomContentPadding(context)),
+              padding:
+                  const EdgeInsets.symmetric(
+                    vertical: LayoutConstants.spacingSm,
+                  ).copyWith(
+                    bottom: LayoutConstants.shellBottomContentPadding(context),
+                  ),
               children: [
                 _buildGeneralSettingsGroup(
                   context,
@@ -158,6 +163,27 @@ class SettingsScreen extends ConsumerWidget {
             ref,
             generalSettings.titlePosition,
           ),
+        ),
+        ValueListenableBuilder<int>(
+          valueListenable: CloudSync.instance.status,
+          builder: (context, _, _) {
+            final sync = CloudSync.instance;
+            final last = sync.lastSync;
+            return SettingsTile(
+              icon: Icons.sync_rounded,
+              title: l10n.sync,
+              subtitle: !sync.enabled
+                  ? l10n.syncOffSubtitle
+                  : l10n.syncOnSubtitle(
+                      last == null
+                          ? l10n.syncNotYet
+                          : TimeOfDay.fromDateTime(last).format(context),
+                    ),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const SyncScreen()),
+              ),
+            );
+          },
         ),
         SettingsTile(
           icon: Icons.speed_rounded,

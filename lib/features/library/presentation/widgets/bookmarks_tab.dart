@@ -175,9 +175,7 @@ class _BookmarksTabState extends ConsumerState<BookmarksTab>
           LayoutConstants.spacingMd,
           LayoutConstants.spacingMd,
           0,
-        ).copyWith(
-          bottom: LayoutConstants.shellBottomContentPadding(context),
-        ),
+        ).copyWith(bottom: LayoutConstants.shellBottomContentPadding(context)),
         gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
           maxCrossAxisExtent: totalHeight,
           childAspectRatio: 2 / 3.4,

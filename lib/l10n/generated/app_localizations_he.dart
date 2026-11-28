@@ -2472,4 +2472,88 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get categoryLoadMoreFailed => 'Couldn\'t load more titles';
+
+  @override
+  String get sync => 'Sync';
+
+  @override
+  String get syncOffSubtitle =>
+      'Off - Continue Watching and bookmarks stay on this device';
+
+  @override
+  String syncOnSubtitle(String time) {
+    return 'On - last synced $time';
+  }
+
+  @override
+  String get syncNotYet => 'not yet';
+
+  @override
+  String get syncIntro =>
+      'Keep Continue Watching and bookmarks the same on all your devices. Devices with the same sync code share them.';
+
+  @override
+  String get syncStart => 'Start syncing';
+
+  @override
+  String get syncJoinTitle => 'Join with a code';
+
+  @override
+  String get syncCodeHint => 'Sync code';
+
+  @override
+  String get syncJoin => 'Join';
+
+  @override
+  String get syncUnknownCode =>
+      'That code wasn\'t found. Check it and try again.';
+
+  @override
+  String get syncPairTitle => 'Pair with a PIN';
+
+  @override
+  String get syncPairBody =>
+      'Easier on a TV. Show a PIN here, then on a device that\'s already syncing open Settings > Sync > Add a device and enter it.';
+
+  @override
+  String get syncShowPin => 'Show a PIN';
+
+  @override
+  String get syncPinExpired => 'The PIN expired. Show a new one.';
+
+  @override
+  String get syncYourCode => 'Your sync code';
+
+  @override
+  String get syncCodeNote =>
+      'Anyone with this code sees your Continue Watching and bookmarks. Scan the QR with a phone to copy the code.';
+
+  @override
+  String get syncNow => 'Sync now';
+
+  @override
+  String get syncAddDevice => 'Add a device';
+
+  @override
+  String get syncAddDeviceBody => 'Enter the PIN the other device shows.';
+
+  @override
+  String get syncPinHint => 'PIN';
+
+  @override
+  String get syncAdd => 'Add';
+
+  @override
+  String get syncDeviceAdded => 'Device added. It syncs in a moment.';
+
+  @override
+  String get syncPinNotFound => 'That PIN wasn\'t found or has expired.';
+
+  @override
+  String get syncStop => 'Stop syncing on this device';
+
+  @override
+  String syncFailed(String error) {
+    return 'Couldn\'t sync: $error';
+  }
 }

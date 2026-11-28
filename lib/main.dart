@@ -51,6 +51,7 @@ import 'core/providers/locale_provider.dart';
 import 'core/network/clearance/clearance.dart';
 import 'core/network/clearance/clearance_bridge.dart';
 import 'core/network/clearance/clearance_images.dart';
+import 'features/sync/cloud_sync.dart';
 import 'core/config/tmdb_config.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'core/providers/device_info_provider.dart';
@@ -126,13 +127,13 @@ void main() async {
     );
   }
 
-  // AppRoot opens storage and then builds the app's ProviderScope, which the
-  // rule cannot see through.
-  // ignore: riverpod_lint/missing_provider_scope
   // Light graphics, decided before the first frame: widgets built earlier
   // (the home banner) would keep their heavy effects. See lite_graphics.dart.
   await LiteGraphics.init();
 
+  // AppRoot opens storage and then builds the app's ProviderScope, which the
+  // rule cannot see through.
+  // ignore: riverpod_lint/missing_provider_scope
   AppUtils.setRestartFunction(() => runApp(const AppRoot()));
   // ignore: riverpod_lint/missing_provider_scope
   runApp(const AppRoot());
@@ -170,6 +171,9 @@ class _AppRootState extends State<AppRoot> {
             if (kDebugMode) debugPrint("Error setting high refresh rate: $e");
           }),
       ]);
+
+      // Continue Watching and bookmarks across devices (Settings > Sync).
+      unawaited(CloudSync.instance.start(_storageService));
 
       // The developer option's QoE switch, kept across launches.
       QoeLog.writeToAppLog = _storageService.getDevQoeLog();

@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/domain/entity/multimedia_item.dart';
 import '../../../../core/storage/library_repository.dart';
 
+import '../../sync/cloud_sync.dart';
 import './library_state.dart';
 
 part 'library_provider.g.dart';
@@ -11,6 +12,11 @@ part 'library_provider.g.dart';
 class Library extends _$Library {
   @override
   LibraryState build() {
+    void onRemote() => refresh();
+    CloudSync.instance.remoteChanges.addListener(onRemote);
+    ref.onDispose(
+      () => CloudSync.instance.remoteChanges.removeListener(onRemote),
+    );
     return refresh();
   }
 

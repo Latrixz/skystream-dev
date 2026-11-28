@@ -607,9 +607,17 @@ class StorageService {
   }
 
   Future<void> clearAllHistory() async {
-    await _historyBox.clear();
+    // deleteAll, not clear: a box's watchers (sync) hear each deletion.
+    await _historyBox.deleteAll(_historyBox.keys.toList());
     _historyCacheDirty = true;
   }
+
+  /// The boxes [CloudSync] keeps in step across devices.
+  Box<dynamic> get historyBoxForSync => _historyBox;
+  Box<dynamic> get libraryBoxForSync => _libraryBox;
+
+  /// After sync wrote into the history box behind this service's back.
+  void markHistoryChanged() => _historyCacheDirty = true;
 
   List<Map<String, dynamic>> getWatchHistory() {
     if (!_historyCacheDirty && _cachedHistory != null) {

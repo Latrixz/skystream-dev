@@ -2503,4 +2503,88 @@ class AppLocalizationsKn extends AppLocalizations {
   @override
   String get categoryLoadMoreFailed =>
       'ಇನ್ನಷ್ಟು ಶೀರ್ಷಿಕೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ';
+
+  @override
+  String get sync => 'ಸಿಂಕ್';
+
+  @override
+  String get syncOffSubtitle =>
+      'ಆಫ್ - ಮುಂದುವರಿಸಿ ವೀಕ್ಷಣೆ ಮತ್ತು ಬುಕ್‌ಮಾರ್ಕ್‌ಗಳು ಈ ಸಾಧನದಲ್ಲೇ ಇರುತ್ತವೆ';
+
+  @override
+  String syncOnSubtitle(String time) {
+    return 'ಆನ್ - ಕೊನೆಯ ಸಿಂಕ್ $time';
+  }
+
+  @override
+  String get syncNotYet => 'ಇನ್ನೂ ಇಲ್ಲ';
+
+  @override
+  String get syncIntro =>
+      'ಮುಂದುವರಿಸಿ ವೀಕ್ಷಣೆ ಮತ್ತು ಬುಕ್‌ಮಾರ್ಕ್‌ಗಳನ್ನು ನಿಮ್ಮ ಎಲ್ಲಾ ಸಾಧನಗಳಲ್ಲಿ ಒಂದೇ ರೀತಿ ಇರಿಸಿ. ಒಂದೇ ಸಿಂಕ್ ಕೋಡ್ ಇರುವ ಸಾಧನಗಳು ಅವನ್ನು ಹಂಚಿಕೊಳ್ಳುತ್ತವೆ.';
+
+  @override
+  String get syncStart => 'ಸಿಂಕ್ ಪ್ರಾರಂಭಿಸಿ';
+
+  @override
+  String get syncJoinTitle => 'ಕೋಡ್‌ನೊಂದಿಗೆ ಸೇರಿ';
+
+  @override
+  String get syncCodeHint => 'ಸಿಂಕ್ ಕೋಡ್';
+
+  @override
+  String get syncJoin => 'ಸೇರಿ';
+
+  @override
+  String get syncUnknownCode => 'ಈ ಕೋಡ್ ಸಿಗಲಿಲ್ಲ. ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get syncPairTitle => 'ಪಿನ್‌ನೊಂದಿಗೆ ಜೋಡಿಸಿ';
+
+  @override
+  String get syncPairBody =>
+      'ಟಿವಿಯಲ್ಲಿ ಸುಲಭ. ಇಲ್ಲಿ ಪಿನ್ ತೋರಿಸಿ, ನಂತರ ಈಗಾಗಲೇ ಸಿಂಕ್ ಆಗುತ್ತಿರುವ ಸಾಧನದಲ್ಲಿ ಸೆಟ್ಟಿಂಗ್‌ಗಳು > ಸಿಂಕ್ > ಸಾಧನ ಸೇರಿಸಿ ತೆರೆದು ಅದನ್ನು ನಮೂದಿಸಿ.';
+
+  @override
+  String get syncShowPin => 'ಪಿನ್ ತೋರಿಸಿ';
+
+  @override
+  String get syncPinExpired => 'ಪಿನ್ ಅವಧಿ ಮುಗಿದಿದೆ. ಹೊಸದನ್ನು ತೋರಿಸಿ.';
+
+  @override
+  String get syncYourCode => 'ನಿಮ್ಮ ಸಿಂಕ್ ಕೋಡ್';
+
+  @override
+  String get syncCodeNote =>
+      'ಈ ಕೋಡ್ ಇರುವ ಯಾರಾದರೂ ನಿಮ್ಮ ಮುಂದುವರಿಸಿ ವೀಕ್ಷಣೆ ಮತ್ತು ಬುಕ್‌ಮಾರ್ಕ್‌ಗಳನ್ನು ನೋಡಬಹುದು. ಕೋಡ್ ನಕಲಿಸಲು ಫೋನ್‌ನಿಂದ QR ಸ್ಕ್ಯಾನ್ ಮಾಡಿ.';
+
+  @override
+  String get syncNow => 'ಈಗ ಸಿಂಕ್ ಮಾಡಿ';
+
+  @override
+  String get syncAddDevice => 'ಸಾಧನ ಸೇರಿಸಿ';
+
+  @override
+  String get syncAddDeviceBody => 'ಇನ್ನೊಂದು ಸಾಧನ ತೋರಿಸುವ ಪಿನ್ ನಮೂದಿಸಿ.';
+
+  @override
+  String get syncPinHint => 'ಪಿನ್';
+
+  @override
+  String get syncAdd => 'ಸೇರಿಸಿ';
+
+  @override
+  String get syncDeviceAdded =>
+      'ಸಾಧನ ಸೇರಿಸಲಾಗಿದೆ. ಸ್ವಲ್ಪ ಸಮಯದಲ್ಲಿ ಸಿಂಕ್ ಆಗುತ್ತದೆ.';
+
+  @override
+  String get syncPinNotFound => 'ಈ ಪಿನ್ ಸಿಗಲಿಲ್ಲ ಅಥವಾ ಅವಧಿ ಮುಗಿದಿದೆ.';
+
+  @override
+  String get syncStop => 'ಈ ಸಾಧನದಲ್ಲಿ ಸಿಂಕ್ ನಿಲ್ಲಿಸಿ';
+
+  @override
+  String syncFailed(String error) {
+    return 'ಸಿಂಕ್ ಆಗಲಿಲ್ಲ: $error';
+  }
 }

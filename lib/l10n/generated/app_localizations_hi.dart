@@ -2488,4 +2488,88 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get categoryLoadMoreFailed => 'और शीर्षक लोड नहीं हो सके';
+
+  @override
+  String get sync => 'सिंक';
+
+  @override
+  String get syncOffSubtitle =>
+      'बंद - कंटिन्यू वॉचिंग और बुकमार्क इसी डिवाइस पर रहते हैं';
+
+  @override
+  String syncOnSubtitle(String time) {
+    return 'चालू - आख़िरी सिंक $time';
+  }
+
+  @override
+  String get syncNotYet => 'अभी नहीं';
+
+  @override
+  String get syncIntro =>
+      'कंटिन्यू वॉचिंग और बुकमार्क अपने सभी डिवाइस पर एक जैसे रखें। एक ही सिंक कोड वाले डिवाइस इन्हें साझा करते हैं।';
+
+  @override
+  String get syncStart => 'सिंक शुरू करें';
+
+  @override
+  String get syncJoinTitle => 'कोड से जुड़ें';
+
+  @override
+  String get syncCodeHint => 'सिंक कोड';
+
+  @override
+  String get syncJoin => 'जुड़ें';
+
+  @override
+  String get syncUnknownCode => 'यह कोड नहीं मिला। जाँचकर फिर कोशिश करें।';
+
+  @override
+  String get syncPairTitle => 'पिन से जोड़ें';
+
+  @override
+  String get syncPairBody =>
+      'टीवी पर आसान। यहाँ पिन दिखाएँ, फिर पहले से सिंक हो रहे डिवाइस पर सेटिंग्स > सिंक > डिवाइस जोड़ें खोलकर उसे डालें।';
+
+  @override
+  String get syncShowPin => 'पिन दिखाएँ';
+
+  @override
+  String get syncPinExpired => 'पिन की समय-सीमा ख़त्म हो गई। नया पिन दिखाएँ।';
+
+  @override
+  String get syncYourCode => 'आपका सिंक कोड';
+
+  @override
+  String get syncCodeNote =>
+      'जिसके पास यह कोड है, वह आपका कंटिन्यू वॉचिंग और बुकमार्क देख सकता है। कोड कॉपी करने के लिए फ़ोन से QR स्कैन करें।';
+
+  @override
+  String get syncNow => 'अभी सिंक करें';
+
+  @override
+  String get syncAddDevice => 'डिवाइस जोड़ें';
+
+  @override
+  String get syncAddDeviceBody => 'दूसरे डिवाइस पर दिख रहा पिन डालें।';
+
+  @override
+  String get syncPinHint => 'पिन';
+
+  @override
+  String get syncAdd => 'जोड़ें';
+
+  @override
+  String get syncDeviceAdded => 'डिवाइस जुड़ गया। कुछ ही देर में सिंक होगा।';
+
+  @override
+  String get syncPinNotFound =>
+      'यह पिन नहीं मिला या उसकी समय-सीमा ख़त्म हो गई।';
+
+  @override
+  String get syncStop => 'इस डिवाइस पर सिंक बंद करें';
+
+  @override
+  String syncFailed(String error) {
+    return 'सिंक नहीं हो सका: $error';
+  }
 }

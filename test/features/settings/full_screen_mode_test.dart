@@ -284,6 +284,8 @@ void main() {
         matching: find.byType(Switch),
       );
 
+      await tester.ensureVisible(toggle);
+      await tester.pumpAndSettle();
       await tester.tap(toggle);
       await tester.pumpAndSettle();
 
