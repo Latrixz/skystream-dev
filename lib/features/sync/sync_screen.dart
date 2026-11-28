@@ -49,8 +49,19 @@ class _SyncScreenState extends State<SyncScreen> {
     return remoteTextFieldKeys(node, event);
   };
 
+  DateTime? _devicesAt;
+
   Future<void> _loadDevices() async {
-    if (!_sync.enabled) return;
+    if (!_sync.enabled) {
+      if (_devices != null && mounted) setState(() => _devices = null);
+      return;
+    }
+    final now = DateTime.now();
+    if (_devicesAt != null &&
+        now.difference(_devicesAt!) < const Duration(seconds: 5)) {
+      return;
+    }
+    _devicesAt = now;
     try {
       final list = await _sync.devices();
       if (mounted) setState(() => _devices = list);
@@ -80,7 +91,9 @@ class _SyncScreenState extends State<SyncScreen> {
   void _changed() {
     if (!mounted) return;
     setState(() {});
-    if (_sync.enabled && _devices == null) _loadDevices();
+    // After each sync (every ~10 s while open), so devices that just joined
+    // or synced show up without reopening this page.
+    if (_sync.enabled) _loadDevices();
   }
 
   Future<void> _run(Future<void> Function() action) async {
