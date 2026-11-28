@@ -242,6 +242,61 @@ void main() {
     expect(CloudSync.open('ZZZZBBBBCCCCDDDDEEEE', sealed), isNull);
   });
 
+  test(
+    'a device that ran a build before profiles catches up when it updates',
+    () async {
+      await phone.sync.create();
+      expect(await tv.sync.join(phone.sync.code!), isTrue);
+      // The phone renames the first profile and a second profile watches something.
+      await phone.profiles.put('main', {
+        'id': 'main',
+        'name': 'Mark',
+        'avatar': 4,
+        'updatedAt': 50,
+      });
+      final kid = await Hive.openBox<dynamic>('phone_h_kid1');
+      await phone.profiles.put('kid1', {
+        'id': 'kid1',
+        'name': 'Kid',
+        'avatar': 1,
+        'updatedAt': 60,
+      });
+      await kid.put('cartoon', {'title': 'Cartoon', 'timestamp': 70});
+      await _settle();
+      await phone.sync.stop();
+      await phone.sync.join(server.spaces.keys.first);
+      // What the old TV build did: moved its cursor past everything, kept no
+      // profiles, and filed the kid's entry into the first profile's history.
+      await tv.meta.put('cursor', server.spaces[phone.sync.code!]);
+      await tv.meta.delete('schema');
+      await tv.history.put('@kid1/cartoon', {
+        'title': 'Cartoon',
+        'timestamp': 70,
+      });
+      await _settle();
+      // The new build starts.
+      await tv.sync.attach(
+        history: tv.history,
+        library: tv.library,
+        meta: tv.meta,
+        onHistoryChanged: () {},
+        timers: false,
+        profiles: tv.profiles,
+        settings: tv.settings,
+        boxNameFor: (kind, profile) => 'tv_${kind}_$profile',
+      );
+      await tv.sync.sync();
+      expect(tv.profiles.get('main')['name'], 'Mark');
+      expect(tv.profiles.get('kid1')['name'], 'Kid');
+      expect(tv.history.containsKey('@kid1/cartoon'), isFalse);
+      // The kid's real entry is untouched on the server.
+      expect(
+        server.entries[phone.sync.code!]!['h|@kid1/cartoon']!['deleted'],
+        isNot(true),
+      );
+    },
+  );
+
   test('a TV joins by PIN without typing the code', () async {
     await phone.sync.create();
     final pin = await tv.sync.requestPin();

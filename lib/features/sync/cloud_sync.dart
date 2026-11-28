@@ -229,7 +229,32 @@ class CloudSync {
       }
       _addPending(again);
     }
-    await _meta!.put('schema', 2);
+    // Builds before profiles skipped profile entries but still moved past
+    // them, and filed other profiles' entries ("@<profile>/...") into the
+    // first profile's boxes. Once: take everything again (newest still wins)
+    // and quietly drop those strays here, without telling the server.
+    if (enabled && (_meta!.get('schema') as int? ?? 0) < 3) {
+      await _meta!.put('cursor', 0);
+      final nameFor = _boxNameFor;
+      for (final kind in const ['h', 'b']) {
+        final box = _active == Profiles.mainId
+            ? _box(kind)
+            : nameFor == null
+            ? null
+            : await Hive.openBox<dynamic>(nameFor(kind, Profiles.mainId));
+        if (box == null) continue;
+        final strays = box.keys.where((k) => '$k'.startsWith('@')).toList();
+        for (final k in strays) {
+          final id = '$kind|$k';
+          if (_active == Profiles.mainId) _suppress.add(id);
+          await box.delete(k);
+          // Not ours to send: the entry belongs to that profile.
+          await _meta!.delete('u|$id');
+          await _meta!.put('pending', (_pending..remove(id)).toList());
+        }
+      }
+    }
+    await _meta!.put('schema', 3);
     if (!timers) return;
     _lifecycle ??= AppLifecycleListener(
       onHide: _background,
