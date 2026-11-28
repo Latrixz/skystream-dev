@@ -12,6 +12,7 @@ class _FakeServer {
   final spaces = <String, int>{};
   final entries = <String, Map<String, Map<String, dynamic>>>{};
   final pins = <String, String?>{};
+  final deviceIds = <String>{};
 
   http.Client client() => MockClient((req) async {
     final code = (req.headers['authorization'] ?? '').replaceFirst(
@@ -19,6 +20,8 @@ class _FakeServer {
       '',
     );
     final path = req.url.path;
+    final id = req.headers['x-device-id'];
+    if (id != null && path != '/v1/spaces') deviceIds.add(id);
     Map<String, dynamic>? out;
     var status = 200;
     if (path == '/v1/spaces') {
@@ -36,7 +39,8 @@ class _FakeServer {
         for (final e in list) {
           final id = '${e['kind']}|${e['key']}';
           final have = entries[code]![id];
-          if (have != null && (have['updatedAt'] as int) >= (e['updatedAt'] as int)) {
+          if (have != null &&
+              (have['updatedAt'] as int) >= (e['updatedAt'] as int)) {
             continue;
           }
           entries[code]![id] = {...e, 'seq': seq};
@@ -94,7 +98,8 @@ class _Device {
   }
 }
 
-Future<void> _settle() => Future<void>.delayed(const Duration(milliseconds: 20));
+Future<void> _settle() =>
+    Future<void>.delayed(const Duration(milliseconds: 20));
 
 void main() {
   late Directory dir;
@@ -116,32 +121,43 @@ void main() {
     await dir.delete(recursive: true);
   });
 
-  test('a code joins devices, and history and bookmarks go both ways', () async {
-    await phone.history.put('show-1', {'title': 'Show', 'position': 100, 'timestamp': 1000});
-    await phone.library.put('show-2', {'title': 'Saved'});
-    await phone.sync.create();
-    final code = phone.sync.code!;
+  test(
+    'a code joins devices, and history and bookmarks go both ways',
+    () async {
+      await phone.history.put('show-1', {
+        'title': 'Show',
+        'position': 100,
+        'timestamp': 1000,
+      });
+      await phone.library.put('show-2', {'title': 'Saved'});
+      await phone.sync.create();
+      final code = phone.sync.code!;
 
-    expect(await tv.sync.join('nope'), isFalse);
-    expect(await tv.sync.join(CloudSync.pretty(code).toLowerCase()), isTrue);
-    expect(tv.history.get('show-1')['position'], 100);
-    expect(tv.library.get('show-2')['title'], 'Saved');
-    expect(tv.historyChanged, greaterThan(0));
+      expect(await tv.sync.join('nope'), isFalse);
+      expect(await tv.sync.join(CloudSync.pretty(code).toLowerCase()), isTrue);
+      expect(tv.history.get('show-1')['position'], 100);
+      expect(tv.library.get('show-2')['title'], 'Saved');
+      expect(tv.historyChanged, greaterThan(0));
 
-    // Watched further on the TV: the phone picks it up.
-    await tv.history.put('show-1', {'title': 'Show', 'position': 900, 'timestamp': 5000});
-    await _settle();
-    await tv.sync.sync();
-    await phone.sync.sync();
-    expect(phone.history.get('show-1')['position'], 900);
+      // Watched further on the TV: the phone picks it up.
+      await tv.history.put('show-1', {
+        'title': 'Show',
+        'position': 900,
+        'timestamp': 5000,
+      });
+      await _settle();
+      await tv.sync.sync();
+      await phone.sync.sync();
+      expect(phone.history.get('show-1')['position'], 900);
 
-    // Removed on the phone: gone on the TV too.
-    await phone.library.delete('show-2');
-    await _settle();
-    await phone.sync.sync();
-    await tv.sync.sync();
-    expect(tv.library.containsKey('show-2'), isFalse);
-  });
+      // Removed on the phone: gone on the TV too.
+      await phone.library.delete('show-2');
+      await _settle();
+      await phone.sync.sync();
+      await tv.sync.sync();
+      expect(tv.library.containsKey('show-2'), isFalse);
+    },
+  );
 
   test('writes that came from another device are not sent back', () async {
     await phone.sync.create();
@@ -155,7 +171,17 @@ void main() {
     final before = server.spaces[phone.sync.code!];
     await tv.sync.sync();
     // The TV's sync pushes nothing new (an empty push still counts one).
-    expect(server.entries[phone.sync.code!]!['h|a']!['seq'], lessThanOrEqualTo(before!));
+    expect(
+      server.entries[phone.sync.code!]!['h|a']!['seq'],
+      lessThanOrEqualTo(before!),
+    );
+  });
+
+  test('each device says who it is, so the others can list it', () async {
+    await phone.sync.create();
+    expect(await tv.sync.join(phone.sync.code!), isTrue);
+    expect(server.deviceIds, {phone.sync.deviceId, tv.sync.deviceId});
+    expect(phone.sync.deviceId, isNot(tv.sync.deviceId));
   });
 
   test('a TV joins by PIN without typing the code', () async {

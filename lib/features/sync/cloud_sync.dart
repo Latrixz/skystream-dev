@@ -204,6 +204,8 @@ class CloudSync {
   Map<String, String> _auth(String code) => {
     'authorization': 'Bearer $code',
     'content-type': 'application/json',
+    'x-device-id': deviceId,
+    'x-device-name': Uri.encodeComponent(deviceName),
   };
 
   /// Starts a new sync for this device's history and bookmarks.
