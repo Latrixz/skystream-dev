@@ -3,13 +3,13 @@ import 'package:flutter/foundation.dart';
 
 import 'package:dio/dio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:collection/collection.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:version/version.dart';
 
+import '../config/app_release.dart';
 import '../data/models/github_release.dart';
 
 import '../network/dio_client_provider.dart';
@@ -25,15 +25,15 @@ UpdateService updateService(Ref ref) {
 
 class UpdateService {
   final Dio _dio;
-  static const String _owner = 'akashdh11';
-  static const String _repo = 'skystream';
+  // SkyStream Dev's own releases: the original's would install another app.
+  static const String _owner = 'Latrixz';
+  static const String _repo = 'skystream-dev';
 
   UpdateService(this._dio);
 
   Future<GithubRelease?> checkForUpdate() async {
     try {
-      final currentPackageInfo = await PackageInfo.fromPlatform();
-      final currentVersion = Version.parse(currentPackageInfo.version);
+      final currentVersion = Version.parse(appRelease);
 
       final response = await _dio.get<Map<String, dynamic>>(
         'https://api.github.com/repos/$_owner/$_repo/releases/latest',
@@ -47,7 +47,7 @@ class UpdateService {
 
         if (kDebugMode) {
           debugPrint(
-            '[UpdateService] Current version: $currentPackageInfo.version -> $currentVersion, Latest version: $tagName -> $latestVersion',
+            '[UpdateService] Current version: $appRelease -> $currentVersion, Latest version: $tagName -> $latestVersion',
           );
         }
 

@@ -42,6 +42,9 @@ import 'package:skystream/core/extensions/base_provider.dart';
 import 'package:skystream/core/router/app_router.dart';
 
 import 'delegates/home_search_delegate.dart';
+import '../../profiles/profile_avatar.dart';
+import '../../profiles/profiles.dart';
+import '../../profiles/profiles_screen.dart';
 import '../../../shared/widgets/cards_wrapper.dart';
 import '../../../shared/widgets/shimmer_placeholder.dart';
 import '../../../../core/utils/layout_constants.dart';
@@ -49,6 +52,7 @@ import '../../../../core/utils/responsive_breakpoints.dart';
 import '../../../../core/providers/device_info_provider.dart';
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:skystream/features/sync/cloud_sync.dart';
 
@@ -202,14 +206,32 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             // long as the AppBar is in the tree (even at opacity 1.0), which
             // shows up on the perf overlay as a constant raster cost. Alpha
             // blending on a Container fill costs ~0.
-            builder: (context, opacity, _) => Container(
-              color: Theme.of(context).scaffoldBackgroundColor
-                  .withValues(alpha: opacity),
-            ),
+            //
+            // Under that fill, a soft fade of the page's own colour: the hero
+            // is a full poster, and the clock and title were lost on a dark
+            // one in a light theme, and on a bright one in Dark.
+            builder: (context, opacity, _) {
+              final page = Theme.of(context).scaffoldBackgroundColor;
+              return DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      for (final fade in const [0.85, 0.7, 0.35, 0.0])
+                        page.withValues(alpha: math.max(fade, opacity)),
+                    ],
+                    stops: const [0, 0.45, 0.75, 1],
+                  ),
+                ),
+                child: const SizedBox.expand(),
+              );
+            },
           ),
           title: Text(l10n.appTitle),
           actions: [
-            // 1. Search Action Button
+            // 1. Search Action Button. Nearly solid, as the pill beside it: a poster
+            // fills the hero behind them, light or dark.
             Padding(
               padding: const EdgeInsets.only(right: LayoutConstants.spacingSm),
               child: CardsWrapper(
@@ -217,8 +239,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 onTap: () => unawaited(showHomeSearch(context)),
                 borderRadius: BorderRadius.circular(50),
                 child: CircleAvatar(
-                  backgroundColor: Theme.of(context).colorScheme.onSurface
-                      .withValues(alpha: 0.1),
+                  backgroundColor: Theme.of(context).colorScheme.surface
+                      .withValues(alpha: 0.78),
                   radius: 18,
                   child: Icon(
                     Icons.search,
@@ -236,7 +258,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 final isDebug = activeProvider?.isDebug ?? false;
                 return Padding(
                   padding: const EdgeInsets.only(
-                    right: LayoutConstants.spacingMd,
+                    right: LayoutConstants.spacingSm,
                   ),
                   child: CardsWrapper(
                     onTap: () => _showProviderSelector(context, ref),
@@ -245,8 +267,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       height: 36,
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.onSurface
-                            .withValues(alpha: 0.1),
+                        color: Theme.of(context).colorScheme.surface
+                            .withValues(alpha: 0.78),
                         borderRadius: BorderRadius.circular(50),
                       ),
                       child: Row(
@@ -258,12 +280,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                             size: 16,
                           ),
                           const SizedBox(width: 6),
-                          Text(
-                            activeProvider?.name ?? l10n.none,
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.onSurface,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
+                          // A long source name gives way to the profile
+                          // picture beside it on a narrow phone.
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 110),
+                            child: Text(
+                              activeProvider?.name ?? l10n.none,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.onSurface,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                           if (isDebug) ...[
@@ -293,6 +322,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   ),
                 );
               },
+            ),
+
+            // 3. Who's watching: a phone has no sidebar to carry the picture.
+            Padding(
+              padding: const EdgeInsets.only(right: LayoutConstants.spacingMd),
+              child: ValueListenableBuilder<int>(
+                valueListenable: Profiles.changed,
+                builder: (context, _, _) => Tooltip(
+                  message: profileName(Profiles.active, l10n),
+                  child: CardsWrapper(
+                    onTap: () => openProfiles(context),
+                    borderRadius: BorderRadius.circular(8),
+                    child: ProfileAvatar.of(Profiles.active, size: 36),
+                  ),
+                ),
+              ),
             ),
           ],
         ),

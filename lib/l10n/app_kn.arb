@@ -739,5 +739,12 @@
   "cloudStreamRepoLinkTitle": "ಈ ರೆಪೊಸಿಟರಿ ಸೇರಿಸಬೇಕೇ?",
   "cloudStreamRepoLinkMessage": "ಒಂದು ಲಿಂಕ್ ಈ CloudStream ರೆಪೊಸಿಟರಿಯನ್ನು ಸೇರಿಸಲು ಕೇಳುತ್ತಿದೆ. ನೀವು ನಂಬುವ ರೆಪೊಸಿಟರಿಗಳನ್ನು ಮಾತ್ರ ಸೇರಿಸಿ: ಅವುಗಳ ಎಕ್ಸ್‌ಟೆನ್ಶನ್‌ಗಳು ಆ್ಯಪ್‌ನೊಳಗೆ ಚಲಿಸುತ್ತವೆ.",
   "cloudStreamRepoLinkAlreadyAdded": "{name} ಈಗಾಗಲೇ ಸೇರಿಸಲಾಗಿದೆ",
-  "pink": "ಗುಲಾಬಿ"
+  "pink": "ಗುಲಾಬಿ",
+  "profileAskAtLaunch": "ಆ್ಯಪ್ ತೆರೆಯುವಾಗ ಯಾರು ನೋಡುತ್ತಿದ್ದಾರೆ ಎಂದು ಕೇಳಿ",
+  "profileAskAtLaunchOn": "ಆನ್ - ಆ್ಯಪ್ ತೆರೆದಾಗಲೆಲ್ಲಾ ಪ್ರೊಫೈಲ್ ಆಯ್ಕೆಮಾಡಿ",
+  "profileAskAtLaunchOff": "ಆಫ್ - ಈ ಸಾಧನದಲ್ಲಿ ಕೊನೆಯದಾಗಿ ಬಳಸಿದ ಪ್ರೊಫೈಲ್‌ನಲ್ಲಿ ತೆರೆಯುತ್ತದೆ",
+  "skyStreamDev": "SkyStream Dev",
+  "skyStreamDevSubtitle": "CS Asian ಮಾರ್ಪಡಿಸಿದೆ · ಮೂಲ GitHub ನಲ್ಲಿ",
+  "originalDeveloper": "ಮೂಲ ಡೆವಲಪರ್",
+  "skyStreamDevLegalese": "SkyStream Dev ಎಂಬುದು SkyStream ನ ಮಾರ್ಪಡಿಸಿದ ಆವೃತ್ತಿ; CS Asian ಇದನ್ನು ನವೆಂಬರ್ 2026 ರಿಂದ ಅದೇ ಪರವಾನಗಿಯಡಿ ಬದಲಾಯಿಸಿದೆ. ಇದರ ಮೂಲ ಕೋಡ್ github.com/Latrixz/skystream-dev ನಲ್ಲಿದೆ."
 }

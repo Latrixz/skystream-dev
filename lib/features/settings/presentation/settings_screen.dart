@@ -170,9 +170,24 @@ class SettingsScreen extends ConsumerWidget {
           subtitle: l10n.profilesSettingsSubtitle(
             profileName(Profiles.active, l10n),
           ),
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const ProfilesScreen()),
-          ),
+          onTap: () => openProfiles(context),
+        ),
+        ValueListenableBuilder<int>(
+          valueListenable: Profiles.changed,
+          builder: (context, _, _) => Profiles.all.length < 2
+              ? const SizedBox.shrink()
+              : SettingsTile(
+                  icon: Icons.groups_rounded,
+                  title: l10n.profileAskAtLaunch,
+                  subtitle: Profiles.askAtLaunch
+                      ? l10n.profileAskAtLaunchOn
+                      : l10n.profileAskAtLaunchOff,
+                  trailing: Switch(
+                    value: Profiles.askAtLaunch,
+                    onChanged: Profiles.setAskAtLaunch,
+                  ),
+                  onTap: () => Profiles.setAskAtLaunch(!Profiles.askAtLaunch),
+                ),
         ),
         ValueListenableBuilder<int>(
           valueListenable: CloudSync.instance.status,
@@ -189,9 +204,11 @@ class SettingsScreen extends ConsumerWidget {
                           ? l10n.syncNotYet
                           : TimeOfDay.fromDateTime(last).format(context),
                     ),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const SyncScreen()),
-              ),
+              onTap:
+                  () => // The root navigator: a phone's dock lies over the shell's pages.
+                  Navigator.of(context, rootNavigator: true).push(
+                    MaterialPageRoute<void>(builder: (_) => const SyncScreen()),
+                  ),
             );
           },
         ),
@@ -289,26 +306,26 @@ class SettingsScreen extends ConsumerWidget {
       title: l10n.about,
       children: [
         SettingsTile(
-          icon: Icons.person_outline_rounded,
-          title: l10n.developer,
-          subtitle: l10n.developedBy('Akash'),
-          onTap: () => showDeveloperDialog(context),
-        ),
-        SettingsTile(
-          icon: Icons.forum_outlined,
-          title: l10n.discord,
-          subtitle: l10n.discordSubtitle,
+          icon: Icons.code_rounded,
+          title: l10n.skyStreamDev,
+          subtitle: l10n.skyStreamDevSubtitle,
           onTap: () => launchUrl(
-            Uri.parse('https://discord.gg/73XGA8Mxn9'),
+            Uri.parse('https://github.com/Latrixz/skystream-dev'),
             mode: LaunchMode.externalApplication,
           ),
+        ),
+        SettingsTile(
+          icon: Icons.person_outline_rounded,
+          title: l10n.originalDeveloper,
+          subtitle: l10n.developedBy('Akash'),
+          onTap: () => showDeveloperDialog(context),
         ),
         SettingsTile(
           icon: Icons.send_rounded,
           title: l10n.telegram,
           subtitle: l10n.telegramSubtitle,
           onTap: () => launchUrl(
-            Uri.parse('https://t.me/+Ez5Vsv2pUUFjZmNl'),
+            Uri.parse('https://t.me/csasian'),
             mode: LaunchMode.externalApplication,
           ),
         ),
@@ -320,9 +337,11 @@ class SettingsScreen extends ConsumerWidget {
           subtitle: l10n.openSourceLicencesSubtitle,
           onTap: () => showLicensePage(
             context: context,
-            applicationName: 'SkyStream',
+            applicationName: l10n.skyStreamDev,
             applicationVersion: versionAsync.value,
-            applicationLegalese: l10n.appLegalese,
+            // A modified version says so, and where its own source is.
+            applicationLegalese:
+                '${l10n.appLegalese}\n\n${l10n.skyStreamDevLegalese}',
           ),
         ),
         SettingsTile(

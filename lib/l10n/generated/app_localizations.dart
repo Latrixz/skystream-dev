@@ -4727,6 +4727,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} is already added'**
   String cloudStreamRepoLinkAlreadyAdded(String name);
+
+  /// No description provided for @profileAskAtLaunch.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask who\'s watching at launch'**
+  String get profileAskAtLaunch;
+
+  /// No description provided for @profileAskAtLaunchOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On - pick a profile each time the app starts'**
+  String get profileAskAtLaunchOn;
+
+  /// No description provided for @profileAskAtLaunchOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off - the app opens on the last profile used here'**
+  String get profileAskAtLaunchOff;
+
+  /// No description provided for @skyStreamDev.
+  ///
+  /// In en, this message translates to:
+  /// **'SkyStream Dev'**
+  String get skyStreamDev;
+
+  /// No description provided for @skyStreamDevSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Modified by CS Asian · source on GitHub'**
+  String get skyStreamDevSubtitle;
+
+  /// No description provided for @originalDeveloper.
+  ///
+  /// In en, this message translates to:
+  /// **'Original developer'**
+  String get originalDeveloper;
+
+  /// No description provided for @skyStreamDevLegalese.
+  ///
+  /// In en, this message translates to:
+  /// **'SkyStream Dev is a modified version of SkyStream, changed by CS Asian since November 2026 under the same licence. Its source code is at github.com/Latrixz/skystream-dev.'**
+  String get skyStreamDevLegalese;
 }
 
 class _AppLocalizationsDelegate

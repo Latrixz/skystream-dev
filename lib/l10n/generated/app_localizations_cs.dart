@@ -2700,4 +2700,28 @@ class AppLocalizationsCs extends AppLocalizations {
   String cloudStreamRepoLinkAlreadyAdded(String name) {
     return '$name is already added';
   }
+
+  @override
+  String get profileAskAtLaunch => 'Ask who\'s watching at launch';
+
+  @override
+  String get profileAskAtLaunchOn =>
+      'On - pick a profile each time the app starts';
+
+  @override
+  String get profileAskAtLaunchOff =>
+      'Off - the app opens on the last profile used here';
+
+  @override
+  String get skyStreamDev => 'SkyStream Dev';
+
+  @override
+  String get skyStreamDevSubtitle => 'Modified by CS Asian · source on GitHub';
+
+  @override
+  String get originalDeveloper => 'Original developer';
+
+  @override
+  String get skyStreamDevLegalese =>
+      'SkyStream Dev is a modified version of SkyStream, changed by CS Asian since November 2026 under the same licence. Its source code is at github.com/Latrixz/skystream-dev.';
 }

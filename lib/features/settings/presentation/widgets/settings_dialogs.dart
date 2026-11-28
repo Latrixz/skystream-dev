@@ -1248,9 +1248,12 @@ void showThemeDialog(
   AppThemeChoice currentTheme,
 ) {
   final l10n = AppLocalizations.of(context)!;
-  void choose(AppThemeChoice choice) {
+  // [dialog] is the dialog's own context: the caller's may belong to a nested
+  // navigator (the app shell's), and popping that one took the page behind the
+  // dialog away instead, leaving a black screen.
+  void choose(BuildContext dialog, AppThemeChoice choice) {
+    Navigator.pop<void>(dialog);
     ref.read(appThemeSelectionProvider.notifier).setChoice(choice);
-    Navigator.pop<void>(context);
   }
 
   showDialog<void>(
@@ -1261,7 +1264,7 @@ void showThemeDialog(
       content: RadioGroup<AppThemeChoice>(
         groupValue: currentTheme,
         onChanged: (val) {
-          if (val != null) choose(val);
+          if (val != null) choose(context, val);
         },
         child: SingleChildScrollView(
           child: Column(
@@ -1272,7 +1275,7 @@ void showThemeDialog(
                   themeChoiceLabel(l10n, choice),
                   choice,
                   currentTheme,
-                  () => choose(choice),
+                  () => choose(context, choice),
                 ),
             ],
           ),
@@ -1565,22 +1568,6 @@ void showDeveloperDialog(BuildContext context) {
                   color: const Color(0xFF2d65bc), // LinkedIn Official Blue
                   onTap: () => launchUrl(
                     Uri.parse('https://www.linkedin.com/in/akashdh11'),
-                    mode: LaunchMode.externalApplication,
-                  ),
-                ),
-                _SocialButton(
-                  svgUrl: 'https://raw.githubusercontent.com/simple-icons/simple-icons/11.10.0/icons/discord.svg',
-                  color: const Color(0xFF5865F2), // Discord Blurple
-                  onTap: () => launchUrl(
-                    Uri.parse('https://discord.gg/73XGA8Mxn9'),
-                    mode: LaunchMode.externalApplication,
-                  ),
-                ),
-                _SocialButton(
-                  svgUrl: 'https://raw.githubusercontent.com/simple-icons/simple-icons/11.10.0/icons/telegram.svg',
-                  color: const Color(0xFF5baae3), // Telegram Official Blue
-                  onTap: () => launchUrl(
-                    Uri.parse('https://t.me/+Ez5Vsv2pUUFjZmNl'),
                     mode: LaunchMode.externalApplication,
                   ),
                 ),
@@ -2998,8 +2985,9 @@ void showLightGraphicsDialog(BuildContext context) {
     {'label': l10n.lightGraphicsOff, 'value': 'off'},
   ];
 
-  Future<void> choose(String value) async {
-    Navigator.pop<void>(context);
+  // The dialog's own context, as in [showThemeDialog].
+  Future<void> choose(BuildContext dialog, String value) async {
+    Navigator.pop<void>(dialog);
     if (value == current) return;
     await LiteGraphics.setMode(value);
     await AppUtils.restartApp(null);
@@ -3013,7 +3001,7 @@ void showLightGraphicsDialog(BuildContext context) {
       content: RadioGroup<String>(
         groupValue: current,
         onChanged: (val) {
-          if (val != null) choose(val);
+          if (val != null) choose(context, val);
         },
         child: SingleChildScrollView(
           child: Column(
@@ -3031,7 +3019,7 @@ void showLightGraphicsDialog(BuildContext context) {
                     autofocus: isCurrent,
                     title: Text(opt['label']!),
                     leading: Radio<String>(value: opt['value']!),
-                    onTap: () => choose(opt['value']!),
+                    onTap: () => choose(context, opt['value']!),
                   ),
                 );
               }),

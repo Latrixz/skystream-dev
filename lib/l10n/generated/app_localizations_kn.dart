@@ -2711,4 +2711,29 @@ class AppLocalizationsKn extends AppLocalizations {
   String cloudStreamRepoLinkAlreadyAdded(String name) {
     return '$name ಈಗಾಗಲೇ ಸೇರಿಸಲಾಗಿದೆ';
   }
+
+  @override
+  String get profileAskAtLaunch =>
+      'ಆ್ಯಪ್ ತೆರೆಯುವಾಗ ಯಾರು ನೋಡುತ್ತಿದ್ದಾರೆ ಎಂದು ಕೇಳಿ';
+
+  @override
+  String get profileAskAtLaunchOn =>
+      'ಆನ್ - ಆ್ಯಪ್ ತೆರೆದಾಗಲೆಲ್ಲಾ ಪ್ರೊಫೈಲ್ ಆಯ್ಕೆಮಾಡಿ';
+
+  @override
+  String get profileAskAtLaunchOff =>
+      'ಆಫ್ - ಈ ಸಾಧನದಲ್ಲಿ ಕೊನೆಯದಾಗಿ ಬಳಸಿದ ಪ್ರೊಫೈಲ್‌ನಲ್ಲಿ ತೆರೆಯುತ್ತದೆ';
+
+  @override
+  String get skyStreamDev => 'SkyStream Dev';
+
+  @override
+  String get skyStreamDevSubtitle => 'CS Asian ಮಾರ್ಪಡಿಸಿದೆ · ಮೂಲ GitHub ನಲ್ಲಿ';
+
+  @override
+  String get originalDeveloper => 'ಮೂಲ ಡೆವಲಪರ್';
+
+  @override
+  String get skyStreamDevLegalese =>
+      'SkyStream Dev ಎಂಬುದು SkyStream ನ ಮಾರ್ಪಡಿಸಿದ ಆವೃತ್ತಿ; CS Asian ಇದನ್ನು ನವೆಂಬರ್ 2026 ರಿಂದ ಅದೇ ಪರವಾನಗಿಯಡಿ ಬದಲಾಯಿಸಿದೆ. ಇದರ ಮೂಲ ಕೋಡ್ github.com/Latrixz/skystream-dev ನಲ್ಲಿದೆ.';
 }

@@ -168,6 +168,8 @@ flutter:
     - assets/images/
     # Profile pictures (see assets/avatars/CREDITS.txt).
     - assets/avatars/
+    # Credits services ask for, shown on the licence page.
+    - assets/credits/
     # The licence text for the bundled type family, shown in the in-app
     # licence page (see AppTheme's LicenseRegistry entry).
     - assets/fonts/OFL.txt

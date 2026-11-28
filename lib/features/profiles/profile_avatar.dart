@@ -3,11 +3,24 @@ import 'package:flutter/material.dart';
 import 'profiles.dart';
 
 /// How many built-in profile pictures there are (assets/avatars/). A profile
-/// stores (and syncs) only the picture's number.
-const int profileAvatarCount = 16;
+/// stores (and syncs) only the picture's number, so a number must keep meaning
+/// the same picture: new ones are added at the end.
+const int profileAvatarCount = 40;
 
-String _asset(int avatar) =>
-    'assets/avatars/avatar_${((avatar % profileAvatarCount) + 1).toString().padLeft(2, '0')}.png';
+/// The first pictures were flat drawings (.png); the 3D set (.webp) follows.
+const int _flatAvatarCount = 16;
+
+/// The order the picker offers them in: the 3D set first.
+final List<int> profileAvatarOrder = [
+  for (var i = _flatAvatarCount; i < profileAvatarCount; i++) i,
+  for (var i = 0; i < _flatAvatarCount; i++) i,
+];
+
+String profileAvatarAsset(int avatar) {
+  final i = avatar % profileAvatarCount;
+  final ext = i < _flatAvatarCount ? 'png' : 'webp';
+  return 'assets/avatars/avatar_${(i + 1).toString().padLeft(2, '0')}.$ext';
+}
 
 class ProfileAvatar extends StatelessWidget {
   const ProfileAvatar({
@@ -41,7 +54,7 @@ class ProfileAvatar extends StatelessWidget {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(size * 0.18),
               child: Image.asset(
-                _asset(avatar),
+                profileAvatarAsset(avatar),
                 fit: BoxFit.cover,
                 cacheWidth: (size * dpr).round(),
                 filterQuality: FilterQuality.medium,

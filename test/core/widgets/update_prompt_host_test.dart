@@ -25,6 +25,7 @@ import 'package:skystream/core/providers/update_provider.dart';
 import 'package:skystream/core/router/app_router.dart';
 import 'package:skystream/core/storage/storage_service.dart';
 import 'package:skystream/core/widgets/update_dialog.dart';
+import 'package:skystream/features/profiles/profiles.dart';
 import 'package:skystream/l10n/generated/app_localizations.dart';
 
 GithubRelease _release(String tag) => GithubRelease(
@@ -230,5 +231,52 @@ void main() {
     // The release was accepted and the download failed. Recording that as a
     // refusal would mean the fix is never offered again.
     expect(storage.getDeclinedUpdateTag(), isNull);
+  });
+
+  testWidgets("made while Who's watching? is up, it waits for the answer", (
+    tester,
+  ) async {
+    final router = GoRouter(
+      routes: [GoRoute(path: '/', builder: (_, _) => const Scaffold())],
+    );
+    addTearDown(router.dispose);
+    container = ProviderContainer(
+      overrides: [
+        appRouterProvider.overrideWithValue(router),
+        storageServiceProvider.overrideWithValue(storage),
+        updateControllerProvider.overrideWith(_StubUpdateController.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    final gate = ValueNotifier(true);
+    addTearDown(gate.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp.router(
+          routerConfig: router,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => UpdatePromptHost(
+            child: ValueListenableBuilder(
+              valueListenable: gate,
+              builder: (_, up, _) =>
+                  up ? const Material(child: Text("Who's watching?")) : child!,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    offer('v2.0.0');
+    await tester.pumpAndSettle();
+    expect(find.byType(UpdateDialog), findsNothing);
+
+    gate.value = false;
+    Profiles.changed.value++;
+    await tester.pumpAndSettle();
+    expect(find.byType(UpdateDialog), findsOneWidget);
+    await tester.tap(find.text('Later'));
+    await tester.pumpAndSettle();
   });
 }

@@ -352,7 +352,7 @@ class _MyAppState extends ConsumerState<MyApp> {
             .routerDelegate
             .navigatorKey
             .currentContext;
-        final locked = Profiles.active.locked && !Profiles.unlocked;
+        final locked = !Profiles.gatePassed;
         if (navContext == null ||
             !navContext.mounted ||
             locked ||

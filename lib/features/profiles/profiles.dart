@@ -17,6 +17,9 @@ class Profiles {
   Profiles._();
 
   static const String mainId = 'main';
+
+  /// The first profile's picture until someone picks one: the 3D robot.
+  static const int defaultAvatar = 20;
   static const String _listBox = 'profiles_box';
   static const String _localBox = 'profile_local';
 
@@ -30,6 +33,23 @@ class Profiles {
   /// Whether this run already passed the active profile's PIN.
   static bool unlocked = false;
 
+  /// Whether this run is past "Who's watching?" (see ProfileGate): someone
+  /// picked, or there was nothing to ask. Kept while the process lives, so
+  /// coming back from the background or restarting the tree asks nothing.
+  static bool launchAsked = false;
+
+  /// Whether to ask who's watching when the app starts, with two profiles or
+  /// more. Per device: a shared TV asks, someone's own phone needn't.
+  static bool get askAtLaunch => (_local?.get('askAtLaunch') as bool?) ?? true;
+
+  static Future<void> setAskAtLaunch(bool value) async {
+    await _local!.put('askAtLaunch', value);
+    changed.value++;
+  }
+
+  /// Whether the app itself is showing, not the profile gate.
+  static bool get gatePassed => launchAsked && (!active.locked || unlocked);
+
   static Box<dynamic> get listBox => _list!;
 
   static Future<void> init() async {
@@ -42,7 +62,7 @@ class Profiles {
       await _list!.put(mainId, {
         'id': mainId,
         'name': '',
-        'avatar': 0,
+        'avatar': defaultAvatar,
         'updatedAt': 1,
       });
     }
@@ -80,6 +100,7 @@ class Profiles {
   static Future<void> setActive(String id) async {
     await _local!.put('active', id);
     unlocked = true;
+    launchAsked = true;
   }
 
   static String historyBoxOf(String id) =>
@@ -155,10 +176,20 @@ class Profile {
   factory Profile.fromMap(Map<dynamic, dynamic> m) => Profile(
     id: m['id'] as String,
     name: (m['name'] as String?) ?? '',
-    avatar: (m['avatar'] as int?) ?? 0,
+    avatar: _pictureOf(m),
     pinHash: m['pin'] as String?,
     createdAt: (m['createdAt'] as int?) ?? 0,
   );
+
+  /// A first profile nobody has edited (updatedAt 1) wears today's default even
+  /// where an older build stored picture 0. Decided on reading: writing it
+  /// would sync out as a change and could replace another device's edits.
+  static int _pictureOf(Map<dynamic, dynamic> m) {
+    final avatar = m['avatar'] as int?;
+    final untouched = m['id'] == Profiles.mainId && m['updatedAt'] == 1;
+    if (untouched && (avatar ?? 0) == 0) return Profiles.defaultAvatar;
+    return avatar ?? 0;
+  }
 
   Map<String, dynamic> toMap(int updatedAt) => {
     'id': id,

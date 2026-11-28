@@ -52,4 +52,18 @@ void main() {
     await Profiles.remove(Profiles.mainId);
     expect(Profiles.byId(Profiles.mainId), isNotNull);
   });
+
+  test('the default picture shows until someone picks one', () async {
+    expect(Profiles.active.avatar, Profiles.defaultAvatar);
+
+    // As an older build left it: shown as today's default, not rewritten.
+    final old = {'id': 'main', 'name': '', 'avatar': 0, 'updatedAt': 1};
+    await Profiles.listBox.put('main', old);
+    expect(Profiles.active.avatar, Profiles.defaultAvatar);
+    expect(Profiles.listBox.get('main')['avatar'], 0);
+
+    // Picture 0 picked by someone stays theirs.
+    await Profiles.update(Profiles.active.copyWith(name: 'Mark', avatar: 0));
+    expect(Profiles.active.avatar, 0);
+  });
 }

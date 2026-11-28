@@ -11,6 +11,13 @@ import 'profiles.dart';
 String profileName(Profile p, AppLocalizations l10n) =>
     p.name.trim().isEmpty ? l10n.profileDefaultName : p.name;
 
+/// Opens "Who's watching?" full screen: on the root navigator, since a phone's
+/// dock lies over the pages of the shell's own.
+Future<void> openProfiles(BuildContext context) => Navigator.of(
+  context,
+  rootNavigator: true,
+).push(MaterialPageRoute<void>(builder: (_) => const ProfilesScreen()));
+
 /// Opens [p] on this device: its PIN first when it has one, then the app
 /// restarts on its history and bookmarks.
 Future<void> switchToProfile(BuildContext context, Profile p) async {
@@ -213,8 +220,14 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
                           ProfileAvatar.of(p, size: 110, showLock: true),
                           if (_managing)
                             const Positioned.fill(
-                              child: ColoredBox(
-                                color: Color(0x88000000),
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: Color(0x88000000),
+                                  // ProfileAvatar's corners, at 110.
+                                  borderRadius: BorderRadius.all(
+                                    Radius.circular(20),
+                                  ),
+                                ),
                                 child: Icon(
                                   Icons.edit_rounded,
                                   color: Colors.white,
@@ -275,7 +288,8 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
   late final _name = TextEditingController(text: widget.profile?.name ?? '');
   final _nameFocus = FocusNode(onKeyEvent: remoteTextFieldKeys);
   late int _avatar =
-      widget.profile?.avatar ?? (Profiles.all.length % profileAvatarCount);
+      widget.profile?.avatar ??
+      _unusedPicture();
   late String? _pinHash = widget.profile?.pinHash;
   String? _newPin;
 
@@ -284,6 +298,15 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
     _name.dispose();
     _nameFocus.dispose();
     super.dispose();
+  }
+
+  /// The first picture no other profile wears.
+  static int _unusedPicture() {
+    final used = {for (final p in Profiles.all) p.avatar % profileAvatarCount};
+    return profileAvatarOrder.firstWhere(
+      (i) => !used.contains(i),
+      orElse: () => profileAvatarOrder.first,
+    );
   }
 
   Future<void> _save() async {
@@ -350,6 +373,16 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
         title: Text(
           existing == null ? l10n.profileNewTitle : l10n.profileEditTitle,
         ),
+        actions: [
+          // Always in view: the pictures make this a long page.
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: FilledButton(
+              onPressed: _save,
+              child: Text(l10n.profileSave),
+            ),
+          ),
+        ],
       ),
       body: Center(
         child: ConstrainedBox(
@@ -375,22 +408,6 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
                       ),
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 24),
-              Text(l10n.profilePicture, style: theme.textTheme.titleMedium),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: [
-                  for (var i = 0; i < profileAvatarCount; i++)
-                    FocusPick(
-                      selected: i == _avatar,
-                      radius: 16,
-                      onTap: () => setState(() => _avatar = i),
-                      child: ProfileAvatar(avatar: i, size: 64),
-                    ),
                 ],
               ),
               const SizedBox(height: 24),
@@ -423,21 +440,43 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
                     ),
                 ],
               ),
-              const SizedBox(height: 32),
-              Row(
-                children: [
-                  FilledButton(onPressed: _save, child: Text(l10n.profileSave)),
-                  const Spacer(),
-                  if (existing != null && existing.id != Profiles.mainId)
-                    TextButton(
-                      onPressed: () => _delete(l10n),
-                      style: TextButton.styleFrom(
-                        foregroundColor: theme.colorScheme.error,
-                      ),
-                      child: Text(l10n.profileDelete),
+              const SizedBox(height: 24),
+              Text(l10n.profilePicture, style: theme.textTheme.titleMedium),
+              const SizedBox(height: 10),
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                padding: EdgeInsets.zero,
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 104,
+                  mainAxisExtent: 100,
+                ),
+                itemCount: profileAvatarOrder.length,
+                itemBuilder: (context, n) {
+                  final i = profileAvatarOrder[n];
+                  return Center(
+                    child: FocusPick(
+                      selected: i == _avatar % profileAvatarCount,
+                      radius: 16,
+                      onTap: () => setState(() => _avatar = i),
+                      child: ProfileAvatar(avatar: i, size: 60),
                     ),
-                ],
+                  );
+                },
               ),
+              if (existing != null && existing.id != Profiles.mainId) ...[
+                const SizedBox(height: 24),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    onPressed: () => _delete(l10n),
+                    style: TextButton.styleFrom(
+                      foregroundColor: theme.colorScheme.error,
+                    ),
+                    child: Text(l10n.profileDelete),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -446,8 +485,8 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
   }
 }
 
-/// Over the whole app at launch while the remembered profile is locked:
-/// its PIN, or a switch to another profile.
+/// Over the whole app at launch: "Who's watching?" with two profiles or more
+/// (unless turned off), and the PIN of a locked one.
 class ProfileGate extends StatefulWidget {
   const ProfileGate({super.key, required this.child});
 
@@ -460,9 +499,26 @@ class ProfileGate extends StatefulWidget {
 class _ProfileGateState extends State<ProfileGate> {
   String? _chosen;
 
+  @override
+  void initState() {
+    super.initState();
+    // Decided once, at launch: a profile that syncs in later, or a PIN set on
+    // the profile in use, must not put the gate up in the middle of a film.
+    if (Profiles.launchAsked) return;
+    if (!Profiles.askAtLaunch || Profiles.all.length < 2) {
+      Profiles.launchAsked = true;
+    }
+    if (!Profiles.active.locked) Profiles.unlocked = true;
+  }
+
   Future<void> _open(Profile p) async {
     if (p.id == Profiles.activeId) {
-      setState(() => Profiles.unlocked = true);
+      setState(() {
+        Profiles.unlocked = true;
+        Profiles.launchAsked = true;
+      });
+      // What waited for the gate (an update offer) may go ahead.
+      Profiles.changed.value++;
       return;
     }
     await Profiles.setActive(p.id);
@@ -471,48 +527,75 @@ class _ProfileGateState extends State<ProfileGate> {
 
   @override
   Widget build(BuildContext context) {
-    final active = Profiles.active;
-    if (!active.locked || Profiles.unlocked) return widget.child;
+    if (Profiles.gatePassed) return widget.child;
+    // Above the app's navigator there is no overlay, which the PIN field needs.
+    return Overlay.wrap(
+      child: ValueListenableBuilder<int>(
+        valueListenable: Profiles.changed,
+        builder: (context, _, _) => _picker(context),
+      ),
+    );
+  }
+
+  Widget _picker(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final chosen = Profiles.byId(_chosen ?? active.id) ?? active;
-    return Material(
-      color: theme.colorScheme.surface,
-      child: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(l10n.profilesTitle, style: theme.textTheme.headlineMedium),
-              const SizedBox(height: 24),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 16,
-                runSpacing: 16,
+    final active = Profiles.active;
+    // Asking who's watching, nobody is chosen yet and the last profile is only
+    // highlighted; with that off, it's the remembered profile's PIN.
+    final chosen = _chosen != null
+        ? Profiles.byId(_chosen!)
+        : Profiles.launchAsked
+        ? active
+        : null;
+    final highlighted = chosen ?? active;
+    return FocusScope(
+      autofocus: true,
+      child: Material(
+        color: theme.colorScheme.surface,
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  for (final p in Profiles.all)
-                    FocusPick(
-                      autofocus: p.id == chosen.id && !chosen.locked,
-                      selected: p.id == chosen.id,
-                      onTap: () =>
-                          p.locked ? setState(() => _chosen = p.id) : _open(p),
-                      label: profileName(p, l10n),
-                      child: ProfileAvatar.of(p, size: 88, showLock: true),
+                  Text(
+                    l10n.profilesTitle,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.headlineMedium,
+                  ),
+                  const SizedBox(height: 24),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 16,
+                    runSpacing: 16,
+                    children: [
+                      for (final p in Profiles.all)
+                        FocusPick(
+                          autofocus: p.id == highlighted.id && chosen == null,
+                          selected: p.id == highlighted.id,
+                          onTap: () => p.locked
+                              ? setState(() => _chosen = p.id)
+                              : _open(p),
+                          label: profileName(p, l10n),
+                          child: ProfileAvatar.of(p, size: 88, showLock: true),
+                        ),
+                    ],
+                  ),
+                  if (chosen != null && chosen.locked) ...[
+                    const SizedBox(height: 24),
+                    Text(l10n.profileEnterPin(profileName(chosen, l10n))),
+                    const SizedBox(height: 12),
+                    PinEntry(
+                      key: ValueKey(chosen.id),
+                      check: (pin) => Profiles.pinMatches(chosen, pin),
+                      onDone: (_) => _open(chosen),
                     ),
+                  ],
                 ],
               ),
-              if (chosen.locked) ...[
-                const SizedBox(height: 24),
-                Text(l10n.profileEnterPin(profileName(chosen, l10n))),
-                const SizedBox(height: 12),
-                PinEntry(
-                  key: ValueKey(chosen.id),
-                  check: (pin) => Profiles.pinMatches(chosen, pin),
-                  onDone: (_) => _open(chosen),
-                ),
-              ],
-            ],
+            ),
           ),
         ),
       ),
@@ -553,8 +636,12 @@ class _FocusPickState extends State<FocusPick> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final lit = _focused || _hovered;
-    final ring = lit
+    // White on a dark theme; on Light and Pink white would vanish.
+    final litColor = theme.brightness == Brightness.dark
         ? Colors.white
+        : theme.colorScheme.onSurface;
+    final ring = lit
+        ? litColor
         : widget.selected
         ? theme.colorScheme.primary
         : Colors.transparent;
@@ -620,7 +707,7 @@ class _FocusPickState extends State<FocusPick> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.titleSmall?.copyWith(
-                  color: lit ? Colors.white : null,
+                  color: lit ? litColor : null,
                   fontWeight: lit ? FontWeight.w700 : null,
                 ),
               ),

@@ -5,3 +5,5 @@ avatar_15 and avatar_16: "Bottts" by Pablo Stanley (https://bottts.com/),
 both rendered with DiceBear (https://www.dicebear.com/).
 
 Avataaars and Bottts are free for personal and commercial use.
+
+avatar_17 to avatar_40: original 3D characters made for SkyStream Dev.

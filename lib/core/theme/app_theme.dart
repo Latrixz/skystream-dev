@@ -41,6 +41,9 @@ class AppTheme {
         'avataaars',
         'bottts',
       ], await rootBundle.loadString('assets/avatars/CREDITS.txt'));
+      yield LicenseEntryWithLineBreaks(const <String>[
+        'TMDB',
+      ], await rootBundle.loadString('assets/credits/TMDB.txt'));
     });
   }
 

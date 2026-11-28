@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../features/profiles/profiles.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../providers/update_provider.dart';
 import '../router/app_router.dart';
@@ -128,6 +129,8 @@ class _UpdatePromptHostState extends ConsumerState<UpdatePromptHost> {
     super.initState();
     _router = ref.read(appRouterProvider);
     _router.routerDelegate.addListener(_onRouteChanged);
+    // Who's watching? keeps the app's navigator off screen until it's answered.
+    Profiles.changed.addListener(_onRouteChanged);
     // Manual rather than a `ref.listen` in build: the offer is a one-shot
     // side effect, and build runs for reasons that have nothing to do with it.
     ref.listenManual<UpdateState>(updateControllerProvider, (previous, next) {
@@ -138,6 +141,7 @@ class _UpdatePromptHostState extends ConsumerState<UpdatePromptHost> {
   @override
   void dispose() {
     _router.routerDelegate.removeListener(_onRouteChanged);
+    Profiles.changed.removeListener(_onRouteChanged);
     super.dispose();
   }
 
@@ -168,7 +172,10 @@ class _UpdatePromptHostState extends ConsumerState<UpdatePromptHost> {
     // The *root* navigator: the dialog has to sit above the shell, and the
     // player route is a sibling of it rather than a child.
     final navContext = _router.routerDelegate.navigatorKey.currentContext;
-    if (navContext == null || !navContext.mounted) return;
+    if (navContext == null || !navContext.mounted) {
+      _deferred = release;
+      return;
+    }
 
     _showing = true;
     UpdateDialog.show(navContext, release).whenComplete(() {

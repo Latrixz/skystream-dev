@@ -325,9 +325,7 @@ class _SidebarProfileButtonState extends State<_SidebarProfileButton> {
         return Tooltip(
           message: profileName(p, l10n),
           child: InkWell(
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const ProfilesScreen()),
-            ),
+            onTap: () => openProfiles(context),
             onFocusChange: (f) => setState(() => _lit = f),
             onHover: (h) => setState(() => _lit = h),
             focusColor: Colors.transparent,

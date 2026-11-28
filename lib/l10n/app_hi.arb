@@ -739,5 +739,12 @@
   "cloudStreamRepoLinkTitle": "यह रिपॉज़िटरी जोड़ें?",
   "cloudStreamRepoLinkMessage": "एक लिंक इस CloudStream रिपॉज़िटरी को जोड़ना चाहता है। केवल उन्हीं रिपॉज़िटरी को जोड़ें जिन पर आपको भरोसा है: उनके एक्सटेंशन ऐप के अंदर चलते हैं।",
   "cloudStreamRepoLinkAlreadyAdded": "{name} पहले से जोड़ा हुआ है",
-  "pink": "गुलाबी"
+  "pink": "गुलाबी",
+  "profileAskAtLaunch": "ऐप खुलने पर पूछें कौन देख रहा है",
+  "profileAskAtLaunchOn": "चालू - ऐप खुलने पर हर बार प्रोफ़ाइल चुनें",
+  "profileAskAtLaunchOff": "बंद - ऐप इस डिवाइस की पिछली प्रोफ़ाइल पर खुलता है",
+  "skyStreamDev": "SkyStream Dev",
+  "skyStreamDevSubtitle": "CS Asian द्वारा बदला गया · सोर्स GitHub पर",
+  "originalDeveloper": "मूल डेवलपर",
+  "skyStreamDevLegalese": "SkyStream Dev, SkyStream का बदला हुआ वर्शन है, जिसे CS Asian ने नवंबर 2026 से उसी लाइसेंस के तहत बदला है। इसका सोर्स कोड github.com/Latrixz/skystream-dev पर है।"
 }
