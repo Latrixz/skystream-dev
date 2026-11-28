@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 /// A person's own Continue Watching and bookmarks, Netflix style.
@@ -111,6 +112,14 @@ class Profiles {
   /// Deletes a profile's boxes from disk (also when another device removed it).
   static Future<void> dropData(String id) async {
     if (id == mainId) return;
+    // Its tracker logins on this device (see SecureTokenStorage.scoped).
+    try {
+      const secure = FlutterSecureStorage();
+      final all = await secure.readAll();
+      for (final key in all.keys) {
+        if (key.startsWith('profile.$id.')) await secure.delete(key: key);
+      }
+    } catch (_) {}
     for (final name in [historyBoxOf(id), libraryBoxOf(id)]) {
       try {
         await Hive.deleteBoxFromDisk(name);

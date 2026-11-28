@@ -2682,4 +2682,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get profileUnlock => 'ಅನ್‌ಲಾಕ್ ಮಾಡಿ';
+
+  @override
+  String get trackerNotInBuild => 'ಈ ಬಿಲ್ಡ್‌ನಲ್ಲಿ ಲಭ್ಯವಿಲ್ಲ';
 }

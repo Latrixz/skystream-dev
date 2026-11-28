@@ -638,18 +638,19 @@ class SubDLProvider extends SubtitleProvider {
         return (key: _apiKey, error: null);
       }
     } catch (e) {
-      if (kDebugMode) {
-        if (e is DioException) {
-          final msg =
-              e.response?.data?['error'] ??
-              "Network error: ${e.response?.statusCode}";
-          print("[SubDL] Fetch error: $msg");
-          return (key: null as String?, error: msg as String?);
-        } else {
-          print("[SubDL] Login exception: $e");
-          return (key: null as String?, error: e.toString() as String?);
-        }
+      // Reported in release builds too, or a dead sign-in server reads as
+      // wrong credentials. The body may be plain text (a 503 page), not JSON.
+      if (e is DioException) {
+        final data = e.response?.data;
+        final error = data is Map ? data['error'] : null;
+        final msg = error is String
+            ? error
+            : "Network error: ${e.response?.statusCode}";
+        if (kDebugMode) print("[SubDL] Fetch error: $msg");
+        return (key: null as String?, error: msg as String?);
       }
+      if (kDebugMode) print("[SubDL] Login exception: $e");
+      return (key: null as String?, error: e.toString() as String?);
     }
     return (key: null as String?, error: "Authentication failed." as String?);
   }

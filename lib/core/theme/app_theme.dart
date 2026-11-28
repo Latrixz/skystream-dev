@@ -37,6 +37,10 @@ class AppTheme {
       yield LicenseEntryWithLineBreaks(const <String>[
         'SkyStream',
       ], await rootBundle.loadString('LICENSE'));
+      yield LicenseEntryWithLineBreaks(const <String>[
+        'avataaars',
+        'bottts',
+      ], await rootBundle.loadString('assets/avatars/CREDITS.txt'));
     });
   }
 

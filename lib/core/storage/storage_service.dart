@@ -617,6 +617,7 @@ class StorageService {
 
   /// The boxes [CloudSync] keeps in step across devices.
   Box<dynamic> get historyBoxForSync => _historyBox;
+  Box<dynamic> get settingsBoxForSync => _settingsBox;
   Box<dynamic> get libraryBoxForSync => _libraryBox;
 
   /// After sync wrote into the history box behind this service's back.

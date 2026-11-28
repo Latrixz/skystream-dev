@@ -1964,5 +1964,6 @@
   "profileSwitch": "Switch profile",
   "profilesSettingsSubtitle": "{name} · switch, add or edit profiles",
   "@profilesSettingsSubtitle": {"placeholders": {"name": {"type": "String"}}},
-  "profileUnlock": "Unlock"
+  "profileUnlock": "Unlock",
+  "trackerNotInBuild": "Not available in this build"
 }

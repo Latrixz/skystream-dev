@@ -123,7 +123,9 @@ class TraktService implements TrackingService {
             data: {
               'code': deviceCode,
               'client_id': _clientId,
-              'client_secret': SyncConfig.traktClientSecret,
+              // Apps Trakt registers now (PKCE) get no secret and sign in without one.
+              if (SyncConfig.traktClientSecret.isNotEmpty)
+                'client_secret': SyncConfig.traktClientSecret,
             },
           );
 
@@ -257,7 +259,8 @@ class TraktService implements TrackingService {
         data: {
           'refresh_token': refresh,
           'client_id': _clientId,
-          'client_secret': SyncConfig.traktClientSecret,
+          if (SyncConfig.traktClientSecret.isNotEmpty)
+            'client_secret': SyncConfig.traktClientSecret,
           'redirect_uri': _oobRedirectUri,
           'grant_type': 'refresh_token',
         },

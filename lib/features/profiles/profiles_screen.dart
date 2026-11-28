@@ -275,7 +275,7 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
   late final _name = TextEditingController(text: widget.profile?.name ?? '');
   final _nameFocus = FocusNode(onKeyEvent: remoteTextFieldKeys);
   late int _avatar =
-      widget.profile?.avatar ?? (Profiles.all.length % profileAvatars.length);
+      widget.profile?.avatar ?? (Profiles.all.length % profileAvatarCount);
   late String? _pinHash = widget.profile?.pinHash;
   String? _newPin;
 
@@ -384,7 +384,7 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
                 spacing: 10,
                 runSpacing: 10,
                 children: [
-                  for (var i = 0; i < profileAvatars.length; i++)
+                  for (var i = 0; i < profileAvatarCount; i++)
                     FocusPick(
                       selected: i == _avatar,
                       radius: 16,

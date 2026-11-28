@@ -2668,4 +2668,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get profileUnlock => 'अनलॉक करें';
+
+  @override
+  String get trackerNotInBuild => 'इस बिल्ड में उपलब्ध नहीं';
 }

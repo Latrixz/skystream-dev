@@ -37,6 +37,7 @@ class _FakeServer {
         final list = (jsonDecode(req.body)['entries'] as List)
             .cast<Map<String, dynamic>>();
         for (final e in list) {
+          if (!const {'h', 'b', 'p', 'k'}.contains(e['kind'])) continue;
           final id = '${e['kind']}|${e['key']}';
           final have = entries[code]![id];
           if (have != null &&
@@ -79,7 +80,7 @@ class _FakeServer {
 class _Device {
   _Device(this.name);
   final String name;
-  late Box<dynamic> history, library, meta, profiles;
+  late Box<dynamic> history, library, meta, profiles, settings;
   final sync = CloudSync.forTest();
   var historyChanged = 0;
 
@@ -88,6 +89,7 @@ class _Device {
     library = await Hive.openBox<dynamic>('${name}_b_main');
     meta = await Hive.openBox<dynamic>('${name}_meta');
     profiles = await Hive.openBox<dynamic>('${name}_profiles');
+    settings = await Hive.openBox<dynamic>('${name}_settings');
     sync.client = server.client();
     await sync.attach(
       history: history,
@@ -96,6 +98,7 @@ class _Device {
       onHistoryChanged: () => historyChanged++,
       timers: false,
       profiles: profiles,
+      settings: settings,
       boxNameFor: (kind, profile) => '${name}_${kind}_$profile',
     );
   }
@@ -217,6 +220,26 @@ void main() {
     expect(tvKid.get('cartoon')['title'], 'Cartoon');
     // The TV's own (first profile) history didn't get the kid's entry.
     expect(tv.history.containsKey('cartoon'), isFalse);
+  });
+
+  test(
+    'API keys reach the other device, and the server only sees scrambled bytes',
+    () async {
+      await phone.settings.put('tmdb_api_key', 'my-tmdb-key-123');
+      await phone.settings.put('some_other_setting', 'stays here');
+      await phone.sync.create();
+      expect(await tv.sync.join(phone.sync.code!), isTrue);
+      expect(tv.settings.get('tmdb_api_key'), 'my-tmdb-key-123');
+      expect(tv.settings.containsKey('some_other_setting'), isFalse);
+      final stored = server.entries[phone.sync.code!]!['k|tmdb_api_key']!;
+      expect(jsonEncode(stored), isNot(contains('my-tmdb-key-123')));
+    },
+  );
+
+  test('a sealed key only opens with the same sync code', () {
+    final sealed = CloudSync.seal('AAAABBBBCCCCDDDDEEEE', 'secret');
+    expect(CloudSync.open('AAAABBBBCCCCDDDDEEEE', sealed), 'secret');
+    expect(CloudSync.open('ZZZZBBBBCCCCDDDDEEEE', sealed), isNull);
   });
 
   test('a TV joins by PIN without typing the code', () async {

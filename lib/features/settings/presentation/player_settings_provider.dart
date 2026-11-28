@@ -10,6 +10,7 @@ import '../../player/domain/network_buffer.dart';
 import '../../player/domain/subtitle_code_pages.dart';
 import '../../player/domain/track_language.dart';
 import '../../player/data/subtitle_providers.dart';
+import '../../sync/cloud_sync.dart';
 import '../../../core/network/dio_client_provider.dart';
 
 part 'player_settings_provider.g.dart';
@@ -378,6 +379,10 @@ class PlayerSettingsNotifier extends _$PlayerSettingsNotifier {
   /// call - so they are folded in by [_loadAccountPasswords] when they arrive.
   @override
   FutureOr<PlayerSettings> build() {
+    // Subtitle API keys synced from another device (Settings > Sync).
+    void reload() => ref.invalidateSelf();
+    CloudSync.instance.keysArrived.addListener(reload);
+    ref.onDispose(() => CloudSync.instance.keysArrived.removeListener(reload));
     final storage = _repository;
     final l =
         storage.getPlayerSetting<String>(

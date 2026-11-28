@@ -1,10 +1,14 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:skystream/l10n/generated/app_localizations.dart';
 import 'package:skystream/core/utils/layout_constants.dart';
 
+import '../../features/profiles/profile_avatar.dart';
+import '../../features/profiles/profiles.dart';
+import '../../features/profiles/profiles_screen.dart';
 import '../focus/app_focus.dart';
 
 /// Global provider to track whether the D-pad/keyboard navigation mode is active.
@@ -173,115 +177,180 @@ class _AppSidebarState extends ConsumerState<AppSidebar> {
         width: LayoutConstants.sidebarWidthCompact, // 80.0
         alignment: Alignment.center,
         clipBehavior: Clip.none,
-        child: ValueListenableBuilder<double>(
-          valueListenable: _mouseY,
-          builder: (context, mouseYValue, child) {
-            // 1. Calculate individual target sizes dynamically based on distance
-            final itemSizes = List<double>.filled(destinations.length, 40.0);
-            final iconSizes = List<double>.filled(destinations.length, 20.0);
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ValueListenableBuilder<double>(
+              valueListenable: _mouseY,
+              builder: (context, mouseYValue, child) {
+                // 1. Calculate individual target sizes dynamically based on distance
+                final itemSizes = List<double>.filled(
+                  destinations.length,
+                  40.0,
+                );
+                final iconSizes = List<double>.filled(
+                  destinations.length,
+                  20.0,
+                );
 
-            for (int i = 0; i < destinations.length; i++) {
-              double distance = 150.0;
-              if (mouseYValue != double.infinity) {
-                distance = mouseYValue - unscaledCenters[i];
-              } else if (_focusedIndex != null && isDpadMode) {
-                final diff = (i - _focusedIndex!).abs();
-                if (diff == 0) {
-                  distance = 0.0;
-                } else if (diff == 1) {
-                  distance = 56.0; // Spacing matches unhovered column gap
+                for (int i = 0; i < destinations.length; i++) {
+                  double distance = 150.0;
+                  if (mouseYValue != double.infinity) {
+                    distance = mouseYValue - unscaledCenters[i];
+                  } else if (_focusedIndex != null && isDpadMode) {
+                    final diff = (i - _focusedIndex!).abs();
+                    if (diff == 0) {
+                      distance = 0.0;
+                    } else if (diff == 1) {
+                      distance = 56.0; // Spacing matches unhovered column gap
+                    }
+                  }
+                  itemSizes[i] = calculateContainerSize(distance);
+                  iconSizes[i] = calculateIconSize(distance);
                 }
-              }
-              itemSizes[i] = calculateContainerSize(distance);
-              iconSizes[i] = calculateIconSize(distance);
-            }
 
-            // 2. Calculate dynamic positioning (tops) and total dock height to avoid overlaps
-            final tops = List<double>.filled(destinations.length, 0.0);
-            tops[0] = 16.0; // Top padding
-            for (int i = 1; i < destinations.length; i++) {
-              tops[i] =
-                  tops[i - 1] +
-                  itemSizes[i - 1] +
-                  16.0; // Dynamic height + 16.0px gap
-            }
-            final double dynamicDockHeight =
-                tops[destinations.length - 1] +
-                itemSizes[destinations.length - 1] +
-                16.0;
-
-            // The MouseRegion tracks coordinates only within the active size of the dock
-            return MouseRegion(
-              onHover: (event) {
-                _mouseY.value = event.localPosition.dy;
-                if (ref.read<bool>(isDpadActiveProvider)) {
-                  ref
-                      .read<DpadActiveNotifier>(isDpadActiveProvider.notifier)
-                      .set(false);
+                // 2. Calculate dynamic positioning (tops) and total dock height to avoid overlaps
+                final tops = List<double>.filled(destinations.length, 0.0);
+                tops[0] = 16.0; // Top padding
+                for (int i = 1; i < destinations.length; i++) {
+                  tops[i] =
+                      tops[i - 1] +
+                      itemSizes[i - 1] +
+                      16.0; // Dynamic height + 16.0px gap
                 }
-              },
-              onExit: (_) {
-                _mouseY.value = double.infinity;
-              },
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 350),
-                curve: const _AceternitySpringCurve(),
-                width: dockWidth,
-                height:
-                    dynamicDockHeight, // Dynamic height scales on the spring curve!
-                clipBehavior: Clip.none,
-                decoration: BoxDecoration(
-                  color: dockBgColor,
-                  borderRadius: BorderRadius.circular(28),
-                  border: Border.all(
-                    color: dockBorderColor.withValues(alpha: 0.8),
-                    width: 1.0,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(
-                        alpha: isDark ? 0.35 : 0.08,
+                final double dynamicDockHeight =
+                    tops[destinations.length - 1] +
+                    itemSizes[destinations.length - 1] +
+                    16.0;
+
+                // The MouseRegion tracks coordinates only within the active size of the dock
+                return MouseRegion(
+                  onHover: (event) {
+                    _mouseY.value = event.localPosition.dy;
+                    if (ref.read<bool>(isDpadActiveProvider)) {
+                      ref
+                          .read<DpadActiveNotifier>(
+                            isDpadActiveProvider.notifier,
+                          )
+                          .set(false);
+                    }
+                  },
+                  onExit: (_) {
+                    _mouseY.value = double.infinity;
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 350),
+                    curve: const _AceternitySpringCurve(),
+                    width: dockWidth,
+                    height: dynamicDockHeight, // Dynamic height scales on the spring curve!
+                    clipBehavior: Clip.none,
+                    decoration: BoxDecoration(
+                      color: dockBgColor,
+                      borderRadius: BorderRadius.circular(28),
+                      border: Border.all(
+                        color: dockBorderColor.withValues(alpha: 0.8),
+                        width: 1.0,
                       ),
-                      blurRadius: 16,
-                      spreadRadius: 0,
-                      offset: const Offset(0, 4),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(
+                            alpha: isDark ? 0.35 : 0.08,
+                          ),
+                          blurRadius: 16,
+                          spreadRadius: 0,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: List.generate(destinations.length, (i) {
-                    final (outlinedIcon, filledIcon, label) = destinations[i];
-                    final isSelected = widget.currentIndex == i;
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: List.generate(destinations.length, (i) {
+                        final (outlinedIcon, filledIcon, label) =
+                            destinations[i];
+                        final isSelected = widget.currentIndex == i;
 
-                    return AnimatedPositioned(
-                      key: ValueKey('dock_item_$i'),
-                      duration: const Duration(milliseconds: 350),
-                      curve: const _AceternitySpringCurve(),
-                      left:
-                          12.0, // Fixed left baseline anchors growth horizontally to the right
-                      top: tops[i],
-                      width: itemSizes[i],
-                      height: itemSizes[i],
-                      child: _SidebarDockItem(
-                        focusNode: widget.focusNodes[i],
-                        icon: isSelected ? filledIcon : outlinedIcon,
-                        label: label,
-                        isSelected: isSelected,
-                        iconSize: iconSizes[i],
-                        onTap: () => widget.onItemTapped(i),
-                        index: i,
-                        focusNodes: widget.focusNodes,
-                        isDpadMode: isDpadMode,
-                      ),
-                    );
-                  }),
-                ),
-              ),
-            );
-          },
+                        return AnimatedPositioned(
+                          key: ValueKey('dock_item_$i'),
+                          duration: const Duration(milliseconds: 350),
+                          curve: const _AceternitySpringCurve(),
+                          left: 12.0, // Fixed left baseline anchors growth horizontally to the right
+                          top: tops[i],
+                          width: itemSizes[i],
+                          height: itemSizes[i],
+                          child: _SidebarDockItem(
+                            focusNode: widget.focusNodes[i],
+                            icon: isSelected ? filledIcon : outlinedIcon,
+                            label: label,
+                            isSelected: isSelected,
+                            iconSize: iconSizes[i],
+                            onTap: () => widget.onItemTapped(i),
+                            index: i,
+                            focusNodes: widget.focusNodes,
+                            isDpadMode: isDpadMode,
+                          ),
+                        );
+                      }),
+                    ),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 16),
+            // Who's watching: the profile picture; opens the profile switcher.
+            const _SidebarProfileButton(),
+          ],
         ),
       ),
+    );
+  }
+}
+
+class _SidebarProfileButton extends StatefulWidget {
+  const _SidebarProfileButton();
+
+  @override
+  State<_SidebarProfileButton> createState() => _SidebarProfileButtonState();
+}
+
+class _SidebarProfileButtonState extends State<_SidebarProfileButton> {
+  bool _lit = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return ValueListenableBuilder<int>(
+      valueListenable: Profiles.changed,
+      builder: (context, _, _) {
+        final p = Profiles.active;
+        return Tooltip(
+          message: profileName(p, l10n),
+          child: InkWell(
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const ProfilesScreen()),
+            ),
+            onFocusChange: (f) => setState(() => _lit = f),
+            onHover: (h) => setState(() => _lit = h),
+            focusColor: Colors.transparent,
+            hoverColor: Colors.transparent,
+            borderRadius: BorderRadius.circular(16),
+            child: AnimatedScale(
+              scale: _lit ? 1.12 : 1.0,
+              duration: const Duration(milliseconds: 120),
+              child: Container(
+                padding: const EdgeInsets.all(2),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: _lit ? Colors.white : Colors.transparent,
+                    width: 3,
+                  ),
+                ),
+                child: ProfileAvatar.of(p, size: 44),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -386,8 +455,7 @@ class _SidebarDockItemState extends ConsumerState<_SidebarDockItem> {
         child: SizedBox.expand(
           child: Stack(
             clipBehavior: Clip.none,
-            alignment: Alignment
-                .centerLeft, // Centered to the left edge of the animated positioned widget
+            alignment: Alignment.centerLeft, // Centered to the left edge of the animated positioned widget
             children: [
               Positioned(
                 left: 0,
@@ -434,8 +502,7 @@ class _SidebarDockItemState extends ConsumerState<_SidebarDockItem> {
                                   return Icon(
                                     widget.icon,
                                     color: iconColor,
-                                    size:
-                                        animatedIconSize, // Dynamic font size animated on the spring curve
+                                    size: animatedIconSize, // Dynamic font size animated on the spring curve
                                   );
                                 },
                               ),

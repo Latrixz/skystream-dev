@@ -731,5 +731,6 @@
   "profileDeleteConfirm": "{name} ಅಳಿಸುವುದೇ? ಅವರ ಮುಂದುವರಿಸಿ ವೀಕ್ಷಣೆ ಮತ್ತು ಬುಕ್‌ಮಾರ್ಕ್‌ಗಳು ಎಲ್ಲಾ ಸಿಂಕ್ ಸಾಧನಗಳಿಂದ ತೆಗೆದುಹಾಕಲ್ಪಡುತ್ತವೆ.",
   "profileSwitch": "ಪ್ರೊಫೈಲ್ ಬದಲಾಯಿಸಿ",
   "profilesSettingsSubtitle": "{name} · ಪ್ರೊಫೈಲ್ ಬದಲಾಯಿಸಿ, ಸೇರಿಸಿ ಅಥವಾ ಸಂಪಾದಿಸಿ",
-  "profileUnlock": "ಅನ್‌ಲಾಕ್ ಮಾಡಿ"
+  "profileUnlock": "ಅನ್‌ಲಾಕ್ ಮಾಡಿ",
+  "trackerNotInBuild": "ಈ ಬಿಲ್ಡ್‌ನಲ್ಲಿ ಲಭ್ಯವಿಲ್ಲ"
 }

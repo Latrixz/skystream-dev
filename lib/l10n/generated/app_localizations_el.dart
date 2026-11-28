@@ -2683,4 +2683,7 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get profileUnlock => 'Unlock';
+
+  @override
+  String get trackerNotInBuild => 'Not available in this build';
 }

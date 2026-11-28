@@ -18,6 +18,7 @@ import 'package:skystream/l10n/generated/app_localizations.dart';
 /// code, a denied authorisation and a five-minute timeout were all completely
 /// silent. These tests pin the failure branch.
 void main() {
+  setUpAll(() => debugTrackersConfigured = true);
   late AppLocalizations l10n;
 
   setUpAll(() async {

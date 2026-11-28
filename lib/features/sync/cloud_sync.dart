@@ -2,13 +2,17 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart' as hash;
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/widgets.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:http/http.dart' as http;
+import 'package:pointycastle/export.dart' as pc;
 
 import '../../core/storage/storage_service.dart';
+import '../../core/config/tmdb_config.dart';
 import '../profiles/profiles.dart';
 
 /// Continue Watching and bookmarks, kept in step across a person's devices.
@@ -35,6 +39,9 @@ class CloudSync {
 
   /// Bumped after changes from other devices were written locally.
   final ValueNotifier<int> remoteChanges = ValueNotifier<int>(0);
+
+  /// Bumped when API keys arrived from another device.
+  final ValueNotifier<int> keysArrived = ValueNotifier<int>(0);
 
   /// Bumped when the code, last sync or error changed (for the Sync screen).
   final ValueNotifier<int> status = ValueNotifier<int>(0);
@@ -107,6 +114,19 @@ class CloudSync {
   // --- Profiles: each profile's entries are keyed "@<profile>/<key>"; the
   // first profile's keep their plain keys, as before profiles existed. ---
   Box<dynamic>? _profiles;
+
+  /// The settings box, for the API keys people type in (kind 'k'). Synced
+  /// encrypted with a key made from the sync code, which the server never
+  /// sees: it stores only scrambled bytes. Passwords and tracker logins stay
+  /// on each device.
+  Box<dynamic>? _settings;
+  VoidCallback _onKeysChanged = () {};
+  static const Set<String> syncedKeys = {
+    'tmdb_api_key',
+    'player_os_key',
+    'player_subdl_key',
+    'player_ss_key',
+  };
   String _active = Profiles.mainId;
   String Function(String kind, String profile)? _boxNameFor;
   final Map<String, Box<dynamic>> _otherBoxes = {};
@@ -125,6 +145,10 @@ class CloudSync {
   /// device doesn't keep that kind (tests without profiles).
   Future<(Box<dynamic>, String)?> _target(String kind, String syncKey) async {
     if (kind == 'p') return _profiles == null ? null : (_profiles!, syncKey);
+    if (kind == 'k') {
+      if (_settings == null || !syncedKeys.contains(syncKey)) return null;
+      return (_settings!, syncKey);
+    }
     final (profile, key) = _split(syncKey);
     if (profile == _active) return (_box(kind), key);
     final nameFor = _boxNameFor;
@@ -141,6 +165,10 @@ class CloudSync {
     meta: null,
     onHistoryChanged: storage.markHistoryChanged,
     profiles: Profiles.listBox,
+    settings: storage.settingsBoxForSync,
+    onKeysChanged: () {
+      TmdbConfig.setUserApiKey(storage.getString('tmdb_api_key'));
+    },
     activeProfile: Profiles.activeId,
     boxNameFor: (kind, profile) => kind == 'h'
         ? Profiles.historyBoxOf(profile)
@@ -155,12 +183,16 @@ class CloudSync {
     required VoidCallback onHistoryChanged,
     bool timers = true,
     Box<dynamic>? profiles,
+    Box<dynamic>? settings,
+    VoidCallback? onKeysChanged,
     String activeProfile = Profiles.mainId,
     String Function(String kind, String profile)? boxNameFor,
   }) async {
     _history = history;
     _library = library;
     _profiles = profiles;
+    _settings = settings;
+    _onKeysChanged = onKeysChanged ?? () {};
     _active = activeProfile;
     _boxNameFor = boxNameFor;
     _onHistoryChanged = onHistoryChanged;
@@ -176,6 +208,28 @@ class CloudSync {
     if (_profiles != null) {
       _subs.add(_profiles!.watch().listen((e) => _onLocal('p', e)));
     }
+    if (_settings != null) {
+      _subs.add(
+        _settings!
+            .watch()
+            .where((e) => syncedKeys.contains(e.key))
+            .listen((e) => _onLocal('k', e)),
+      );
+    }
+    // Profiles and keys sent before the server took them went nowhere: send
+    // them once more.
+    if (enabled && _meta!.get('schema') != 2) {
+      final again = <String>{
+        for (final k in _profiles?.keys ?? const <dynamic>[]) 'p|$k',
+        for (final k in syncedKeys)
+          if (_settings?.containsKey(k) ?? false) 'k|$k',
+      };
+      for (final id in again) {
+        if (_meta!.get('u|$id') == null) await _meta!.put('u|$id', 1);
+      }
+      _addPending(again);
+    }
+    await _meta!.put('schema', 2);
     if (!timers) return;
     _lifecycle ??= AppLifecycleListener(
       onHide: _background,
@@ -207,7 +261,9 @@ class CloudSync {
   }
 
   void _onLocal(String kind, BoxEvent e) {
-    final id = kind == 'p' ? 'p|${e.key}' : '$kind|${_prefix(_active)}${e.key}';
+    final id = kind == 'p' || kind == 'k'
+        ? '$kind|${e.key}'
+        : '$kind|${_prefix(_active)}${e.key}';
     if (_suppress.remove(id)) return;
     if (!enabled) return;
     _meta!.put('u|$id', DateTime.now().millisecondsSinceEpoch);
@@ -307,6 +363,13 @@ class CloudSync {
       }
     }
     if (_profiles != null) await collect('p', _profiles!, '');
+    for (final k in syncedKeys) {
+      if (_settings?.containsKey(k) ?? false) {
+        final id = 'k|$k';
+        ids.add(id);
+        if (_meta!.get('u|$id') == null) await _meta!.put('u|$id', 1);
+      }
+    }
     _addPending(ids);
     status.value++;
     await sync();
@@ -365,7 +428,8 @@ class CloudSync {
           'key': key,
           'updatedAt': updatedAt,
           'deleted': value == null,
-          if (value != null) 'data': _jsonSafe(value),
+          if (value != null)
+            'data': kind == 'k' ? {'v': _seal(c, '$value')} : _jsonSafe(value),
         });
       }
       final r = await _client.post(
@@ -396,9 +460,10 @@ class CloudSync {
     if (r.statusCode != 200) throw SyncException('server ${r.statusCode}');
     final body = jsonDecode(r.body) as Map<String, dynamic>;
     var changed = false;
+    var keysChanged = false;
     for (final e in (body['entries'] as List).cast<Map<String, dynamic>>()) {
       final kind = e['kind'] as String;
-      if (kind != 'h' && kind != 'b' && kind != 'p') continue;
+      if (!const {'h', 'b', 'p', 'k'}.contains(kind)) continue;
       final syncKey = e['key'] as String;
       final id = '$kind|$syncKey';
       final theirs = (e['updatedAt'] as num).toInt();
@@ -412,6 +477,7 @@ class CloudSync {
           _suppress.add(id);
           await box.delete(key);
         }
+        if (kind == 'k') keysChanged = true;
         // The profile in use here keeps its boxes until the app next starts
         // (it then falls back to the first profile).
         if (kind == 'p' && key != _active) {
@@ -419,6 +485,13 @@ class CloudSync {
           _otherBoxes.remove(Profiles.libraryBoxOf(key));
           await Profiles.dropData(key);
         }
+      } else if (kind == 'k') {
+        final sealed = (e['data'] as Map?)?['v'] as String?;
+        final plain = sealed == null ? null : _open(c, sealed);
+        if (plain == null) continue;
+        _suppress.add(id);
+        await box.put(key, plain);
+        keysChanged = true;
       } else {
         _suppress.add(id);
         await box.put(key, e['data']);
@@ -427,9 +500,61 @@ class CloudSync {
       if (kind != 'p' && _split(syncKey).$1 == _active) changed = true;
     }
     await _meta!.put('cursor', (body['seq'] as num).toInt());
-    if (changed) {
-      _onHistoryChanged();
+    if (keysChanged) {
+      _onKeysChanged();
+      keysArrived.value++;
+    }
+    if (changed || keysChanged) {
+      if (changed) _onHistoryChanged();
       remoteChanges.value++;
+    }
+  }
+
+  /// AES-256-GCM with a key made from the sync code (never sent: the server
+  /// gets only its hash, and a different one).
+  static Uint8List _keyFor(String code) => Uint8List.fromList(
+    hash.sha256.convert(utf8.encode('skystream-sync-keys:$code')).bytes,
+  );
+
+  @visibleForTesting
+  static String seal(String code, String plain) => _seal(code, plain);
+  @visibleForTesting
+  static String? open(String code, String sealed) => _open(code, sealed);
+
+  static String _seal(String code, String plain) {
+    final nonce = Uint8List.fromList(
+      List.generate(12, (_) => Random.secure().nextInt(256)),
+    );
+    final gcm = pc.GCMBlockCipher(pc.AESEngine())
+      ..init(
+        true,
+        pc.AEADParameters(
+          pc.KeyParameter(_keyFor(code)),
+          128,
+          nonce,
+          Uint8List(0),
+        ),
+      );
+    final out = gcm.process(Uint8List.fromList(utf8.encode(plain)));
+    return base64.encode([...nonce, ...out]);
+  }
+
+  static String? _open(String code, String sealed) {
+    try {
+      final bytes = base64.decode(sealed);
+      final gcm = pc.GCMBlockCipher(pc.AESEngine())
+        ..init(
+          false,
+          pc.AEADParameters(
+            pc.KeyParameter(_keyFor(code)),
+            128,
+            Uint8List.fromList(bytes.sublist(0, 12)),
+            Uint8List(0),
+          ),
+        );
+      return utf8.decode(gcm.process(Uint8List.fromList(bytes.sublist(12))));
+    } catch (_) {
+      return null;
     }
   }
 

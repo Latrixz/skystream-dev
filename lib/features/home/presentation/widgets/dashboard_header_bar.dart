@@ -10,10 +10,6 @@ import 'package:skystream/features/explore/presentation/widgets/hover_border_gra
 
 import 'package:skystream/features/sync/cloud_sync.dart';
 
-import 'package:skystream/features/profiles/profile_avatar.dart';
-import 'package:skystream/features/profiles/profiles.dart';
-import 'package:skystream/features/profiles/profiles_screen.dart';
-
 import 'dart:async';
 
 /// A custom header bar for the widescreen dashboard layout.
@@ -162,19 +158,6 @@ class DashboardHeaderBar extends ConsumerWidget {
           ),
 
           const SizedBox(width: 12),
-
-          // Who's watching: the profile's picture; opens the profile switcher.
-          ValueListenableBuilder<int>(
-            valueListenable: Profiles.changed,
-            builder: (context, _, _) => CardsWrapper(
-              scaleFactor: 1.04,
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const ProfilesScreen()),
-              ),
-              borderRadius: BorderRadius.circular(8),
-              child: ProfileAvatar.of(Profiles.active, size: 36),
-            ),
-          ),
 
           const SizedBox(width: 12),
 

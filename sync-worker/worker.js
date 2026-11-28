@@ -9,7 +9,7 @@
 // (POST /v1/pair), shows it, and polls GET /v1/pair/<pin>; a device that is
 // already syncing sends its code for that PIN (POST /v1/pair/<pin>).
 
-const KINDS = new Set(['h', 'b']); // history, bookmarks
+const KINDS = new Set(['h', 'b', 'p', 'k']); // history, bookmarks, profiles, API keys (encrypted on the device)
 const MAX_ENTRIES = 500;
 const MAX_DATA = 16 * 1024;
 const PIN_TTL = 10 * 60 * 1000;

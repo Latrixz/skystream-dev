@@ -2679,6 +2679,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profileUnlock => 'Unlock';
+
+  @override
+  String get trackerNotInBuild => 'Not available in this build';
 }
 
 /// The translations for Arabic (`ar_apc`).

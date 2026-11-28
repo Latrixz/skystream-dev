@@ -26,7 +26,12 @@ import '../../tracking/sign_in/sign_in_runner.dart';
 import '../../tracking/sign_in/tracker_sign_in.dart';
 import '../../../core/providers/device_info_provider.dart';
 import '../../../core/storage/settings_repository.dart';
+import '../../../core/config/sync_config.dart';
 import '../../../core/services/notification_service.dart';
+
+/// Tests sign in to trackers in a build without their app IDs.
+@visibleForTesting
+bool debugTrackersConfigured = false;
 
 class AccountSettingsScreen extends ConsumerStatefulWidget {
   final bool isEmbedded;
@@ -173,14 +178,24 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                             focusNode: _simklFocusNode,
                             icon: Icons.sync_rounded,
                             title: 'Simkl',
-                            subtitle: trackingAuthAsync.when(
-                              data: (state) => state['simkl'] == true
-                                  ? 'Connected'
-                                  : l10n.notLoggedIn,
-                              loading: () => l10n.loading,
-                              error: (_, _) => l10n.unknown,
-                            ),
+                            subtitle:
+                                !(debugTrackersConfigured ||
+                                    (SyncConfig.simklClientId.isNotEmpty ||
+                                        SyncConfig.simklV2ClientId.isNotEmpty))
+                                ? l10n.trackerNotInBuild
+                                : trackingAuthAsync.when(
+                                    data: (state) => state['simkl'] == true
+                                        ? 'Connected'
+                                        : l10n.notLoggedIn,
+                                    loading: () => l10n.loading,
+                                    error: (_, _) => l10n.unknown,
+                                  ),
                             onTap: () async {
+                              // This build has no Simkl app ID: signing in would only fail.
+                              if (!(debugTrackersConfigured ||
+                                  (SyncConfig.simklClientId.isNotEmpty ||
+                                      SyncConfig.simklV2ClientId.isNotEmpty)))
+                                return;
                               final state = trackingAuthAsync.value ?? {};
                               if (state['simkl'] == true) {
                                 final confirm = await _confirmDisconnect(
@@ -275,14 +290,22 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                             focusNode: _traktFocusNode,
                             icon: Icons.sync_rounded,
                             title: 'Trakt',
-                            subtitle: trackingAuthAsync.when(
-                              data: (state) => state['trakt'] == true
-                                  ? 'Connected'
-                                  : l10n.notLoggedIn,
-                              loading: () => l10n.loading,
-                              error: (_, _) => l10n.unknown,
-                            ),
+                            subtitle:
+                                !(debugTrackersConfigured ||
+                                    SyncConfig.traktClientId.isNotEmpty)
+                                ? l10n.trackerNotInBuild
+                                : trackingAuthAsync.when(
+                                    data: (state) => state['trakt'] == true
+                                        ? 'Connected'
+                                        : l10n.notLoggedIn,
+                                    loading: () => l10n.loading,
+                                    error: (_, _) => l10n.unknown,
+                                  ),
                             onTap: () async {
+                              // This build has no Trakt app ID: signing in would only fail.
+                              if (!(debugTrackersConfigured ||
+                                  SyncConfig.traktClientId.isNotEmpty))
+                                return;
                               final state = trackingAuthAsync.value ?? {};
                               if (state['trakt'] == true) {
                                 final confirm = await _confirmDisconnect(
@@ -377,14 +400,22 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                             focusNode: _malFocusNode,
                             icon: Icons.sync_rounded,
                             title: 'MyAnimeList',
-                            subtitle: trackingAuthAsync.when(
-                              data: (state) => state['mal'] == true
-                                  ? 'Connected'
-                                  : l10n.notLoggedIn,
-                              loading: () => l10n.loading,
-                              error: (_, _) => l10n.unknown,
-                            ),
+                            subtitle:
+                                !(debugTrackersConfigured ||
+                                    SyncConfig.malClientId.isNotEmpty)
+                                ? l10n.trackerNotInBuild
+                                : trackingAuthAsync.when(
+                                    data: (state) => state['mal'] == true
+                                        ? 'Connected'
+                                        : l10n.notLoggedIn,
+                                    loading: () => l10n.loading,
+                                    error: (_, _) => l10n.unknown,
+                                  ),
                             onTap: () async {
+                              // This build has no MyAnimeList app ID: signing in would only fail.
+                              if (!(debugTrackersConfigured ||
+                                  SyncConfig.malClientId.isNotEmpty))
+                                return;
                               final state = trackingAuthAsync.value ?? {};
                               if (state['mal'] == true) {
                                 final confirm = await _confirmDisconnect(
@@ -434,15 +465,23 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                             focusNode: _anilistFocusNode,
                             icon: Icons.sync_rounded,
                             title: 'AniList',
-                            subtitle: trackingAuthAsync.when(
-                              data: (state) => state['anilist'] == true
-                                  ? 'Connected'
-                                  : l10n.notLoggedIn,
-                              loading: () => l10n.loading,
-                              error: (_, _) => l10n.unknown,
-                            ),
+                            subtitle:
+                                !(debugTrackersConfigured ||
+                                    SyncConfig.anilistClientId.isNotEmpty)
+                                ? l10n.trackerNotInBuild
+                                : trackingAuthAsync.when(
+                                    data: (state) => state['anilist'] == true
+                                        ? 'Connected'
+                                        : l10n.notLoggedIn,
+                                    loading: () => l10n.loading,
+                                    error: (_, _) => l10n.unknown,
+                                  ),
                             isLast: true,
                             onTap: () async {
+                              // This build has no AniList app ID: signing in would only fail.
+                              if (!(debugTrackersConfigured ||
+                                  SyncConfig.anilistClientId.isNotEmpty))
+                                return;
                               final state = trackingAuthAsync.value ?? {};
                               if (state['anilist'] == true) {
                                 final confirm = await _confirmDisconnect(

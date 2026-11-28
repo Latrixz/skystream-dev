@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:math' as math;
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -10,8 +11,8 @@ part 'doh_service.g.dart';
 /// DNS over HTTPS provider options.
 enum DohProvider {
   cloudflare, // https://cloudflare-dns.com/dns-query
-  google, // https://dns.google/dns-query
-  adguard, // https://dns.adguard.com/dns-query
+  google, // https://dns.google/resolve
+  adguard, // https://dns.adguard-dns.com/resolve
   dnsWatch, // https://resolver2.dns.watch/dns-query
   quad9, // https://dns.quad9.net/dns-query
   dnsSb, // https://doh.dns.sb/dns-query
@@ -253,10 +254,12 @@ class DohService {
     switch (_provider) {
       case DohProvider.cloudflare:
         return 'https://cloudflare-dns.com/dns-query';
+      // Lookups use the JSON API: Google and AdGuard serve it at /resolve,
+      // and answer /dns-query only in the binary format.
       case DohProvider.google:
-        return 'https://dns.google/dns-query';
+        return 'https://dns.google/resolve';
       case DohProvider.adguard:
-        return 'https://dns.adguard.com/dns-query';
+        return 'https://dns.adguard-dns.com/resolve';
       case DohProvider.dnsWatch:
         return 'https://resolver2.dns.watch/dns-query';
       case DohProvider.quad9:

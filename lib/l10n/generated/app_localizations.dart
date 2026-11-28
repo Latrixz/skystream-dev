@@ -4679,6 +4679,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unlock'**
   String get profileUnlock;
+
+  /// No description provided for @trackerNotInBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available in this build'**
+  String get trackerNotInBuild;
 }
 
 class _AppLocalizationsDelegate

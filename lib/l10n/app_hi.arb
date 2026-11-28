@@ -731,5 +731,6 @@
   "profileDeleteConfirm": "{name} को हटाएँ? उनका कंटिन्यू वॉचिंग और बुकमार्क हर सिंक डिवाइस से हट जाएँगे।",
   "profileSwitch": "प्रोफ़ाइल बदलें",
   "profilesSettingsSubtitle": "{name} · प्रोफ़ाइल बदलें, जोड़ें या संपादित करें",
-  "profileUnlock": "अनलॉक करें"
+  "profileUnlock": "अनलॉक करें",
+  "trackerNotInBuild": "इस बिल्ड में उपलब्ध नहीं"
 }

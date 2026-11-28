@@ -2,6 +2,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../logger/app_logger.dart';
+import '../../features/profiles/profiles.dart';
 import 'storage_service.dart';
 
 part 'secure_token_storage.g.dart';
@@ -26,7 +27,24 @@ class SecureTokenStorage {
     aOptions: AndroidOptions(),
   );
 
-  Future<String?> read(String key) async {
+  /// Tracker logins (Trakt, Simkl, MyAnimeList, AniList) belong to a
+  /// profile: each profile signs in to its own accounts, or none. The first
+  /// profile keeps the plain keys, so logins from before profiles stay its own.
+  static const List<String> perProfilePrefixes = [
+    'trakt_',
+    'simkl_',
+    'mal_',
+    'anilist_',
+  ];
+
+  static String scoped(String key, String profile) =>
+      profile == Profiles.mainId ||
+          !perProfilePrefixes.any((p) => key.startsWith(p))
+      ? key
+      : 'profile.$profile.$key';
+
+  Future<String?> read(String rawKey) async {
+    final key = scoped(rawKey, Profiles.activeId);
     try {
       final v = await _secure.read(key: key);
       if (v != null) return v;
@@ -51,7 +69,8 @@ class SecureTokenStorage {
     return null;
   }
 
-  Future<void> write(String key, String value) async {
+  Future<void> write(String rawKey, String value) async {
+    final key = scoped(rawKey, Profiles.activeId);
     try {
       await _secure.write(key: key, value: value);
       // Clear any stale legacy copy.
@@ -65,7 +84,8 @@ class SecureTokenStorage {
     }
   }
 
-  Future<void> delete(String key) async {
+  Future<void> delete(String rawKey) async {
+    final key = scoped(rawKey, Profiles.activeId);
     try {
       await _secure.delete(key: key);
     } catch (e) {

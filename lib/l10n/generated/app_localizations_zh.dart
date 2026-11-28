@@ -2622,6 +2622,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get profileUnlock => 'Unlock';
+
+  @override
+  String get trackerNotInBuild => 'Not available in this build';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
