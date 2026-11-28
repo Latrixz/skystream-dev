@@ -2593,4 +2593,87 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get syncForget => 'Remove from list';
+
+  @override
+  String get profilesTitle => 'Who\'s watching?';
+
+  @override
+  String get profileAdd => 'Add profile';
+
+  @override
+  String get profileManage => 'Manage profiles';
+
+  @override
+  String get profileDone => 'Done';
+
+  @override
+  String get profileEditTitle => 'Edit profile';
+
+  @override
+  String get profileNewTitle => 'New profile';
+
+  @override
+  String get profileName => 'Name';
+
+  @override
+  String get profileDefaultName => 'Me';
+
+  @override
+  String get profilePicture => 'Profile picture';
+
+  @override
+  String get profilePinLock => 'PIN lock';
+
+  @override
+  String get profilePinOffHint =>
+      'Anyone on this device can open this profile.';
+
+  @override
+  String get profilePinOnHint =>
+      'A 4-digit PIN is asked when switching to this profile and when the app opens on it.';
+
+  @override
+  String get profileSetPin => 'Set PIN';
+
+  @override
+  String get profileChangePin => 'Change PIN';
+
+  @override
+  String get profileRemovePin => 'Remove PIN';
+
+  @override
+  String profileEnterPin(String name) {
+    return 'Enter the PIN for $name';
+  }
+
+  @override
+  String get profileNewPin => 'Choose a 4-digit PIN';
+
+  @override
+  String get profileWrongPin => 'Wrong PIN. Try again.';
+
+  @override
+  String get profileSave => 'Save';
+
+  @override
+  String get profileCancel => 'Cancel';
+
+  @override
+  String get profileDelete => 'Delete profile';
+
+  @override
+  String profileDeleteConfirm(String name) {
+    return 'Delete $name? Their Continue Watching and bookmarks are removed from every synced device.';
+  }
+
+  @override
+  String get profileSwitch => 'Switch profile';
+
+  @override
+  String profilesSettingsSubtitle(String name) {
+    return '$name · switch, add or edit profiles';
+  }
+
+  @override
+  String get profileUnlock => 'Unlock';
 }

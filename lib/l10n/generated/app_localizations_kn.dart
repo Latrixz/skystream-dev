@@ -2600,4 +2600,86 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get syncForget => 'ಪಟ್ಟಿಯಿಂದ ತೆಗೆದುಹಾಕಿ';
+
+  @override
+  String get profilesTitle => 'ಯಾರು ನೋಡುತ್ತಿದ್ದಾರೆ?';
+
+  @override
+  String get profileAdd => 'ಪ್ರೊಫೈಲ್ ಸೇರಿಸಿ';
+
+  @override
+  String get profileManage => 'ಪ್ರೊಫೈಲ್‌ಗಳನ್ನು ನಿರ್ವಹಿಸಿ';
+
+  @override
+  String get profileDone => 'ಮುಗಿದಿದೆ';
+
+  @override
+  String get profileEditTitle => 'ಪ್ರೊಫೈಲ್ ಸಂಪಾದಿಸಿ';
+
+  @override
+  String get profileNewTitle => 'ಹೊಸ ಪ್ರೊಫೈಲ್';
+
+  @override
+  String get profileName => 'ಹೆಸರು';
+
+  @override
+  String get profileDefaultName => 'ನಾನು';
+
+  @override
+  String get profilePicture => 'ಪ್ರೊಫೈಲ್ ಚಿತ್ರ';
+
+  @override
+  String get profilePinLock => 'ಪಿನ್ ಲಾಕ್';
+
+  @override
+  String get profilePinOffHint => 'ಈ ಸಾಧನದಲ್ಲಿ ಯಾರಾದರೂ ಈ ಪ್ರೊಫೈಲ್ ತೆರೆಯಬಹುದು.';
+
+  @override
+  String get profilePinOnHint =>
+      'ಈ ಪ್ರೊಫೈಲ್‌ಗೆ ಬದಲಾಯಿಸುವಾಗ ಮತ್ತು ಆ್ಯಪ್ ತೆರೆಯುವಾಗ 4 ಅಂಕಿಯ ಪಿನ್ ಕೇಳಲಾಗುತ್ತದೆ.';
+
+  @override
+  String get profileSetPin => 'ಪಿನ್ ಹೊಂದಿಸಿ';
+
+  @override
+  String get profileChangePin => 'ಪಿನ್ ಬದಲಾಯಿಸಿ';
+
+  @override
+  String get profileRemovePin => 'ಪಿನ್ ತೆಗೆದುಹಾಕಿ';
+
+  @override
+  String profileEnterPin(String name) {
+    return '$name ಅವರ ಪಿನ್ ನಮೂದಿಸಿ';
+  }
+
+  @override
+  String get profileNewPin => '4 ಅಂಕಿಯ ಪಿನ್ ಆಯ್ಕೆಮಾಡಿ';
+
+  @override
+  String get profileWrongPin => 'ತಪ್ಪು ಪಿನ್. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get profileSave => 'ಉಳಿಸಿ';
+
+  @override
+  String get profileCancel => 'ರದ್ದುಮಾಡಿ';
+
+  @override
+  String get profileDelete => 'ಪ್ರೊಫೈಲ್ ಅಳಿಸಿ';
+
+  @override
+  String profileDeleteConfirm(String name) {
+    return '$name ಅಳಿಸುವುದೇ? ಅವರ ಮುಂದುವರಿಸಿ ವೀಕ್ಷಣೆ ಮತ್ತು ಬುಕ್‌ಮಾರ್ಕ್‌ಗಳು ಎಲ್ಲಾ ಸಿಂಕ್ ಸಾಧನಗಳಿಂದ ತೆಗೆದುಹಾಕಲ್ಪಡುತ್ತವೆ.';
+  }
+
+  @override
+  String get profileSwitch => 'ಪ್ರೊಫೈಲ್ ಬದಲಾಯಿಸಿ';
+
+  @override
+  String profilesSettingsSubtitle(String name) {
+    return '$name · ಪ್ರೊಫೈಲ್ ಬದಲಾಯಿಸಿ, ಸೇರಿಸಿ ಅಥವಾ ಸಂಪಾದಿಸಿ';
+  }
+
+  @override
+  String get profileUnlock => 'ಅನ್‌ಲಾಕ್ ಮಾಡಿ';
 }

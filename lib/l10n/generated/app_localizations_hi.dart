@@ -2585,4 +2585,87 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get syncForget => 'सूची से हटाएँ';
+
+  @override
+  String get profilesTitle => 'कौन देख रहा है?';
+
+  @override
+  String get profileAdd => 'प्रोफ़ाइल जोड़ें';
+
+  @override
+  String get profileManage => 'प्रोफ़ाइल प्रबंधित करें';
+
+  @override
+  String get profileDone => 'हो गया';
+
+  @override
+  String get profileEditTitle => 'प्रोफ़ाइल बदलें';
+
+  @override
+  String get profileNewTitle => 'नई प्रोफ़ाइल';
+
+  @override
+  String get profileName => 'नाम';
+
+  @override
+  String get profileDefaultName => 'मैं';
+
+  @override
+  String get profilePicture => 'प्रोफ़ाइल चित्र';
+
+  @override
+  String get profilePinLock => 'पिन लॉक';
+
+  @override
+  String get profilePinOffHint =>
+      'इस डिवाइस पर कोई भी यह प्रोफ़ाइल खोल सकता है।';
+
+  @override
+  String get profilePinOnHint =>
+      'इस प्रोफ़ाइल पर जाते समय और ऐप खुलने पर 4 अंकों का पिन पूछा जाता है।';
+
+  @override
+  String get profileSetPin => 'पिन सेट करें';
+
+  @override
+  String get profileChangePin => 'पिन बदलें';
+
+  @override
+  String get profileRemovePin => 'पिन हटाएँ';
+
+  @override
+  String profileEnterPin(String name) {
+    return '$name का पिन डालें';
+  }
+
+  @override
+  String get profileNewPin => '4 अंकों का पिन चुनें';
+
+  @override
+  String get profileWrongPin => 'गलत पिन। फिर कोशिश करें।';
+
+  @override
+  String get profileSave => 'सहेजें';
+
+  @override
+  String get profileCancel => 'रद्द करें';
+
+  @override
+  String get profileDelete => 'प्रोफ़ाइल हटाएँ';
+
+  @override
+  String profileDeleteConfirm(String name) {
+    return '$name को हटाएँ? उनका कंटिन्यू वॉचिंग और बुकमार्क हर सिंक डिवाइस से हट जाएँगे।';
+  }
+
+  @override
+  String get profileSwitch => 'प्रोफ़ाइल बदलें';
+
+  @override
+  String profilesSettingsSubtitle(String name) {
+    return '$name · प्रोफ़ाइल बदलें, जोड़ें या संपादित करें';
+  }
+
+  @override
+  String get profileUnlock => 'अनलॉक करें';
 }

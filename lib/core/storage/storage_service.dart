@@ -9,6 +9,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'dart:io';
 import '../domain/entity/multimedia_item.dart';
+import '../../features/profiles/profiles.dart';
 import 'app_temp_directory.dart';
 
 part 'storage_service.g.dart';
@@ -69,7 +70,9 @@ class StorageService {
     _hiveDir = supportDir.path;
     Hive.init(supportDir.path);
 
-    _libraryBox = await _safeOpenBox(kLibraryBox);
+    // Profiles first: the history and library boxes are the active profile's.
+    await Profiles.init();
+    _libraryBox = await _safeOpenBox(Profiles.libraryBoxOf(Profiles.activeId));
     _settingsBox = await _safeOpenBox(kSettingsBox);
     _extensionsBox = await _safeOpenBox(kExtensionsBox);
     await _safeOpenBox(
@@ -499,7 +502,7 @@ class StorageService {
   bool _historyCacheDirty = true;
 
   Future<void> initHistory() async {
-    _historyBox = await _safeOpenBox(kHistoryBox);
+    _historyBox = await _safeOpenBox(Profiles.historyBoxOf(Profiles.activeId));
   }
 
   Future<void> saveProgress(
@@ -884,9 +887,15 @@ class StorageService {
       }
 
       // Delete Hive Boxes (Library, History, Settings)
-      await _closeAndDeleteBox(kLibraryBox, () => _libraryBox);
+      await _closeAndDeleteBox(
+        Profiles.libraryBoxOf(Profiles.activeId),
+        () => _libraryBox,
+      );
       await _closeAndDeleteBox(kSettingsBox, () => _settingsBox);
-      await _closeAndDeleteBox(kHistoryBox, () => _historyBox);
+      await _closeAndDeleteBox(
+        Profiles.historyBoxOf(Profiles.activeId),
+        () => _historyBox,
+      );
 
       // Only delete extension data box if NOT keeping extensions
       if (!keepRepos) {

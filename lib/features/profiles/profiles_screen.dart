@@ -1,0 +1,579 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../core/utils/app_utils.dart';
+import '../../l10n/generated/app_localizations.dart';
+import '../../shared/focus/text_field_keys.dart';
+import 'profile_avatar.dart';
+import 'profiles.dart';
+
+String profileName(Profile p, AppLocalizations l10n) =>
+    p.name.trim().isEmpty ? l10n.profileDefaultName : p.name;
+
+/// Opens [p] on this device: its PIN first when it has one, then the app
+/// restarts on its history and bookmarks.
+Future<void> switchToProfile(BuildContext context, Profile p) async {
+  if (p.id == Profiles.activeId) {
+    if (Navigator.of(context).canPop()) Navigator.of(context).pop();
+    return;
+  }
+  if (p.locked && !await askPin(context, p)) return;
+  await Profiles.setActive(p.id);
+  await AppUtils.restartApp(null);
+}
+
+/// Asks for [p]'s PIN; true when it matched.
+Future<bool> askPin(BuildContext context, Profile p) async {
+  final l10n = AppLocalizations.of(context)!;
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Row(
+        children: [
+          ProfileAvatar.of(p, size: 40),
+          const SizedBox(width: 12),
+          Expanded(child: Text(l10n.profileEnterPin(profileName(p, l10n)))),
+        ],
+      ),
+      content: PinEntry(
+        check: (pin) => Profiles.pinMatches(p, pin),
+        onDone: (_) => Navigator.of(context).pop(true),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.profileCancel),
+        ),
+      ],
+    ),
+  );
+  return ok ?? false;
+}
+
+/// Asks for a new 4-digit PIN.
+Future<String?> chooseNewPin(BuildContext context) {
+  final l10n = AppLocalizations.of(context)!;
+  return showDialog<String>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(l10n.profileNewPin),
+      content: PinEntry(onDone: (pin) => Navigator.of(context).pop(pin)),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.profileCancel),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Four digits, hidden. With [check], a wrong PIN clears the field and says
+/// so; [onDone] gets the PIN once it's complete (and right).
+class PinEntry extends StatefulWidget {
+  const PinEntry({super.key, required this.onDone, this.check});
+
+  final ValueChanged<String> onDone;
+  final bool Function(String pin)? check;
+
+  @override
+  State<PinEntry> createState() => _PinEntryState();
+}
+
+class _PinEntryState extends State<PinEntry> {
+  final _field = TextEditingController();
+  final _focus = FocusNode(onKeyEvent: remoteTextFieldKeys);
+  bool _wrong = false;
+
+  @override
+  void dispose() {
+    _field.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _changed(String v) {
+    if (_wrong) setState(() => _wrong = false);
+    if (v.length < 4) return;
+    final check = widget.check;
+    if (check != null && !check(v)) {
+      _field.clear();
+      setState(() => _wrong = true);
+      return;
+    }
+    widget.onDone(v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return SizedBox(
+      width: 260,
+      child: TextField(
+        controller: _field,
+        focusNode: _focus,
+        autofocus: true,
+        obscureText: true,
+        textAlign: TextAlign.center,
+        keyboardType: TextInputType.number,
+        maxLength: 4,
+        style: const TextStyle(fontSize: 28, letterSpacing: 16),
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        decoration: InputDecoration(
+          counterText: '',
+          border: const OutlineInputBorder(),
+          errorText: _wrong ? l10n.profileWrongPin : null,
+        ),
+        onChanged: _changed,
+      ),
+    );
+  }
+}
+
+/// "Who's watching?": pick a profile, add one, or manage them.
+class ProfilesScreen extends StatefulWidget {
+  const ProfilesScreen({super.key});
+
+  @override
+  State<ProfilesScreen> createState() => _ProfilesScreenState();
+}
+
+class _ProfilesScreenState extends State<ProfilesScreen> {
+  bool _managing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Profiles.changed.addListener(_changed);
+  }
+
+  @override
+  void dispose() {
+    Profiles.changed.removeListener(_changed);
+    super.dispose();
+  }
+
+  void _changed() {
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _edit(Profile? p) => Navigator.of(context).push(
+    MaterialPageRoute<void>(builder: (_) => ProfileEditorScreen(profile: p)),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final profiles = Profiles.all;
+    final activeId = Profiles.activeId;
+
+    Widget tile({
+      required Widget avatar,
+      required String label,
+      required VoidCallback onTap,
+      bool autofocus = false,
+      bool current = false,
+    }) => SizedBox(
+      width: 150,
+      child: InkWell(
+        autofocus: autofocus,
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(
+                    color: current ? Colors.white : Colors.transparent,
+                    width: 2,
+                  ),
+                ),
+                child: avatar,
+              ),
+              const SizedBox(height: 10),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleSmall,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    return Scaffold(
+      appBar: AppBar(),
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                _managing ? l10n.profileManage : l10n.profilesTitle,
+                style: theme.textTheme.headlineMedium,
+              ),
+              const SizedBox(height: 28),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  for (final p in profiles)
+                    tile(
+                      autofocus: p.id == activeId,
+                      current: p.id == activeId,
+                      avatar: Stack(
+                        children: [
+                          ProfileAvatar.of(p, size: 110, showLock: true),
+                          if (_managing)
+                            const Positioned.fill(
+                              child: ColoredBox(
+                                color: Color(0x88000000),
+                                child: Icon(
+                                  Icons.edit_rounded,
+                                  color: Colors.white,
+                                  size: 40,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      label: profileName(p, l10n),
+                      onTap: () =>
+                          _managing ? _edit(p) : switchToProfile(context, p),
+                    ),
+                  if (profiles.length < 8)
+                    tile(
+                      avatar: Container(
+                        width: 110,
+                        height: 110,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: theme.colorScheme.outline),
+                        ),
+                        child: Icon(
+                          Icons.add_rounded,
+                          size: 48,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      label: l10n.profileAdd,
+                      onTap: () => _edit(null),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 28),
+              OutlinedButton(
+                onPressed: () => setState(() => _managing = !_managing),
+                child: Text(_managing ? l10n.profileDone : l10n.profileManage),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Name, picture and PIN of a profile; null [profile] makes a new one.
+class ProfileEditorScreen extends StatefulWidget {
+  const ProfileEditorScreen({super.key, this.profile});
+
+  final Profile? profile;
+
+  @override
+  State<ProfileEditorScreen> createState() => _ProfileEditorScreenState();
+}
+
+class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
+  late final _name = TextEditingController(text: widget.profile?.name ?? '');
+  final _nameFocus = FocusNode(onKeyEvent: remoteTextFieldKeys);
+  late int _avatar =
+      widget.profile?.avatar ?? (Profiles.all.length % profileAvatars.length);
+  late String? _pinHash = widget.profile?.pinHash;
+  String? _newPin;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _nameFocus.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final name = _name.text.trim();
+    var p = widget.profile;
+    if (p == null) {
+      p = await Profiles.create(name, _avatar);
+      if (_newPin != null) {
+        await Profiles.update(
+          p.copyWith(pinHash: Profiles.hashPin(p.id, _newPin!)),
+        );
+      }
+    } else {
+      await Profiles.update(
+        p.copyWith(
+          name: name,
+          avatar: _avatar,
+          pinHash: _newPin != null ? Profiles.hashPin(p.id, _newPin!) : null,
+          clearPin: _pinHash == null && _newPin == null,
+        ),
+      );
+    }
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  Future<void> _delete(AppLocalizations l10n) async {
+    final p = widget.profile!;
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: Text(l10n.profileDeleteConfirm(profileName(p, l10n))),
+        actions: [
+          TextButton(
+            autofocus: true,
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.profileCancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.profileDelete),
+          ),
+        ],
+      ),
+    );
+    if (yes != true) return;
+    final wasActive = p.id == Profiles.activeId;
+    await Profiles.remove(p.id);
+    if (!mounted) return;
+    if (wasActive) {
+      await AppUtils.restartApp(null);
+    } else {
+      Navigator.of(context).pop();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final existing = widget.profile;
+    final hasPin = _newPin != null || _pinHash != null;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          existing == null ? l10n.profileNewTitle : l10n.profileEditTitle,
+        ),
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: ListView(
+            padding: const EdgeInsets.all(24),
+            children: [
+              Row(
+                children: [
+                  ProfileAvatar(avatar: _avatar, size: 88),
+                  const SizedBox(width: 20),
+                  Expanded(
+                    child: TextField(
+                      controller: _name,
+                      focusNode: _nameFocus,
+                      autofocus: existing == null,
+                      maxLength: 24,
+                      decoration: InputDecoration(
+                        labelText: l10n.profileName,
+                        hintText: l10n.profileDefaultName,
+                        counterText: '',
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+              Text(l10n.profilePicture, style: theme.textTheme.titleMedium),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  for (var i = 0; i < profileAvatars.length; i++)
+                    InkWell(
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: () => setState(() => _avatar = i),
+                      child: Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: i == _avatar
+                                ? Colors.white
+                                : Colors.transparent,
+                            width: 2,
+                          ),
+                        ),
+                        child: ProfileAvatar(avatar: i, size: 64),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 24),
+              Text(l10n.profilePinLock, style: theme.textTheme.titleMedium),
+              const SizedBox(height: 4),
+              Text(
+                hasPin ? l10n.profilePinOnHint : l10n.profilePinOffHint,
+                style: theme.textTheme.bodySmall,
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 12,
+                children: [
+                  OutlinedButton(
+                    onPressed: () async {
+                      final pin = await chooseNewPin(context);
+                      if (pin != null) setState(() => _newPin = pin);
+                    },
+                    child: Text(
+                      hasPin ? l10n.profileChangePin : l10n.profileSetPin,
+                    ),
+                  ),
+                  if (hasPin)
+                    TextButton(
+                      onPressed: () => setState(() {
+                        _newPin = null;
+                        _pinHash = null;
+                      }),
+                      child: Text(l10n.profileRemovePin),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 32),
+              Row(
+                children: [
+                  FilledButton(onPressed: _save, child: Text(l10n.profileSave)),
+                  const Spacer(),
+                  if (existing != null && existing.id != Profiles.mainId)
+                    TextButton(
+                      onPressed: () => _delete(l10n),
+                      style: TextButton.styleFrom(
+                        foregroundColor: theme.colorScheme.error,
+                      ),
+                      child: Text(l10n.profileDelete),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Over the whole app at launch while the remembered profile is locked:
+/// its PIN, or a switch to another profile.
+class ProfileGate extends StatefulWidget {
+  const ProfileGate({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<ProfileGate> createState() => _ProfileGateState();
+}
+
+class _ProfileGateState extends State<ProfileGate> {
+  String? _chosen;
+
+  Future<void> _open(Profile p) async {
+    if (p.id == Profiles.activeId) {
+      setState(() => Profiles.unlocked = true);
+      return;
+    }
+    await Profiles.setActive(p.id);
+    await AppUtils.restartApp(null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final active = Profiles.active;
+    if (!active.locked || Profiles.unlocked) return widget.child;
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final chosen = Profiles.byId(_chosen ?? active.id) ?? active;
+    return Material(
+      color: theme.colorScheme.surface,
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(l10n.profilesTitle, style: theme.textTheme.headlineMedium),
+              const SizedBox(height: 24),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 16,
+                runSpacing: 16,
+                children: [
+                  for (final p in Profiles.all)
+                    InkWell(
+                      autofocus: p.id == chosen.id && !chosen.locked,
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: () =>
+                          p.locked ? setState(() => _chosen = p.id) : _open(p),
+                      child: Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: Column(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(3),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color: p.id == chosen.id
+                                      ? Colors.white
+                                      : Colors.transparent,
+                                  width: 2,
+                                ),
+                              ),
+                              child: ProfileAvatar.of(
+                                p,
+                                size: 88,
+                                showLock: true,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(profileName(p, l10n)),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              if (chosen.locked) ...[
+                const SizedBox(height: 24),
+                Text(l10n.profileEnterPin(profileName(chosen, l10n))),
+                const SizedBox(height: 12),
+                PinEntry(
+                  key: ValueKey(chosen.id),
+                  check: (pin) => Profiles.pinMatches(chosen, pin),
+                  onDone: (_) => _open(chosen),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

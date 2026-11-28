@@ -18,6 +18,8 @@ import '../../../core/providers/locale_provider.dart';
 import '../../../core/router/app_router.dart';
 import '../../sync/cloud_sync.dart';
 import '../../sync/sync_screen.dart';
+import '../../profiles/profiles.dart';
+import '../../profiles/profiles_screen.dart';
 import 'cache_provider.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -162,6 +164,16 @@ class SettingsScreen extends ConsumerWidget {
             context,
             ref,
             generalSettings.titlePosition,
+          ),
+        ),
+        SettingsTile(
+          icon: Icons.account_circle_rounded,
+          title: l10n.profileSwitch,
+          subtitle: l10n.profilesSettingsSubtitle(
+            profileName(Profiles.active, l10n),
+          ),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const ProfilesScreen()),
           ),
         ),
         ValueListenableBuilder<int>(

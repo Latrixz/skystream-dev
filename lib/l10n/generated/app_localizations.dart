@@ -4529,6 +4529,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove from list'**
   String get syncForget;
+
+  /// No description provided for @profilesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who\'s watching?'**
+  String get profilesTitle;
+
+  /// No description provided for @profileAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add profile'**
+  String get profileAdd;
+
+  /// No description provided for @profileManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage profiles'**
+  String get profileManage;
+
+  /// No description provided for @profileDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get profileDone;
+
+  /// No description provided for @profileEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get profileEditTitle;
+
+  /// No description provided for @profileNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New profile'**
+  String get profileNewTitle;
+
+  /// No description provided for @profileName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get profileName;
+
+  /// No description provided for @profileDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'Me'**
+  String get profileDefaultName;
+
+  /// No description provided for @profilePicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile picture'**
+  String get profilePicture;
+
+  /// No description provided for @profilePinLock.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN lock'**
+  String get profilePinLock;
+
+  /// No description provided for @profilePinOffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone on this device can open this profile.'**
+  String get profilePinOffHint;
+
+  /// No description provided for @profilePinOnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A 4-digit PIN is asked when switching to this profile and when the app opens on it.'**
+  String get profilePinOnHint;
+
+  /// No description provided for @profileSetPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Set PIN'**
+  String get profileSetPin;
+
+  /// No description provided for @profileChangePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Change PIN'**
+  String get profileChangePin;
+
+  /// No description provided for @profileRemovePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove PIN'**
+  String get profileRemovePin;
+
+  /// No description provided for @profileEnterPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the PIN for {name}'**
+  String profileEnterPin(String name);
+
+  /// No description provided for @profileNewPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a 4-digit PIN'**
+  String get profileNewPin;
+
+  /// No description provided for @profileWrongPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong PIN. Try again.'**
+  String get profileWrongPin;
+
+  /// No description provided for @profileSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get profileSave;
+
+  /// No description provided for @profileCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get profileCancel;
+
+  /// No description provided for @profileDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete profile'**
+  String get profileDelete;
+
+  /// No description provided for @profileDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}? Their Continue Watching and bookmarks are removed from every synced device.'**
+  String profileDeleteConfirm(String name);
+
+  /// No description provided for @profileSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch profile'**
+  String get profileSwitch;
+
+  /// No description provided for @profilesSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · switch, add or edit profiles'**
+  String profilesSettingsSubtitle(String name);
+
+  /// No description provided for @profileUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get profileUnlock;
 }
 
 class _AppLocalizationsDelegate

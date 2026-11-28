@@ -9,6 +9,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:http/http.dart' as http;
 
 import '../../core/storage/storage_service.dart';
+import '../profiles/profiles.dart';
 
 /// Continue Watching and bookmarks, kept in step across a person's devices.
 ///
@@ -103,12 +104,47 @@ class CloudSync {
 
   Box<dynamic> _box(String kind) => kind == 'h' ? _history! : _library!;
 
+  // --- Profiles: each profile's entries are keyed "@<profile>/<key>"; the
+  // first profile's keep their plain keys, as before profiles existed. ---
+  Box<dynamic>? _profiles;
+  String _active = Profiles.mainId;
+  String Function(String kind, String profile)? _boxNameFor;
+  final Map<String, Box<dynamic>> _otherBoxes = {};
+
+  static String _prefix(String profile) =>
+      profile == Profiles.mainId ? '' : '@$profile/';
+
+  static (String, String) _split(String syncKey) {
+    if (!syncKey.startsWith('@')) return (Profiles.mainId, syncKey);
+    final cut = syncKey.indexOf('/');
+    if (cut < 0) return (Profiles.mainId, syncKey);
+    return (syncKey.substring(1, cut), syncKey.substring(cut + 1));
+  }
+
+  /// The box and key an entry lives in on this device, or null when this
+  /// device doesn't keep that kind (tests without profiles).
+  Future<(Box<dynamic>, String)?> _target(String kind, String syncKey) async {
+    if (kind == 'p') return _profiles == null ? null : (_profiles!, syncKey);
+    final (profile, key) = _split(syncKey);
+    if (profile == _active) return (_box(kind), key);
+    final nameFor = _boxNameFor;
+    if (nameFor == null) return null;
+    final name = nameFor(kind, profile);
+    final box = _otherBoxes[name] ??= await Hive.openBox<dynamic>(name);
+    return (box, key);
+  }
+
   /// After storage is open. Safe to call again (a restarted app tree).
   Future<void> start(StorageService storage) => attach(
     history: storage.historyBoxForSync,
     library: storage.libraryBoxForSync,
     meta: null,
     onHistoryChanged: storage.markHistoryChanged,
+    profiles: Profiles.listBox,
+    activeProfile: Profiles.activeId,
+    boxNameFor: (kind, profile) => kind == 'h'
+        ? Profiles.historyBoxOf(profile)
+        : Profiles.libraryBoxOf(profile),
   );
 
   /// [start] with the boxes given directly (tests pass their own).
@@ -118,9 +154,15 @@ class CloudSync {
     required Box<dynamic>? meta,
     required VoidCallback onHistoryChanged,
     bool timers = true,
+    Box<dynamic>? profiles,
+    String activeProfile = Profiles.mainId,
+    String Function(String kind, String profile)? boxNameFor,
   }) async {
     _history = history;
     _library = library;
+    _profiles = profiles;
+    _active = activeProfile;
+    _boxNameFor = boxNameFor;
     _onHistoryChanged = onHistoryChanged;
     _meta ??= meta ?? await Hive.openBox<dynamic>('sync_box');
     if (timers) deviceName = await _nameOfThisDevice();
@@ -131,6 +173,9 @@ class CloudSync {
       ..clear()
       ..add(_box('h').watch().listen((e) => _onLocal('h', e)))
       ..add(_box('b').watch().listen((e) => _onLocal('b', e)));
+    if (_profiles != null) {
+      _subs.add(_profiles!.watch().listen((e) => _onLocal('p', e)));
+    }
     if (!timers) return;
     _lifecycle ??= AppLifecycleListener(
       onHide: _background,
@@ -162,7 +207,7 @@ class CloudSync {
   }
 
   void _onLocal(String kind, BoxEvent e) {
-    final id = '$kind|${e.key}';
+    final id = kind == 'p' ? 'p|${e.key}' : '$kind|${_prefix(_active)}${e.key}';
     if (_suppress.remove(id)) return;
     if (!enabled) return;
     _meta!.put('u|$id', DateTime.now().millisecondsSinceEpoch);
@@ -237,20 +282,31 @@ class CloudSync {
     await _meta!.putAll({'code': c, 'cursor': 0});
     // Everything here goes up once; the newer copy of each entry wins.
     final ids = <String>{};
-    for (final kind in const ['h', 'b']) {
-      final box = _box(kind);
+    Future<void> collect(String kind, Box<dynamic> box, String prefix) async {
       for (final key in box.keys) {
-        final id = '$kind|$key';
+        final id = '$kind|$prefix$key';
         ids.add(id);
         if (_meta!.get('u|$id') == null) {
           final v = box.get(key);
-          final ts = kind == 'h' && v is Map
-              ? (v['timestamp'] as int? ?? 1)
+          final ts = v is Map
+              ? ((kind == 'h' ? v['timestamp'] : v['updatedAt']) as int? ?? 1)
               : 1;
           await _meta!.put('u|$id', ts);
         }
       }
     }
+
+    final profileIds = _profiles == null
+        ? [_active]
+        : _profiles!.keys.map((k) => '$k').toList();
+    if (!profileIds.contains(_active)) profileIds.add(_active);
+    for (final profile in profileIds) {
+      for (final kind in const ['h', 'b']) {
+        final t = await _target(kind, '${_prefix(profile)}x');
+        if (t != null) await collect(kind, t.$1, _prefix(profile));
+      }
+    }
+    if (_profiles != null) await collect('p', _profiles!, '');
     _addPending(ids);
     status.value++;
     await sync();
@@ -298,8 +354,8 @@ class CloudSync {
         final cut = id.indexOf('|');
         final kind = id.substring(0, cut);
         final key = id.substring(cut + 1);
-        final box = _box(kind);
-        final value = box.get(key);
+        final t = await _target(kind, key);
+        final value = t?.$1.get(t.$2);
         final updatedAt =
             _meta!.get('u|$id') as int? ??
             DateTime.now().millisecondsSinceEpoch;
@@ -342,24 +398,33 @@ class CloudSync {
     var changed = false;
     for (final e in (body['entries'] as List).cast<Map<String, dynamic>>()) {
       final kind = e['kind'] as String;
-      if (kind != 'h' && kind != 'b') continue;
-      final key = e['key'] as String;
-      final id = '$kind|$key';
+      if (kind != 'h' && kind != 'b' && kind != 'p') continue;
+      final syncKey = e['key'] as String;
+      final id = '$kind|$syncKey';
       final theirs = (e['updatedAt'] as num).toInt();
       final ours = _meta!.get('u|$id') as int? ?? 0;
       if (theirs <= ours) continue;
-      final box = _box(kind);
+      final t = await _target(kind, syncKey);
+      if (t == null) continue;
+      final (box, key) = t;
       if (e['deleted'] == true) {
         if (box.containsKey(key)) {
           _suppress.add(id);
           await box.delete(key);
+        }
+        // The profile in use here keeps its boxes until the app next starts
+        // (it then falls back to the first profile).
+        if (kind == 'p' && key != _active) {
+          _otherBoxes.remove(Profiles.historyBoxOf(key));
+          _otherBoxes.remove(Profiles.libraryBoxOf(key));
+          await Profiles.dropData(key);
         }
       } else {
         _suppress.add(id);
         await box.put(key, e['data']);
       }
       await _meta!.put('u|$id', theirs);
-      changed = true;
+      if (kind != 'p' && _split(syncKey).$1 == _active) changed = true;
     }
     await _meta!.put('cursor', (body['seq'] as num).toInt());
     if (changed) {

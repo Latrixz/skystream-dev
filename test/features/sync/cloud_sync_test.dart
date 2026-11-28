@@ -79,14 +79,15 @@ class _FakeServer {
 class _Device {
   _Device(this.name);
   final String name;
-  late Box<dynamic> history, library, meta;
+  late Box<dynamic> history, library, meta, profiles;
   final sync = CloudSync.forTest();
   var historyChanged = 0;
 
   Future<void> open(_FakeServer server) async {
-    history = await Hive.openBox<dynamic>('${name}_history');
-    library = await Hive.openBox<dynamic>('${name}_library');
+    history = await Hive.openBox<dynamic>('${name}_h_main');
+    library = await Hive.openBox<dynamic>('${name}_b_main');
     meta = await Hive.openBox<dynamic>('${name}_meta');
+    profiles = await Hive.openBox<dynamic>('${name}_profiles');
     sync.client = server.client();
     await sync.attach(
       history: history,
@@ -94,6 +95,8 @@ class _Device {
       meta: meta,
       onHistoryChanged: () => historyChanged++,
       timers: false,
+      profiles: profiles,
+      boxNameFor: (kind, profile) => '${name}_${kind}_$profile',
     );
   }
 }
@@ -182,6 +185,38 @@ void main() {
     expect(await tv.sync.join(phone.sync.code!), isTrue);
     expect(server.deviceIds, {phone.sync.deviceId, tv.sync.deviceId});
     expect(phone.sync.deviceId, isNot(tv.sync.deviceId));
+  });
+
+  test("a profile and its own history reach the other device", () async {
+    await phone.sync.create();
+    expect(await tv.sync.join(phone.sync.code!), isTrue);
+    await phone.profiles.put('kid1', {
+      'id': 'kid1',
+      'name': 'Kid',
+      'avatar': 3,
+      'updatedAt': 10,
+    });
+    // The kid's history lives in the kid's own box; sync sends it tagged.
+    final kidHistory = await Hive.openBox<dynamic>('phone_h_kid1');
+    await kidHistory.put('cartoon', {'title': 'Cartoon', 'timestamp': 20});
+    await phone.sync.attach(
+      history: kidHistory,
+      library: await Hive.openBox<dynamic>('phone_b_kid1'),
+      meta: phone.meta,
+      onHistoryChanged: () {},
+      timers: false,
+      profiles: phone.profiles,
+      activeProfile: 'kid1',
+      boxNameFor: (kind, profile) => 'phone_${kind}_$profile',
+    );
+    await phone.sync.stop();
+    await phone.sync.join(server.spaces.keys.first);
+    await tv.sync.sync();
+    expect(tv.profiles.get('kid1')['name'], 'Kid');
+    final tvKid = await Hive.openBox<dynamic>('tv_h_kid1');
+    expect(tvKid.get('cartoon')['title'], 'Cartoon');
+    // The TV's own (first profile) history didn't get the kid's entry.
+    expect(tv.history.containsKey('cartoon'), isFalse);
   });
 
   test('a TV joins by PIN without typing the code', () async {

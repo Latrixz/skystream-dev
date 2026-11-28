@@ -52,6 +52,7 @@ import 'core/network/clearance/clearance.dart';
 import 'core/network/clearance/clearance_bridge.dart';
 import 'core/network/clearance/clearance_images.dart';
 import 'features/sync/cloud_sync.dart';
+import 'features/profiles/profiles_screen.dart';
 import 'core/config/tmdb_config.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'core/providers/device_info_provider.dart';
@@ -582,7 +583,8 @@ class _MyAppState extends ConsumerState<MyApp> {
           ],
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) {
-            Widget result = child!;
+            // A remembered profile with a PIN asks for it at launch.
+            Widget result = ProfileGate(child: child!);
 
             // A television reports about 960 dp of width whatever its panel
             // is, so the same layout that breathes on a laptop is drawn at
