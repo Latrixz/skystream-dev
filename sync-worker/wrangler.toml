@@ -6,3 +6,6 @@ compatibility_date = "2026-11-01"
 binding = "DB"
 database_name = "skystream-sync"
 database_id = "9d022a25-5121-41a3-a835-3d5efbf8a5d9"
+
+[triggers]
+crons = ["23 3 * * *"]  # daily clean-up of syncs unused for 6 months

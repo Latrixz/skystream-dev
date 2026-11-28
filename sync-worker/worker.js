@@ -206,7 +206,35 @@ code{display:block;font-size:26px;letter-spacing:2px;margin:18px 0;color:#fff}bu
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8' } });
 }
 
+// Once a day: syncs no device has used for six months go, with everything in
+// them (a sync's last use is its devices' newest sync, or when it was made if
+// no device ever reported in). Expired PINs go too.
+const IDLE = 182 * 24 * 60 * 60 * 1000;
+
+async function cleanUp(env) {
+  const cutoff = Date.now() - IDLE;
+  const { results } = await env.DB.prepare(
+    `SELECT s.space FROM spaces s
+     WHERE COALESCE((SELECT MAX(d.last_seen) FROM devices d WHERE d.space = s.space), s.created_at) < ?`,
+  )
+    .bind(cutoff)
+    .all();
+  for (const { space } of results) {
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM entries WHERE space = ?').bind(space),
+      env.DB.prepare('DELETE FROM devices WHERE space = ?').bind(space),
+      env.DB.prepare('DELETE FROM spaces WHERE space = ?').bind(space),
+    ]);
+  }
+  await env.DB.prepare('DELETE FROM pairings WHERE expires_at < ?').bind(Date.now()).run();
+  return results.length;
+}
+
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(cleanUp(env));
+  },
+
   async fetch(request, env) {
     try {
       return await handle(request, env);
