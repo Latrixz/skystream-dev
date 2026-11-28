@@ -50,6 +50,8 @@ import '../../../../core/providers/device_info_provider.dart';
 
 import 'dart:async';
 
+import 'package:skystream/features/sync/cloud_sync.dart';
+
 import 'widgets/dashboard_header_bar.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -376,7 +378,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             controller: _scrollController,
             // TV light mode: rows are built and their posters loaded ahead (~1.5 screens), so stepping down
             // quickly doesn't land on a row that's still being built.
-            scrollCacheExtent: LiteGraphics.enabled ? const ScrollCacheExtent.viewport(1.5) : null,
+            scrollCacheExtent: LiteGraphics.enabled
+                ? const ScrollCacheExtent.viewport(1.5)
+                : null,
             slivers: [
               SliverToBoxAdapter(child: _buildCarouselShimmer(context)),
               SliverToBoxAdapter(child: _buildListShimmer(context)),
@@ -397,12 +401,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       ),
       HomeSuccess(:final data) => _withGradientEdgeHint(
         RefreshIndicator(
-          onRefresh: () async => ref.read(homeDataProvider.notifier).fetch(),
+          onRefresh: () => Future.wait([
+            ref.read(homeDataProvider.notifier).fetch(),
+            CloudSync.instance.sync(),
+          ]),
           child: CustomScrollView(
             controller: _scrollController,
             // TV light mode: rows are built and their posters loaded ahead (~1.5 screens), so stepping down
             // quickly doesn't land on a row that's still being built.
-            scrollCacheExtent: LiteGraphics.enabled ? const ScrollCacheExtent.viewport(1.5) : null,
+            scrollCacheExtent: LiteGraphics.enabled
+                ? const ScrollCacheExtent.viewport(1.5)
+                : null,
             slivers: [
               if (data.containsKey('Trending'))
                 SliverToBoxAdapter(

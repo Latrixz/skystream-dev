@@ -8,6 +8,8 @@ import 'package:skystream/features/home/presentation/delegates/home_search_deleg
 import 'package:skystream/features/home/presentation/home_provider.dart';
 import 'package:skystream/features/explore/presentation/widgets/hover_border_gradient.dart';
 
+import 'package:skystream/features/sync/cloud_sync.dart';
+
 import 'dart:async';
 
 /// A custom header bar for the widescreen dashboard layout.
@@ -132,7 +134,10 @@ class DashboardHeaderBar extends ConsumerWidget {
           // Refresh button
           CardsWrapper(
             scaleFactor: 1.01,
-            onTap: () => ref.read(homeDataProvider.notifier).fetch(),
+            onTap: () {
+              unawaited(CloudSync.instance.sync());
+              ref.read(homeDataProvider.notifier).fetch();
+            },
             borderRadius: BorderRadius.circular(50),
             child: Container(
               width: 36,

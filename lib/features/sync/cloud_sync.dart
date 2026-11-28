@@ -24,8 +24,11 @@ class CloudSync {
 
   static const String server = 'https://skystream-sync.airroom.workers.dev';
   static const String _alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  static const Duration _debounce = Duration(seconds: 15);
-  static const Duration _every = Duration(minutes: 1);
+  static const Duration _debounce = Duration(seconds: 3);
+
+  /// How often an open app asks for other devices' changes. Paused in the
+  /// background.
+  static const Duration _every = Duration(seconds: 10);
 
   /// Bumped after changes from other devices were written locally.
   final ValueNotifier<int> remoteChanges = ValueNotifier<int>(0);
@@ -89,16 +92,31 @@ class CloudSync {
       ..add(_box('b').watch().listen((e) => _onLocal('b', e)));
     if (!timers) return;
     _lifecycle ??= AppLifecycleListener(
-      onPause: flushSoon,
-      onHide: flushSoon,
-      onResume: () {
-        if (enabled) unawaited(sync());
-      },
+      onHide: _background,
+      onPause: _background,
+      onShow: _foreground,
+      onResume: _foreground,
     );
+    _startPolling();
+    if (enabled) unawaited(sync());
+  }
+
+  void _startPolling() {
     _periodic?.cancel();
     _periodic = Timer.periodic(_every, (_) {
       if (enabled) unawaited(sync());
     });
+  }
+
+  void _background() {
+    _periodic?.cancel();
+    _periodic = null;
+    flushSoon();
+  }
+
+  void _foreground() {
+    if (_periodic != null) return;
+    _startPolling();
     if (enabled) unawaited(sync());
   }
 
