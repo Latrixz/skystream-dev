@@ -51,6 +51,14 @@ import 'package:flutter_test/flutter_test.dart';
 /// in no registrant at all.
 const Map<String, Set<String>> _expected = <String, Set<String>>{
   'android': {
+    // Read before adding, per this file's rule. Registration sets up one method
+    // and one event channel and hooks where the OS hands the app a link: the
+    // launch and new intents on Android, the app delegate on iOS, the GetURL
+    // Apple Event on macOS, a WM_COPYDATA window-proc delegate (and the command
+    // line) on Windows, GApplication's command-line signal on Linux. It reads
+    // cloudstreamrepo:// repository links (features/cloudstream/presentation/
+    // repository_links.dart); nothing else runs until a link comes.
+    'app_links',
     'android_file_picker',
     'background_downloader',
     // Read before adding, per this file's rule. Registration sets up the
@@ -92,6 +100,8 @@ const Map<String, Set<String>> _expected = <String, Set<String>>{
     'wakelock_plus',
   },
   'ios': {
+    // See the Android note.
+    'app_links',
     'background_downloader',
     // Read before adding, per this file's rule. Registration sets up the
     // plugin's message channels and, on Android, iOS and macOS, a platform
@@ -123,6 +133,8 @@ const Map<String, Set<String>> _expected = <String, Set<String>>{
     'wakelock_plus',
   },
   'macos': {
+    // See the Android note.
+    'app_links',
     // Read before adding, per this file's rule. Registration sets up the
     // plugin's message channels and, on Android, iOS and macOS, a platform
     // view factory. No browser, renderer, window or GPU device exists until a
@@ -147,6 +159,8 @@ const Map<String, Set<String>> _expected = <String, Set<String>>{
     'window_manager',
   },
   'linux': {
+    // See the Android note.
+    'app_links_linux',
     // Read before adding, per this file's rule. Registration sets up the
     // plugin's message channels; no WebKitGTK view or web context exists until
     // a page is created for a bot check. It needs libwebkit2gtk-4.1 to build
@@ -163,6 +177,8 @@ const Map<String, Set<String>> _expected = <String, Set<String>>{
     'window_manager',
   },
   'windows': {
+    // See the Android note.
+    'app_links',
     // Read before adding, per this file's rule. Registration sets up the
     // plugin's message channels and, on Android, iOS and macOS, a platform
     // view factory. No browser, renderer, window or GPU device exists until a

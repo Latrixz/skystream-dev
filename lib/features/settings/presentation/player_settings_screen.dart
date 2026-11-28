@@ -28,7 +28,6 @@ class PlayerSettingsScreen extends ConsumerWidget {
         ref.watch(playerSettingsProvider).asData?.value ??
         const PlayerSettings();
 
-
     // Whether this device has a touchscreen, which is the only thing the four
     // gesture rows below depend on: a swipe, a drag and a double-tap are the
     // one input that genuinely does not exist on a remote, a keyboard or a
@@ -56,9 +55,12 @@ class PlayerSettingsScreen extends ConsumerWidget {
           policy: ReadingOrderTraversalPolicy(),
           child: ListView(
             // Vertical only; SettingsGroup owns the horizontal inset.
-            padding: const EdgeInsets.symmetric(
-              vertical: LayoutConstants.spacingSm,
-            ).copyWith(bottom: LayoutConstants.shellBottomContentPadding(context)),
+            padding:
+                const EdgeInsets.symmetric(
+                  vertical: LayoutConstants.spacingSm,
+                ).copyWith(
+                  bottom: LayoutConstants.shellBottomContentPadding(context),
+                ),
             children: [
               SettingsGroup(
                 title: l10n.player,
@@ -226,6 +228,22 @@ class PlayerSettingsScreen extends ConsumerWidget {
                             !playerSettings.hardwareDecoding,
                           ),
                     ),
+                  SettingsTile(
+                    icon: Icons.graphic_eq_rounded,
+                    title: l10n.volumeLevelling,
+                    subtitle: playerSettings.volumeLevelling
+                        ? l10n.volumeLevellingOn
+                        : l10n.volumeLevellingOff,
+                    trailing: Switch(
+                      value: playerSettings.volumeLevelling,
+                      onChanged: (val) => ref
+                          .read(playerSettingsProvider.notifier)
+                          .setVolumeLevelling(val),
+                    ),
+                    onTap: () => ref
+                        .read(playerSettingsProvider.notifier)
+                        .setVolumeLevelling(!playerSettings.volumeLevelling),
+                  ),
                   SettingsTile(
                     icon: Icons.volume_up_rounded,
                     title: 'Maximum volume',

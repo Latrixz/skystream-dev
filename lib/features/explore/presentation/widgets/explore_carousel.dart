@@ -739,7 +739,22 @@ class _ExploreCarouselState extends ConsumerState<ExploreCarousel>
       image:
           ExploreCarousel.debugPosterProbe?.call(movie) ??
           _ambienceImage(movie),
+      // On a phone the hero is tall, so a portrait poster fills it like any
+      // banner (as SkyStream always showed it); the framed poster over a
+      // blurred backdrop is for wide screens, where a portrait poster
+      // stretched across would crop and blur.
       builder: (context, shape) => switch (shape) {
+        _ when !isDesktop => _buildBannerSlide(
+          context: context,
+          movie: movie,
+          isDesktop: isDesktop,
+          parallaxOffset: parallaxOffset,
+          contentOffset: contentOffset,
+          opacity: opacity,
+          scaffoldColor: scaffoldColor,
+          theme: theme,
+          placeholder: _buildAmbience(movie, theme),
+        ),
         _PosterShape.landscape => _buildBannerSlide(
           context: context,
           movie: movie,

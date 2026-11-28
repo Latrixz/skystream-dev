@@ -1,17 +1,41 @@
 import 'package:flutter/material.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+
 import '../storage/settings_repository.dart';
 
 part 'theme_provider.g.dart';
 
+/// What the user picked in Settings -> App theme.
+///
+/// [ThemeMode] alone cannot say "pink": Flutter's mode only chooses between a
+/// light and a dark [ThemeData]. Pink is a light-brightness palette, so it maps
+/// to [ThemeMode.light] and swaps which light theme the app hands MaterialApp.
+enum AppThemeChoice {
+  system,
+  dark,
+  light,
+  pink;
+
+  ThemeMode get themeMode => switch (this) {
+    AppThemeChoice.system => ThemeMode.system,
+    AppThemeChoice.dark => ThemeMode.dark,
+    AppThemeChoice.light || AppThemeChoice.pink => ThemeMode.light,
+  };
+
+  static AppThemeChoice fromThemeMode(ThemeMode mode) => switch (mode) {
+    ThemeMode.system => AppThemeChoice.system,
+    ThemeMode.dark => AppThemeChoice.dark,
+    ThemeMode.light => AppThemeChoice.light,
+  };
+}
+
 @Riverpod(keepAlive: true)
-class AppThemeMode extends _$AppThemeMode {
+class AppThemeSelection extends _$AppThemeSelection {
   late SettingsRepository _repository;
 
   @override
-  ThemeMode build() {
+  AppThemeChoice build() {
     _repository = ref.watch(settingsRepositoryProvider);
-    final saved = _repository.getThemeMode();
     // Dark is the app's default, not a per-device guess. This used to branch
     // on [deviceProfileProvider] - dark while it was still resolving, dark on
     // a television, system everywhere else - which meant the splash, which is
@@ -19,27 +43,37 @@ class AppThemeMode extends _$AppThemeMode {
     // the answer changed halfway through boot as the profile arrived.
     // System is still one click away in Settings; it is just no longer what
     // you get without asking.
-    if (saved == null) return ThemeMode.dark;
-    return _getThemeMode(saved);
+    return _parse(_repository.getThemeMode());
   }
 
-  Future<void> setThemeMode(ThemeMode mode) async {
-    state = mode;
-    await _repository.saveThemeMode(mode.name);
+  Future<void> setChoice(AppThemeChoice choice) async {
+    state = choice;
+    await _repository.saveThemeMode(choice.name);
   }
 
-  ThemeMode _getThemeMode(String mode) {
+  Future<void> setThemeMode(ThemeMode mode) =>
+      setChoice(AppThemeChoice.fromThemeMode(mode));
+
+  AppThemeChoice _parse(String? mode) {
     switch (mode) {
       case 'light':
-        return ThemeMode.light;
+        return AppThemeChoice.light;
       case 'system':
-        return ThemeMode.system;
-      // 'dark', and anything no release ever wrote. Storage outlives
-      // downgrades and hand-editing, so an unrecognised value is reachable; it
-      // says no more than an absent one does, and lands in the same place.
+        return AppThemeChoice.system;
+      case 'pink':
+        return AppThemeChoice.pink;
+      // 'dark', nothing saved yet, and anything no release ever wrote.
+      // Storage outlives downgrades and hand-editing, so an unrecognised value
+      // is reachable; it says no more than an absent one does, and lands in
+      // the same place.
       case 'dark':
       default:
-        return ThemeMode.dark;
+        return AppThemeChoice.dark;
     }
   }
 }
+
+/// The [ThemeMode] MaterialApp needs, derived from [appThemeSelectionProvider].
+@Riverpod(keepAlive: true)
+ThemeMode appThemeMode(Ref ref) =>
+    ref.watch(appThemeSelectionProvider).themeMode;

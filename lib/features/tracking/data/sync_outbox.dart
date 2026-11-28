@@ -149,6 +149,8 @@ class SyncOutboxEntry {
       'title': item.title,
       'url': item.url,
       'type': item.contentType.name,
+      // An anime with no tracker id is matched on AniList by title and year.
+      'year': item.year,
       'tmdbId': item.tmdbId,
       'imdbId': item.imdbId,
       'syncData': item.syncData,
@@ -179,6 +181,7 @@ class SyncOutboxEntry {
           contentType: MultimediaItem.parseContentType(
             rawItem['type'] as String?,
           ),
+          year: (rawItem['year'] as num?)?.toInt(),
           tmdbId: (rawItem['tmdbId'] as num?)?.toInt(),
           imdbId: rawItem['imdbId'] as String?,
           syncData: rawSyncData == null

@@ -35,5 +35,16 @@
 		<key>NSAllowsArbitraryLoads</key>
 		<true/>
 	</dict>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>CloudStream repository link</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>cloudstreamrepo</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

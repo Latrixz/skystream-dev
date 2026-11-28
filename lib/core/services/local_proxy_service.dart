@@ -123,19 +123,59 @@ class LocalProxyService {
   }
 
   Future<void> startServer() async {
-    if (_server != null) return;
+    // A phone can close the listening socket while the app sits in the
+    // background (iOS does when it suspends the app), and every source then
+    // failed until the app was force-quit. A server that no longer answers
+    // is replaced.
+    if (_server != null && await _answers()) return;
+    if (_server != null) {
+      try {
+        await _server!.close(force: true);
+      } catch (_) {}
+      _server = null;
+    }
     try {
-      _server = await HttpServer.bind(_bindAddress, 0);
-      _serverPort = _server!.port;
+      final server = await HttpServer.bind(_bindAddress, 0);
+      _server = server;
+      _serverPort = server.port;
       if (kDebugMode) {
         debugPrint("LocalProxyService: Started on port $_serverPort");
       }
 
-      _server!.listen(_handleRequest);
+      server.listen(
+        _handleRequest,
+        // Closed under us: the next startServer() opens a new one.
+        onError: (Object _) {
+          if (identical(_server, server)) _server = null;
+        },
+        onDone: () {
+          if (identical(_server, server)) _server = null;
+        },
+      );
     } catch (e) {
       if (kDebugMode) {
         debugPrint("LocalProxyService: Failed to start server: $e");
       }
+    }
+  }
+
+  /// Closes the listening socket the way a suspended phone app can, leaving
+  /// this service unaware (tests).
+  @visibleForTesting
+  Future<void> debugKillSocket() async => _server?.close(force: true);
+
+  /// Whether the running server still accepts a connection.
+  Future<bool> _answers() async {
+    try {
+      final socket = await Socket.connect(
+        _bindAddress,
+        _serverPort,
+        timeout: const Duration(milliseconds: 500),
+      );
+      socket.destroy();
+      return true;
+    } catch (_) {
+      return false;
     }
   }
 

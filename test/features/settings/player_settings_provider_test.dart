@@ -77,9 +77,10 @@ void main() {
   test('every copyWith parameter is backed by a field', () {
     final String src = File(_source).readAsStringSync();
 
-    final Set<String> fields = RegExp(
-      r'\bfinal\s+[^;]*?(\w+)\s*;',
-    ).allMatches(_classBody(src)).map((RegExpMatch m) => m.group(1)!).toSet();
+    final Set<String> fields = RegExp(r'\bfinal\s+[^;]*?(\w+)\s*;')
+        .allMatches(_classBody(src))
+        .map((RegExpMatch m) => m.group(1)!)
+        .toSet();
     expect(
       fields,
       contains('subtitleSize'),
@@ -88,9 +89,8 @@ void main() {
 
     final List<String> params = <String>[];
     for (final String line in _copyWithParams(src).split('\n').skip(1)) {
-      final RegExpMatch? m = RegExp(
-        r'(\w+)\s*(?:=\s*[^,]+)?,\s*$',
-      ).firstMatch(line);
+      final RegExpMatch? m = RegExp(r'(\w+)\s*(?:=\s*[^,]+)?,\s*$')
+          .firstMatch(line);
       if (m != null) params.add(m.group(1)!);
     }
     expect(
@@ -303,10 +303,9 @@ void main() {
       await container
           .read(playerSettingsProvider.notifier)
           .setOpenSubtitlesCredentials('ada', 'hunter2', 'os-api-key');
-      await container.read(playerSettingsProvider.notifier).setSubDlAuth(
-        apiKey: 'subdl-api-key',
-        pass: 'correct-horse',
-      );
+      await container
+          .read(playerSettingsProvider.notifier)
+          .setSubDlAuth(apiKey: 'subdl-api-key', pass: 'correct-horse');
 
       await container.read(playerSettingsProvider.notifier).clearCredentials();
 
@@ -370,9 +369,8 @@ void main() {
 
       // No await anywhere: exactly what `initState` does on the frame the
       // player is pushed.
-      final AsyncValue<PlayerSettings> first = boot(
-        storage,
-      ).read(playerSettingsProvider);
+      final AsyncValue<PlayerSettings> first = boot(storage)
+          .read(playerSettingsProvider);
 
       expect(
         first.hasValue,
@@ -416,7 +414,8 @@ void main() {
       expect(
         container.read(playerSettingsProvider).hasError,
         isTrue,
-        reason: 'the failed read has to reach the state, or this proves '
+        reason:
+            'the failed read has to reach the state, or this proves '
             'nothing',
       );
 
@@ -435,28 +434,30 @@ void main() {
     // it runs on its own after the settings have already been handed out.
     // Nothing awaits it: a throw there is an unhandled async error, and the
     // settings it cannot add to are already in the viewer's hands.
-    test('an unreadable credential store does not escape as an error',
-        () async {
-      final ProviderContainer container = ProviderContainer(
-        overrides: [
-          storageServiceProvider.overrideWithValue(storage),
-          secureTokenStorageProvider.overrideWithValue(_BrokenCredentials()),
-        ],
-      );
-      addTearDown(container.dispose);
+    test(
+      'an unreadable credential store does not escape as an error',
+      () async {
+        final ProviderContainer container = ProviderContainer(
+          overrides: [
+            storageServiceProvider.overrideWithValue(storage),
+            secureTokenStorageProvider.overrideWithValue(_BrokenCredentials()),
+          ],
+        );
+        addTearDown(container.dispose);
 
-      final PlayerSettings settings = container
-          .read(playerSettingsProvider)
-          .requireValue;
-      expect(settings.osPassword, '');
-      await pumpEventQueue();
+        final PlayerSettings settings = container
+            .read(playerSettingsProvider)
+            .requireValue;
+        expect(settings.osPassword, '');
+        await pumpEventQueue();
 
-      expect(
-        container.read(playerSettingsProvider).hasValue,
-        isTrue,
-        reason: 'the rest of the settings were readable and were returned',
-      );
-    });
+        expect(
+          container.read(playerSettingsProvider).hasValue,
+          isTrue,
+          reason: 'the rest of the settings were readable and were returned',
+        );
+      },
+    );
   });
 
   /// The one player setting that changes what happens before the viewer has

@@ -379,6 +379,10 @@ void main() {
     expect(await notifier.resolveUrl(' raw.githubusercontent.com/a/b/repo.json '), target);
     expect(await notifier.resolveUrl('http://raw.githubusercontent.com/a/b/repo.json'), target);
     expect(() => notifier.resolveUrl('  '), throwsA(isA<Exception>()));
+    // A repository served from a computer at home has no certificate: without a scheme it is http.
+    const local = 'http://192.168.0.20:8765/test-repo/repo.json';
+    expect(await notifier.resolveUrl('cloudstreamrepo://192.168.0.20:8765/test-repo/repo.json'), local);
+    expect(await notifier.resolveUrl('192.168.0.20:8765/test-repo/repo.json'), local);
   });
 
   // A television keyboard or a phone's may capitalise the first letter: "MegaRepo" found nothing.

@@ -95,16 +95,15 @@ class _SignedOutTrackers extends TrackingAuth {
 /// A library with bookmarks in it, so the grid branch is what renders.
 class _FakeLibrary extends Library {
   @override
-  LibraryState build() =>
-      LibrarySuccess(<MultimediaItem>[
-        for (var i = 0; i < 40; i++)
-          MultimediaItem(
-            title: 'Title $i',
-            url: 'https://fake.test/$i',
-            posterUrl: '',
-            contentType: MultimediaContentType.movie,
-          ),
-      ]);
+  LibraryState build() => LibrarySuccess(<MultimediaItem>[
+    for (var i = 0; i < 40; i++)
+      MultimediaItem(
+        title: 'Title $i',
+        url: 'https://fake.test/$i',
+        posterUrl: '',
+        contentType: MultimediaContentType.movie,
+      ),
+  ]);
 }
 
 void main() {
@@ -131,7 +130,9 @@ void main() {
           libraryProvider.overrideWith(() => _FakeLibrary()),
         ],
         child: MediaQuery(
-          data: const MediaQueryData(padding: EdgeInsets.only(bottom: kShellBar)),
+          data: const MediaQueryData(
+            padding: EdgeInsets.only(bottom: kShellBar),
+          ),
           child: MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -180,8 +181,7 @@ void main() {
     });
   });
 
-  testWidgets('the bookmarks grid clears the shell bottom bar',
-      (tester) async {
+  testWidgets('the bookmarks grid clears the shell bottom bar', (tester) async {
     await pump(tester, const BookmarksTab());
     expect(
       bottomPadding(tester),

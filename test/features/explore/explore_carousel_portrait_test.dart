@@ -162,16 +162,12 @@ void main() {
       expect(poster.right, greaterThan(800));
     });
 
-    testWidgets('puts the sharp poster above the centred text on a phone', (
-      tester,
-    ) async {
+    testWidgets('fills the hero on a phone, as a banner', (tester) async {
+      // A phone's hero is tall: the portrait poster covers it, title over it.
       await _pump(tester, _pluginItem(), logicalSize: const Size(411, 915));
 
-      final title = tester.getRect(find.text('PLUGIN TITLE'));
-      final poster = tester.getRect(_poster);
-      expect(poster.bottom, lessThanOrEqualTo(title.top));
-      expect(poster.center.dx, closeTo(411 / 2, 1));
-      expect(poster.top, greaterThan(0));
+      _expectFullBleedPoster(tester);
+      expect(find.text('PLUGIN TITLE'), findsOneWidget);
     });
 
     testWidgets('drops the sharp poster where a landscape phone has no room', (

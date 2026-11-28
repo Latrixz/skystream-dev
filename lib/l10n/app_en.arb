@@ -99,6 +99,7 @@
   "system": "System",
   "dark": "Dark",
   "light": "Light",
+  "pink": "Pink",
   "later": "Later",
   "updateNow": "Update Now",
   "save": "Save",
@@ -1965,5 +1966,25 @@
   "profilesSettingsSubtitle": "{name} · switch, add or edit profiles",
   "@profilesSettingsSubtitle": {"placeholders": {"name": {"type": "String"}}},
   "profileUnlock": "Unlock",
-  "trackerNotInBuild": "Not available in this build"
+  "trackerNotInBuild": "Not available in this build",
+  "volumeLevelling": "Volume levelling",
+  "volumeLevellingOn": "On - quiet episodes are brought up, loud scenes kept in check",
+  "volumeLevellingOff": "Off - each video plays at its own volume",
+  "cloudStreamRepoLinkTitle": "Add this repository?",
+  "@cloudStreamRepoLinkTitle": {
+    "description": "Title of the dialog shown when a cloudstreamrepo:// link opens the app; the repository's address shows below it."
+  },
+  "cloudStreamRepoLinkMessage": "A link asked to add this CloudStream repository. Only add repositories you trust: their extensions run inside the app.",
+  "@cloudStreamRepoLinkMessage": {
+    "description": "Body of the dialog shown when a repository link opens the app."
+  },
+  "cloudStreamRepoLinkAlreadyAdded": "{name} is already added",
+  "@cloudStreamRepoLinkAlreadyAdded": {
+    "description": "A repository link opened the app for a repository that is already added; name is its name (a proper noun).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

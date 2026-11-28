@@ -294,6 +294,42 @@ class MalService implements TrackingService {
     }
   }
 
+  /// The title's episode count and the signed-in user's list status for it,
+  /// or null when MAL could not be asked.
+  Future<({int? episodes, String? status, int? watched})?> _listState(
+    int malId, {
+    bool isRetry = false,
+  }) async {
+    try {
+      final response = await _dio.get<dynamic>(
+        'https://api.myanimelist.net/v2/anime/$malId',
+        queryParameters: {'fields': 'num_episodes,my_list_status'},
+        options: Options(headers: {'Authorization': 'Bearer $_accessToken'}),
+      );
+      final body = response.data;
+      if (body is! Map) return null;
+      final mine = body['my_list_status'] as Map?;
+      final episodes = (body['num_episodes'] as num?)?.toInt();
+      return (
+        // MAL reports 0 for a count it does not know yet.
+        episodes: episodes == null || episodes <= 0 ? null : episodes,
+        status: mine?['status'] as String?,
+        watched: (mine?['num_episodes_watched'] as num?)?.toInt(),
+      );
+    } on DioException catch (e) {
+      if (!isRetry &&
+          e.response?.statusCode == 401 &&
+          await _refreshAccessToken()) {
+        return _listState(malId, isRetry: true);
+      }
+      talker.error('MALService: reading the list status failed', e);
+      return null;
+    } catch (e) {
+      talker.error('MALService: reading the list status failed', e);
+      return null;
+    }
+  }
+
   @override
   Future<bool> markWatched(
     MultimediaItem item,
@@ -307,15 +343,37 @@ class MalService implements TrackingService {
     final malId = int.tryParse(malIdStr);
     if (malId == null) return false;
 
+    final state = await _listState(malId);
+    if (state == null) return false;
+
     if (item.contentType == MultimediaContentType.movie) {
+      if (state.status == 'completed') return true;
       return _updateListStatus(malId, status: 'completed');
-    } else {
-      // Episode.episode defaults to 0 and many plugins never populate it.
-      // num_watched_episodes is an absolute overwrite, so a 0 here resets the
-      // user's progress for the whole title rather than doing nothing.
-      if (episode == null || episode.episode <= 0) return false;
-      return _updateListStatus(malId, numWatchedEpisodes: episode.episode);
     }
+    // Episode.episode defaults to 0 and many plugins never populate it.
+    // num_watched_episodes is an absolute overwrite, so a 0 here resets the
+    // user's progress for the whole title rather than doing nothing.
+    if (episode == null || episode.episode <= 0) return false;
+    final number = episode.episode;
+    final total = state.episodes;
+    // Numbered past this entry's end: the source counts across seasons, so
+    // this is not the entry the episode belongs to.
+    if (total != null && number > total) {
+      talker.debug('MALService: episode $number is past $malId\'s $total');
+      return true;
+    }
+    // Rewatching an earlier episode never winds the list back.
+    if (state.status != null &&
+        state.status != 'plan_to_watch' &&
+        (state.watched ?? 0) >= number) {
+      return true;
+    }
+    final finished = total != null && number >= total;
+    return _updateListStatus(
+      malId,
+      status: finished ? 'completed' : 'watching',
+      numWatchedEpisodes: number,
+    );
   }
 
   @override
@@ -332,7 +390,12 @@ class MalService implements TrackingService {
     final malId = int.tryParse(malIdStr);
     if (malId == null) return false;
 
-    // Set status to watching
+    // Set status to watching - but never over a status the user chose: a
+    // rewatch of a completed title must not demote it.
+    final state = await _listState(malId);
+    if (state == null) return false;
+    const replaceable = {null, 'plan_to_watch', 'on_hold'};
+    if (!replaceable.contains(state.status)) return true;
     return _updateListStatus(malId, status: 'watching');
   }
 

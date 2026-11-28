@@ -3,6 +3,7 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+  app_links_linux
   challenge_browser
   dynamic_color
   flutter_js_ng

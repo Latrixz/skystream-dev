@@ -534,8 +534,8 @@ void showDownloadChunksDialog(
 // Must be used inside a RadioGroup<ThemeMode> ancestor.
 Widget _buildThemeOption(
   String title,
-  ThemeMode value,
-  ThemeMode current,
+  AppThemeChoice value,
+  AppThemeChoice current,
   VoidCallback onSelect,
 ) {
   final bool isCurrent = value == current;
@@ -544,7 +544,7 @@ Widget _buildThemeOption(
     child: ListTile(
       autofocus: isCurrent,
       title: Text(title),
-      leading: Radio<ThemeMode>(value: value),
+      leading: Radio<AppThemeChoice>(value: value),
       onTap: onSelect,
     ),
   );
@@ -1232,52 +1232,48 @@ class _DohProviderDialogState extends ConsumerState<_DohProviderDialog> {
   }
 }
 
-/// Shows a dialog to pick the app theme mode.
+/// The label Settings shows for a theme choice.
+String themeChoiceLabel(AppLocalizations l10n, AppThemeChoice choice) =>
+    switch (choice) {
+      AppThemeChoice.system => l10n.system,
+      AppThemeChoice.dark => l10n.dark,
+      AppThemeChoice.light => l10n.light,
+      AppThemeChoice.pink => l10n.pink,
+    };
+
+/// Shows a dialog to pick the app theme.
 void showThemeDialog(
   BuildContext context,
   WidgetRef ref,
-  ThemeMode currentTheme,
+  AppThemeChoice currentTheme,
 ) {
   final l10n = AppLocalizations.of(context)!;
+  void choose(AppThemeChoice choice) {
+    ref.read(appThemeSelectionProvider.notifier).setChoice(choice);
+    Navigator.pop<void>(context);
+  }
+
   showDialog<void>(
     context: context,
     builder: (context) => AlertDialog(
       surfaceTintColor: Colors.transparent,
       title: Text(l10n.chooseTheme),
-      content: RadioGroup<ThemeMode>(
+      content: RadioGroup<AppThemeChoice>(
         groupValue: currentTheme,
         onChanged: (val) {
-          if (val == null) return;
-          ref.read(appThemeModeProvider.notifier).setThemeMode(val);
-          Navigator.pop<void>(context);
+          if (val != null) choose(val);
         },
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _buildThemeOption(
-                l10n.system,
-                ThemeMode.system,
-                currentTheme,
-                () {
-                  ref
-                      .read(appThemeModeProvider.notifier)
-                      .setThemeMode(ThemeMode.system);
-                  Navigator.pop<void>(context);
-                },
-              ),
-              _buildThemeOption(l10n.dark, ThemeMode.dark, currentTheme, () {
-                ref
-                    .read(appThemeModeProvider.notifier)
-                    .setThemeMode(ThemeMode.dark);
-                Navigator.pop<void>(context);
-              }),
-              _buildThemeOption(l10n.light, ThemeMode.light, currentTheme, () {
-                ref
-                    .read(appThemeModeProvider.notifier)
-                    .setThemeMode(ThemeMode.light);
-                Navigator.pop<void>(context);
-              }),
+              for (final choice in AppThemeChoice.values)
+                _buildThemeOption(
+                  themeChoiceLabel(l10n, choice),
+                  choice,
+                  currentTheme,
+                  () => choose(choice),
+                ),
             ],
           ),
         ),

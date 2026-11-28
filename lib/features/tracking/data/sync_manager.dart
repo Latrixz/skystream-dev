@@ -4,12 +4,14 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../core/logger/app_logger.dart';
+import '../../../../core/network/dio_client_provider.dart';
 import '../../../../core/storage/history_repository.dart';
 import '../../../../core/storage/storage_service.dart';
 import '../../../../core/domain/entity/multimedia_item.dart';
 import '../../explore/data/explore_tmdb_provider.dart';
 import '../domain/sync_progress_item.dart';
 import '../domain/sync_ids.dart';
+import 'anime_id_lookup.dart';
 import 'simkl_service.dart';
 import 'sync_outbox.dart';
 import 'trakt_service.dart';
@@ -28,12 +30,19 @@ class SyncManager {
   /// ephemeral ones do: one attempt, best effort.
   final SyncOutbox? _outbox;
 
-  SyncManager(this._services, {SyncOutbox? outbox}) : _outbox = outbox {
+  /// AniList's public lookup: maps a MAL id to AniList's and back, and
+  /// matches an anime that came with no id by its title. Null in tests that
+  /// do not exercise it.
+  final AnimeIdLookup? _animeIds;
+
+  SyncManager(this._services, {SyncOutbox? outbox, AnimeIdLookup? animeIds})
+    : _outbox = outbox,
+      _animeIds = animeIds {
     if (outbox != null) unawaited(outbox.start(dispatch));
   }
 
   // Cache resolved IDs for the duration of a playback session
-  Map<String, String>? _cachedIds;
+  _ResolvedIds? _cachedIds;
   String? _cachedItemUrl;
 
   /// Returns all tracking services that the user is currently logged into
@@ -53,31 +62,75 @@ class SyncManager {
   /// offline resolution poisoned the whole session — and, now that terminal
   /// writes are replayed from the outbox, it would also mean a retry hours
   /// later still had no MAL/AniList id to address the title with.
-  Future<Map<String, String>> _resolveIds(MultimediaItem item) async {
+  ///
+  /// Order matters for MAL and AniList: the title's own ids first, then
+  /// AniList's lookup (an exact MAL<->AniList mapping, or a conservative title
+  /// match, both naming the entry the title is), and Simkl's last. Simkl's
+  /// are looked up by IMDb or TMDB id and so name the series - its first
+  /// season - and are recorded as such.
+  Future<_ResolvedIds> _resolveIds(MultimediaItem item) async {
     if (_cachedItemUrl == item.url && _cachedIds != null) {
       return _cachedIds!;
     }
 
     final ids = Map<String, String>.from(item.syncData ?? {});
 
-    // We primarily use Simkl for resolving cross-platform IDs because its API is the most comprehensive
     var resolvedRemotely = false;
+    var lookupFailed = false;
+    final animeIds = _animeIds;
+    if (animeIds != null && await _wantsAnimeIds()) {
+      try {
+        final found = await animeIds.missingIds(item, ids);
+        if (found == null) {
+          lookupFailed = true;
+        } else {
+          ids.addAll(found);
+          resolvedRemotely = found.isNotEmpty;
+        }
+      } catch (e) {
+        talker.error('SyncManager: AniList id lookup failed', e);
+        lookupFailed = true;
+      }
+    }
+
+    // We primarily use Simkl for resolving cross-platform IDs because its API is the most comprehensive
+    final seriesLevel = <String>{};
     try {
       final simkl = _services.whereType<SimklService>().first;
       final resolved = await simkl.syncIds(item);
+      for (final key in _idBoundServices) {
+        if (ids[key] == null && resolved[key] != null) seriesLevel.add(key);
+      }
       // Fills the gaps only: the title's own MAL and AniList ids name its
       // season, Simkl's (looked up by IMDb or TMDB id) the series.
-      ids.addAll(withLookedUpIds(item.syncData, resolved));
-      resolvedRemotely = resolved.isNotEmpty;
+      ids.addAll(withLookedUpIds(ids, resolved));
+      resolvedRemotely = resolvedRemotely || resolved.isNotEmpty;
     } catch (e) {
       // Ignore
     }
 
-    if (resolvedRemotely) {
-      _cachedIds = ids;
+    final result = (
+      ids: ids,
+      seriesLevel: seriesLevel,
+      lookupFailed: lookupFailed,
+    );
+    if (resolvedRemotely && !lookupFailed) {
+      _cachedIds = result;
       _cachedItemUrl = item.url;
     }
-    return ids;
+    return result;
+  }
+
+  /// The AniList lookup is only worth its requests when MAL or AniList is
+  /// signed in.
+  Future<bool> _wantsAnimeIds() async {
+    for (final service in _services) {
+      if (_idBoundServices.contains(service.idPrefix) &&
+          await service.isLoggedIn) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /// Clears the cached IDs, typically called when starting a new media item
@@ -90,6 +143,11 @@ class SyncManager {
     if (item.contentType == MultimediaContentType.livestream) {
       return true;
     }
+    // An anime with no id at all can still be found on AniList by title.
+    if (item.contentType == MultimediaContentType.anime &&
+        item.title.trim().isNotEmpty) {
+      return false;
+    }
     final hasNoIds =
         item.imdbId == null &&
         item.tmdbId == null &&
@@ -100,12 +158,30 @@ class SyncManager {
   /// MAL and AniList can only address a title by their own numeric id. When
   /// [_resolveIds] could not produce one they are not *owed* the write at all,
   /// and counting them as a failure would keep an outbox entry alive that
-  /// nothing could ever satisfy.
+  /// nothing could ever satisfy. Trakt and Simkl likewise address a title by
+  /// its IMDb or TMDB id (or Simkl's own), and have nothing to send without.
   static const Set<String> _idBoundServices = {'mal', 'anilist'};
 
-  bool _isOwed(TrackingService service, Map<String, String> resolvedIds) =>
-      !_idBoundServices.contains(service.idPrefix) ||
-      resolvedIds[service.idPrefix] != null;
+  bool _isOwed(
+    TrackingService service,
+    MultimediaItem item,
+    Episode? episode,
+    _ResolvedIds resolved,
+  ) {
+    final resolvedIds = resolved.ids;
+    final prefix = service.idPrefix;
+    final hasWesternId = item.tmdbId != null || item.imdbId != null;
+    if (prefix == 'trakt') return hasWesternId;
+    if (prefix == 'simkl') return hasWesternId || resolvedIds['simkl'] != null;
+    if (!_idBoundServices.contains(prefix)) return true;
+    if (resolvedIds[prefix] == null) return false;
+    // A series-level id names the first season's entry; a later season's
+    // episode number written there would overwrite the wrong progress.
+    if (resolved.seriesLevel.contains(prefix) && (episode?.season ?? 1) > 1) {
+      return false;
+    }
+    return true;
+  }
 
   /// Performs one fan-out of a terminal write and reports, per service,
   /// what actually landed.
@@ -129,14 +205,24 @@ class SyncManager {
     final active = await getActiveServices();
     if (active.isEmpty) return nothingToDo;
 
-    final resolvedIds = await _resolveIds(item);
+    final resolved = await _resolveIds(item);
+    final resolvedIds = resolved.ids;
 
     final delivered = <String>{};
     final failed = <String>{};
     for (final service in active) {
       final prefix = service.idPrefix;
       if (alreadyDelivered.contains(prefix)) continue;
-      if (!_isOwed(service, resolvedIds)) continue;
+      if (!_isOwed(service, item, episode, resolved)) {
+        // AniList could not be asked: the id may yet be found, so the write
+        // stays owed and the outbox tries again.
+        if (resolved.lookupFailed &&
+            _idBoundServices.contains(prefix) &&
+            resolvedIds[prefix] == null) {
+          failed.add(prefix);
+        }
+        continue;
+      }
       try {
         final ok = switch (op) {
           SyncOp.markWatched => await service.markWatched(
@@ -203,9 +289,11 @@ class SyncManager {
     final active = await getActiveServices();
     if (active.isEmpty) return;
 
-    final resolvedIds = await _resolveIds(item);
+    final resolved = await _resolveIds(item);
+    final resolvedIds = resolved.ids;
 
     for (final service in active) {
+      if (!_isOwed(service, item, episode, resolved)) continue;
       try {
         await service.scrobbleStart(
           item,
@@ -230,9 +318,11 @@ class SyncManager {
     final active = await getActiveServices();
     if (active.isEmpty) return;
 
-    final resolvedIds = await _resolveIds(item);
+    final resolved = await _resolveIds(item);
+    final resolvedIds = resolved.ids;
 
     for (final service in active) {
+      if (!_isOwed(service, item, episode, resolved)) continue;
       try {
         await service.scrobblePause(
           item,
@@ -280,11 +370,12 @@ class SyncManager {
     final active = await getActiveServices();
     if (active.isEmpty) return;
 
-    final resolvedIds = await _resolveIds(item);
+    final resolved = await _resolveIds(item);
 
     for (final service in active) {
+      if (!_isOwed(service, item, null, resolved)) continue;
       try {
-        await service.addToPlanToWatch(item, resolvedIds: resolvedIds);
+        await service.addToPlanToWatch(item, resolvedIds: resolved.ids);
       } catch (e) {
         // Ignore failure
       }
@@ -310,6 +401,15 @@ class SyncManager {
   }
 }
 
+/// A title's tracker ids; which of MAL's and AniList's among them were looked
+/// up by IMDb or TMDB id and so name the series rather than the title; and
+/// whether AniList's lookup could not be asked.
+typedef _ResolvedIds = ({
+  Map<String, String> ids,
+  Set<String> seriesLevel,
+  bool lookupFailed,
+});
+
 @riverpod
 SyncManager syncManager(Ref ref) {
   // Kept alive: the manager owns the outbox, whose queue, in-flight guard and
@@ -331,12 +431,16 @@ SyncManager syncManager(Ref ref) {
   );
   ref.onDispose(outbox.dispose);
 
-  return SyncManager([
-    ref.watch(simklServiceProvider),
-    ref.watch(traktServiceProvider),
-    ref.watch(aniListServiceProvider),
-    ref.watch(malServiceProvider),
-  ], outbox: outbox);
+  return SyncManager(
+    [
+      ref.watch(simklServiceProvider),
+      ref.watch(traktServiceProvider),
+      ref.watch(aniListServiceProvider),
+      ref.watch(malServiceProvider),
+    ],
+    outbox: outbox,
+    animeIds: AnimeIdLookup(ref.watch(dioClientProvider)),
+  );
 }
 
 @riverpod

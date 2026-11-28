@@ -224,6 +224,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get light => 'Claro';
 
   @override
+  String get pink => 'Pink';
+
+  @override
   String get later => 'Más tarde';
 
   @override
@@ -2687,4 +2690,26 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get trackerNotInBuild => 'Not available in this build';
+
+  @override
+  String get volumeLevelling => 'Volume levelling';
+
+  @override
+  String get volumeLevellingOn =>
+      'On - quiet episodes are brought up, loud scenes kept in check';
+
+  @override
+  String get volumeLevellingOff => 'Off - each video plays at its own volume';
+
+  @override
+  String get cloudStreamRepoLinkTitle => 'Add this repository?';
+
+  @override
+  String get cloudStreamRepoLinkMessage =>
+      'A link asked to add this CloudStream repository. Only add repositories you trust: their extensions run inside the app.';
+
+  @override
+  String cloudStreamRepoLinkAlreadyAdded(String name) {
+    return '$name is already added';
+  }
 }

@@ -210,6 +210,50 @@ class AniListService implements TrackingService {
     }
   }
 
+  /// The title's episode count and the signed-in user's entry for it, or
+  /// null when AniList could not be asked.
+  Future<({int? episodes, String? status, int? progress})?> _listState(
+    int anilistId,
+  ) async {
+    try {
+      final response = await _dio.post<dynamic>(
+        'https://graphql.anilist.co',
+        data: {
+          'query': r'''
+            query ($id: Int) {
+              Media(id: $id, type: ANIME) {
+                episodes
+                mediaListEntry { status progress }
+              }
+            }
+          ''',
+          'variables': {'id': anilistId},
+        },
+        options: Options(
+          headers: {
+            'Authorization': 'Bearer $_accessToken',
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+        ),
+      );
+      final body = response.data;
+      if (body is! Map) return null;
+      final media = (body['data'] as Map?)?['Media'];
+      if (media is! Map) return null;
+      final entry = media['mediaListEntry'] as Map?;
+      return (
+        episodes: (media['episodes'] as num?)?.toInt(),
+        status: entry?['status'] as String?,
+        progress: (entry?['progress'] as num?)?.toInt(),
+      );
+    } catch (e) {
+      talker.error('AniListService: reading the list entry failed', e);
+      await _handleUnauthorized(e);
+      return null;
+    }
+  }
+
   @override
   Future<bool> markWatched(
     MultimediaItem item,
@@ -223,15 +267,41 @@ class AniListService implements TrackingService {
     final anilistId = int.tryParse(anilistIdStr);
     if (anilistId == null) return false;
 
+    final state = await _listState(anilistId);
+    if (state == null) return false;
+
     if (item.contentType == MultimediaContentType.movie) {
+      if (state.status == 'COMPLETED') return true;
       return _saveMediaListEntry(anilistId, status: 'COMPLETED');
-    } else {
-      // Episode.episode defaults to 0 and many plugins never populate it.
-      // progress is an absolute overwrite, so a 0 here resets the user's
-      // progress for the whole title rather than doing nothing.
-      if (episode == null || episode.episode <= 0) return false;
-      return _saveMediaListEntry(anilistId, progress: episode.episode);
     }
+    // Episode.episode defaults to 0 and many plugins never populate it.
+    // progress is an absolute overwrite, so a 0 here resets the user's
+    // progress for the whole title rather than doing nothing.
+    if (episode == null || episode.episode <= 0) return false;
+    final number = episode.episode;
+    final total = state.episodes;
+    // Numbered past this entry's end: the source counts across seasons, so
+    // this is not the entry the episode belongs to.
+    if (total != null && total > 0 && number > total) {
+      talker.debug(
+        'AniListService: episode $number is past entry $anilistId\'s $total',
+      );
+      return true;
+    }
+    // Rewatching an earlier episode never winds the list back.
+    if (state.status != null &&
+        state.status != 'PLANNING' &&
+        (state.progress ?? 0) >= number) {
+      return true;
+    }
+    final finished = total != null && total > 0 && number >= total;
+    return _saveMediaListEntry(
+      anilistId,
+      status: finished
+          ? 'COMPLETED'
+          : (state.status == 'REPEATING' ? 'REPEATING' : 'CURRENT'),
+      progress: number,
+    );
   }
 
   @override
@@ -248,7 +318,12 @@ class AniListService implements TrackingService {
     final anilistId = int.tryParse(anilistIdStr);
     if (anilistId == null) return false;
 
-    // Set status to CURRENT (Watching)
+    // Set status to CURRENT (Watching) - but never over a status the user
+    // chose: a rewatch of a completed title must not demote it.
+    final state = await _listState(anilistId);
+    if (state == null) return false;
+    const replaceable = {null, 'PLANNING', 'PAUSED'};
+    if (!replaceable.contains(state.status)) return true;
     return _saveMediaListEntry(anilistId, status: 'CURRENT');
   }
 

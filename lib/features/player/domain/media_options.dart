@@ -43,6 +43,22 @@ bool softwareDecodeFor({
   required bool hardwareDecoding,
 }) => platform == TargetPlatform.android && !hardwareDecoding;
 
+/// Volume levelling: VLC's compressor lifts quiet sound by about 9 dB and
+/// squeezes loud scenes 10:1 above -28 dB, so a quietly mastered episode
+/// (peaks near -17 dB) plays about as loud as a normal one and nothing clips.
+/// Measured with VLC on two AniKoto episodes on 2026-11-29: means of -21 and
+/// -24 dB levelled, peaks -6 to -8 dB.
+const List<String> kVolumeLevellingOptions = <String>[
+  '--audio-filter=compressor',
+  '--compressor-rms-peak=0.2',
+  '--compressor-attack=25',
+  '--compressor-release=100',
+  '--compressor-threshold=-28',
+  '--compressor-ratio=10',
+  '--compressor-knee=5',
+  '--compressor-makeup-gain=9',
+];
+
 /// Options for the whole player, by platform.
 List<String> playerInstanceOptions(TargetPlatform platform) =>
     switch (platform) {

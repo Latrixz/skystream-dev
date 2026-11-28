@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:skystream/core/theme/theme_provider.dart';
 import 'package:skystream/core/network/doh_service.dart';
 import 'package:skystream/core/storage/settings_repository.dart';
 import 'package:skystream/core/storage/storage_service.dart';
@@ -346,7 +347,8 @@ void main() {
     testWidgets('theme focuses the current row', (tester) async {
       await _pumpOpener(
         tester,
-        open: (context, ref) => showThemeDialog(context, ref, ThemeMode.light),
+        open: (context, ref) =>
+            showThemeDialog(context, ref, AppThemeChoice.light),
       );
       expect(_focusedRowTitle(), 'Light');
     });
@@ -377,9 +379,8 @@ void main() {
       // against an 800x600 dialog. Whichever locale is last is the one that
       // needs scrolling to.
       final Locale target = AppLocalizations.supportedLocales.last;
-      final String targetLabel = (await AppLocalizations.delegate.load(
-        target,
-      )).languageName;
+      final String targetLabel = (await AppLocalizations.delegate.load(target))
+          .languageName;
       final String firstLabel = (await AppLocalizations.delegate.load(
         AppLocalizations.supportedLocales.first,
       )).languageName;

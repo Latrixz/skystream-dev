@@ -1082,7 +1082,10 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
       // Android's audio output and the desktops' frame conversion; the
       // hardware-decoding switch reaches Android's decoder per media (see
       // softwareDecodeFor).
-      options: playerInstanceOptions(defaultTargetPlatform),
+      options: [
+        ...playerInstanceOptions(defaultTargetPlatform),
+        if (settings.volumeLevelling) ...kVolumeLevellingOptions,
+      ],
     );
     // The style above is fixed with the player. What libVLC can change while
     // it plays follows the settings from here, starting now - the lift has no

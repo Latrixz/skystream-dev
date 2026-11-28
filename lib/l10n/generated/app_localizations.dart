@@ -585,6 +585,12 @@ abstract class AppLocalizations {
   /// **'Light'**
   String get light;
 
+  /// No description provided for @pink.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get pink;
+
   /// No description provided for @later.
   ///
   /// In en, this message translates to:
@@ -4685,6 +4691,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not available in this build'**
   String get trackerNotInBuild;
+
+  /// No description provided for @volumeLevelling.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume levelling'**
+  String get volumeLevelling;
+
+  /// No description provided for @volumeLevellingOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On - quiet episodes are brought up, loud scenes kept in check'**
+  String get volumeLevellingOn;
+
+  /// No description provided for @volumeLevellingOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off - each video plays at its own volume'**
+  String get volumeLevellingOff;
+
+  /// Title of the dialog shown when a cloudstreamrepo:// link opens the app; the repository's address shows below it.
+  ///
+  /// In en, this message translates to:
+  /// **'Add this repository?'**
+  String get cloudStreamRepoLinkTitle;
+
+  /// Body of the dialog shown when a repository link opens the app.
+  ///
+  /// In en, this message translates to:
+  /// **'A link asked to add this CloudStream repository. Only add repositories you trust: their extensions run inside the app.'**
+  String get cloudStreamRepoLinkMessage;
+
+  /// A repository link opened the app for a repository that is already added; name is its name (a proper noun).
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is already added'**
+  String cloudStreamRepoLinkAlreadyAdded(String name);
 }
 
 class _AppLocalizationsDelegate

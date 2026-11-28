@@ -65,6 +65,14 @@ class AppTheme {
   static const Color lightTextSecondary = Color(0xFF5C5C5C); // onSurfaceVariant
   static const Color lightCoral = Color(0xFFC63523); // Coral Accent
 
+  // Pink Theme Colors
+  static const Color pinkBackground = Color(0xFFFFF0F5); // lavender blush
+  static const Color pinkSurface = Color(0xFFFFF8FB);
+  static const Color pinkSurfaceHighlight = Color(0xFFF9D7E5);
+  static const Color pinkTextPrimary = Color(0xFF3A1F2B);
+  static const Color pinkTextSecondary = Color(0xFF6E4A5B);
+  static const Color pinkAccent = Color(0xFFD6337F); // hot pink
+
   static SnackBarThemeData snackBarThemeFor(ColorScheme colorScheme) {
     final isDark = colorScheme.brightness == Brightness.dark;
     return SnackBarThemeData(
@@ -97,7 +105,9 @@ class AppTheme {
       FilledButtonThemeData(style: ButtonStyle(side: AppFocus.buttonSide(cs)));
 
   static ElevatedButtonThemeData _elevatedButtonTheme(ColorScheme cs) =>
-      ElevatedButtonThemeData(style: ButtonStyle(side: AppFocus.buttonSide(cs)));
+      ElevatedButtonThemeData(
+        style: ButtonStyle(side: AppFocus.buttonSide(cs)),
+      );
 
   static TextButtonThemeData _textButtonTheme(ColorScheme cs) =>
       TextButtonThemeData(style: ButtonStyle(side: AppFocus.buttonSide(cs)));
@@ -327,35 +337,69 @@ class AppTheme {
     );
   }
 
-  static ThemeData createLightTheme(ColorScheme? dynamicScheme) {
-    _registerFontLicence();
-    const colorScheme = ColorScheme.light(
-      primary: lightCoral,
-      onPrimary: Colors.white,
-      primaryContainer: Color(0xFFFFDAD4),
-      onPrimaryContainer: Color(0xFF410001),
-      secondary: Color(0xFF775651),
-      onSecondary: Colors.white,
-      secondaryContainer: lightSurfaceHighlight,
-      onSecondaryContainer: Color(0xFF2C1512),
-      tertiary: lightCoral,
-      onTertiary: Colors.white,
-      tertiaryContainer: Color(0xFFFFDAD4),
-      onTertiaryContainer: Color(0xFF410001),
-      surface: lightBackground,
-      onSurface: lightTextPrimary,
-      onSurfaceVariant: lightTextSecondary,
-      outline: Color(0xFFC9BBA6), // Warm sand outline
-      outlineVariant: Color(0xFFD9C9AE), // Soft warm tan outlineVariant
-      error: Color(0xFFBA1A1A),
-      onError: Colors.white,
-      surfaceContainerLowest: lightSurface,
-      surfaceContainerLow: Color(0xFFF7F3EE),
-      surfaceContainer: Color(0xFFEFEAE2),
-      surfaceContainerHigh: lightSurfaceHighlight,
-      surfaceContainerHighest: Color(0xFFE4D9C8),
-    );
+  static ThemeData createLightTheme(ColorScheme? dynamicScheme) =>
+      _buildLightTheme(_lightScheme);
 
+  /// A soft pastel-pink take on the light theme. Same layout and contrast
+  /// rules as Light; only the palette changes.
+  static ThemeData createPinkTheme() => _buildLightTheme(_pinkScheme);
+
+  static const ColorScheme _pinkScheme = ColorScheme.light(
+    primary: pinkAccent,
+    onPrimary: Colors.white,
+    primaryContainer: Color(0xFFFFD8E8),
+    onPrimaryContainer: Color(0xFF3E0021),
+    secondary: Color(0xFF8E4B6B),
+    onSecondary: Colors.white,
+    secondaryContainer: pinkSurfaceHighlight,
+    onSecondaryContainer: Color(0xFF3A0F24),
+    tertiary: Color(0xFF9C4DCC), // a little lilac
+    onTertiary: Colors.white,
+    tertiaryContainer: Color(0xFFF1DBFF),
+    onTertiaryContainer: Color(0xFF2E004E),
+    surface: pinkBackground,
+    onSurface: pinkTextPrimary,
+    onSurfaceVariant: pinkTextSecondary,
+    outline: Color(0xFFE3A6C1),
+    outlineVariant: Color(0xFFF0C4D7),
+    error: Color(0xFFBA1A1A),
+    onError: Colors.white,
+    surfaceContainerLowest: pinkSurface,
+    surfaceContainerLow: Color(0xFFFFEBF3),
+    surfaceContainer: Color(0xFFFCE1EC),
+    surfaceContainerHigh: pinkSurfaceHighlight,
+    surfaceContainerHighest: Color(0xFFF5CDDD),
+  );
+
+  static const ColorScheme _lightScheme = ColorScheme.light(
+    primary: lightCoral,
+    onPrimary: Colors.white,
+    primaryContainer: Color(0xFFFFDAD4),
+    onPrimaryContainer: Color(0xFF410001),
+    secondary: Color(0xFF775651),
+    onSecondary: Colors.white,
+    secondaryContainer: lightSurfaceHighlight,
+    onSecondaryContainer: Color(0xFF2C1512),
+    tertiary: lightCoral,
+    onTertiary: Colors.white,
+    tertiaryContainer: Color(0xFFFFDAD4),
+    onTertiaryContainer: Color(0xFF410001),
+    surface: lightBackground,
+    onSurface: lightTextPrimary,
+    onSurfaceVariant: lightTextSecondary,
+    outline: Color(0xFFC9BBA6), // Warm sand outline
+    outlineVariant: Color(0xFFD9C9AE), // Soft warm tan outlineVariant
+    error: Color(0xFFBA1A1A),
+    onError: Colors.white,
+    surfaceContainerLowest: lightSurface,
+    surfaceContainerLow: Color(0xFFF7F3EE),
+    surfaceContainer: Color(0xFFEFEAE2),
+    surfaceContainerHigh: lightSurfaceHighlight,
+    surfaceContainerHighest: Color(0xFFE4D9C8),
+  );
+
+  static ThemeData _buildLightTheme(ColorScheme colorScheme) {
+    _registerFontLicence();
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,

@@ -385,7 +385,7 @@ class CloudStreamRepository extends _$CloudStreamRepository {
     final link = RegExp(r'^(cloudstreamrepo://|https://cs\.repo/\??)').firstMatch(text);
     if (link != null) {
       final url = text.substring(link.end);
-      return _secure(url.startsWith(RegExp('https?://')) ? url : 'https://$url');
+      return _secure(url.startsWith(RegExp('https?://')) ? url : _withScheme(url));
     }
     if (RegExp(r'^[a-zA-Z0-9!_-]+$').hasMatch(text)) {
       // As typed, then in lower case: codes are case-sensitive, and a television keyboard or a
@@ -396,12 +396,27 @@ class CloudStreamRepository extends _$CloudStreamRepository {
         await ref.read(repositoryServiceProvider).resolveShortcode([shortLink(text), if (lower != text) shortLink(lower)]),
       );
     }
-    return _secure(text.contains('://') ? text : 'https://$text');
+    return _secure(text.contains('://') ? text : _withScheme(text));
   }
+
+  /// [url], given without a scheme, with one: https, but http on the home network (see [_secure]).
+  static String _withScheme(String url) => isLocalNetworkUrl('http://$url') ? 'http://$url' : 'https://$url';
 
   /// Repositories, plugin lists and plugins are fetched over HTTPS only: a plugin is code the
   /// app runs, and plain HTTP would let anyone on the network swap it.
-  static String _secure(String url) => url.startsWith('http://') ? 'https://${url.substring(7)}' : url;
+  /// http:// becomes https://, except on the home network (a repo served from
+  /// a computer at home has no certificate).
+  static String _secure(String url) =>
+      url.startsWith('http://') && !isLocalNetworkUrl(url) ? 'https://${url.substring(7)}' : url;
+
+  static bool isLocalNetworkUrl(String url) {
+    final host = Uri.tryParse(url)?.host.toLowerCase() ?? '';
+    if (host == 'localhost' || host.endsWith('.local')) return true;
+    final parts = host.split('.').map(int.tryParse).toList();
+    if (parts.length != 4 || parts.any((p) => p == null || p < 0 || p > 255)) return false;
+    final a = parts[0]!, b = parts[1]!;
+    return a == 10 || a == 127 || (a == 192 && b == 168) || (a == 172 && b >= 16 && b <= 31);
+  }
 
   Future<CsRepository> addRepository(String input) async {
     await _loaded;

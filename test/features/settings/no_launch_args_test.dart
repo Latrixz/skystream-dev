@@ -34,8 +34,7 @@ void main() {
         .toList();
   }
 
-  String relative(File f) =>
-      f.path.replaceAll(Platform.pathSeparator, '/');
+  String relative(File f) => f.path.replaceAll(Platform.pathSeparator, '/');
 
   test('the full screen flags are gone from lib/', () {
     // Named one by one rather than matching `--anything`: libVLC takes its own

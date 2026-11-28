@@ -31,7 +31,7 @@ class SettingsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
 
     final versionAsync = ref.watch(appVersionProvider);
-    final themeMode = ref.watch(appThemeModeProvider);
+    final themeChoice = ref.watch(appThemeSelectionProvider);
     final generalSettings = ref.watch(generalSettingsProvider);
 
     return Scaffold(
@@ -57,7 +57,7 @@ class SettingsScreen extends ConsumerWidget {
                   context,
                   ref,
                   l10n,
-                  themeMode,
+                  themeChoice,
                   generalSettings,
                 ),
                 const SizedBox(height: LayoutConstants.spacingLg),
@@ -108,7 +108,7 @@ class SettingsScreen extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     AppLocalizations l10n,
-    ThemeMode themeMode,
+    AppThemeChoice themeChoice,
     GeneralSettings generalSettings,
   ) {
     final fullScreenModeEnabled = ref.watch(fullScreenModeProvider);
@@ -118,10 +118,8 @@ class SettingsScreen extends ConsumerWidget {
         SettingsTile(
           icon: Icons.dark_mode_rounded,
           title: l10n.appTheme,
-          subtitle: themeMode == ThemeMode.system
-              ? l10n.system
-              : (themeMode == ThemeMode.dark ? l10n.dark : l10n.light),
-          onTap: () => showThemeDialog(context, ref, themeMode),
+          subtitle: themeChoiceLabel(l10n, themeChoice),
+          onTap: () => showThemeDialog(context, ref, themeChoice),
         ),
         SettingsTile(
           icon: Icons.translate_rounded,

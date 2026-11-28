@@ -133,10 +133,33 @@ void main() {
     addTearDown(container.dispose);
 
     await container
-        .read(appThemeModeProvider.notifier)
+        .read(appThemeSelectionProvider.notifier)
         .setThemeMode(ThemeMode.light);
 
     expect(container.read(appThemeModeProvider), ThemeMode.light);
     expect(storage.getThemeMode(), 'light');
+  });
+
+  group('pink', () {
+    test('is honoured, and renders as a light-brightness theme', () async {
+      await storage.saveThemeMode('pink');
+
+      expect(bootWith(const DeviceProfile()), ThemeMode.light);
+    });
+
+    test('choosing it records it', () async {
+      final container = ProviderContainer(
+        overrides: [storageServiceProvider.overrideWithValue(storage)],
+      );
+      addTearDown(container.dispose);
+
+      await container
+          .read(appThemeSelectionProvider.notifier)
+          .setChoice(AppThemeChoice.pink);
+
+      expect(container.read(appThemeSelectionProvider), AppThemeChoice.pink);
+      expect(container.read(appThemeModeProvider), ThemeMode.light);
+      expect(storage.getThemeMode(), 'pink');
+    });
   });
 }

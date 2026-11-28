@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_displaymode/flutter_displaymode.dart';
 import 'package:flutter/material.dart';
+
 import 'shared/perf/lite_graphics.dart';
 
 import 'features/player/presentation/player_debug_flags.dart'
@@ -14,6 +15,7 @@ import 'package:flutter/foundation.dart'; // For kReleaseMode
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:challenge_browser/challenge_browser.dart' show PageDialog;
+import 'package:app_links/app_links.dart';
 
 import 'core/theme/theme_provider.dart';
 import 'core/router/app_router.dart';
@@ -28,6 +30,7 @@ import 'core/utils/linux_wakelock.dart';
 import 'features/extensions/providers/extensions_controller.dart';
 import 'core/addons/data/addon_repository.dart';
 import 'core/cloudstream/cloudstream_models.dart';
+import 'core/logger/app_logger.dart';
 import 'core/cloudstream/cloudstream_repository.dart';
 import 'core/cloudstream/extension_notices.dart';
 import 'core/cloudstream/extension_ui/extension_pages.dart';
@@ -36,6 +39,7 @@ import 'core/nuvio/data/nuvio_repository.dart';
 import 'features/extensions/widgets/extensions_sync_bridge.dart';
 import 'features/cloudstream/presentation/extension_ui/extension_page_dialog.dart';
 import 'features/cloudstream/presentation/csasian_support_dialog.dart';
+import 'features/cloudstream/presentation/repository_links.dart';
 import 'features/cloudstream/presentation/extension_ui/extension_settings_flow.dart';
 import 'core/providers/update_provider.dart';
 import 'core/widgets/update_dialog.dart';
@@ -52,9 +56,12 @@ import 'core/network/clearance/clearance.dart';
 import 'core/network/clearance/clearance_bridge.dart';
 import 'core/network/clearance/clearance_images.dart';
 import 'features/sync/cloud_sync.dart';
+import 'features/profiles/profiles.dart';
 import 'features/profiles/profiles_screen.dart';
 import 'core/config/tmdb_config.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
+
 import 'core/providers/device_info_provider.dart';
 import 'shared/focus/app_focus.dart';
 import 'shared/widgets/loading_indicator.dart';
@@ -246,9 +253,7 @@ class _AppRootState extends State<AppRoot> {
       // first - so there is no parent scope for dependencies to describe.
       // ignore: riverpod_lint/scoped_providers_should_specify_dependencies
       overrides: [storageServiceProvider.overrideWithValue(_storageService)],
-      child: const ExtensionsSyncBridge(
-        child: ClearanceBridge(child: MyApp()),
-      ),
+      child: const ExtensionsSyncBridge(child: ClearanceBridge(child: MyApp())),
     );
   }
 }
@@ -265,6 +270,9 @@ class _MyAppState extends ConsumerState<MyApp> {
   StreamSubscription<ExtensionNotice>? _cloudStreamNotices;
   StreamSubscription<WaitingScreen>? _cloudStreamWaiting;
   StreamSubscription<CsInstalledPlugin>? _cloudStreamOwnPopups;
+  StreamSubscription<String>? _links;
+  final List<String> _repositoryLinks = [];
+  bool _askingRepositoryLinks = false;
 
   @override
   void initState() {
@@ -281,26 +289,86 @@ class _MyAppState extends ConsumerState<MyApp> {
       unawaited(_loadInstalledExtensions());
       // CloudStream providers are listed from what was installed; no engine starts here.
       // Repositories its plugins add (MegaRepo's) are announced like a collection's.
-      _cloudStreamNews = ref.read(cloudStreamRepositoryProvider.notifier).watchNews().listen((report) {
-        if (mounted) _announceExtensionUpdates(report);
-      });
+      _cloudStreamNews = ref
+          .read(cloudStreamRepositoryProvider.notifier)
+          .watchNews()
+          .listen((report) {
+            if (mounted) _announceExtensionUpdates(report);
+          });
       // An extension's toasts, copies and links: the engine leaves them to the app on the desktops and iOS.
-      _cloudStreamNotices = ref.read(cloudStreamRepositoryProvider.notifier).watchNotices().listen((notice) {
-        if (mounted) _showExtensionNotice(notice);
-      });
+      _cloudStreamNotices = ref
+          .read(cloudStreamRepositoryProvider.notifier)
+          .watchNotices()
+          .listen((notice) {
+            if (mounted) _showExtensionNotice(notice);
+          });
       // A window an extension shows while the person waits on it (a title opening, its links): in the sheet.
-      _cloudStreamWaiting = ref.read(cloudStreamRepositoryProvider.notifier).watchWaitingScreens().listen((screen) {
-        if (mounted) unawaited(_showWaitingScreen(screen));
-      });
+      _cloudStreamWaiting = ref
+          .read(cloudStreamRepositoryProvider.notifier)
+          .watchWaitingScreens()
+          .listen((screen) {
+            if (mounted) unawaited(_showWaitingScreen(screen));
+          });
       // The cloudstream-asian plugins' support note: shown as it comes, as CloudStream shows it.
-      _cloudStreamOwnPopups = ref.read(cloudStreamRepositoryProvider.notifier).watchOwnPopups().listen((plugin) {
-        final navContext = ref.read(appRouterProvider).routerDelegate.navigatorKey.currentContext;
-        // Drawn natively (see showCsAsianSupport): the engine would pass the plugin's dialog on as meaning only.
-        if (mounted && navContext != null && navContext.mounted) unawaited(showCsAsianSupport(navContext));
-      });
+      _cloudStreamOwnPopups = ref
+          .read(cloudStreamRepositoryProvider.notifier)
+          .watchOwnPopups()
+          .listen((plugin) {
+            final navContext = ref
+                .read(appRouterProvider)
+                .routerDelegate
+                .navigatorKey
+                .currentContext;
+            // Drawn natively (see showCsAsianSupport): the engine would pass the plugin's dialog on as meaning only.
+            if (mounted && navContext != null && navContext.mounted)
+              unawaited(showCsAsianSupport(navContext));
+          });
+      // cloudstreamrepo:// links that opened the app, the first one included: each asks to add its repository.
+      _links = AppLinks().stringLinkStream.listen(
+        _onLink,
+        onError: (Object e) => talker.warning('[Links] $e'),
+      );
       _checkAppUpdates();
       unawaited(_checkExtensionsUpdates());
     });
+  }
+
+  void _onLink(String link) {
+    final repository = repositoryLink(link);
+    if (repository == null) return;
+    _repositoryLinks.add(repository);
+    unawaited(_askRepositoryLinks());
+  }
+
+  /// Asks about each repository link in turn, once the app is up: the navigator built, past the
+  /// profile's PIN, and the repositories loaded.
+  Future<void> _askRepositoryLinks() async {
+    if (_askingRepositoryLinks) return;
+    _askingRepositoryLinks = true;
+    try {
+      while (_repositoryLinks.isNotEmpty && mounted) {
+        final navContext = ref
+            .read(appRouterProvider)
+            .routerDelegate
+            .navigatorKey
+            .currentContext;
+        final locked = Profiles.active.locked && !Profiles.unlocked;
+        if (navContext == null ||
+            !navContext.mounted ||
+            locked ||
+            ref.read(cloudStreamRepositoryProvider).isLoading) {
+          await Future<void>.delayed(const Duration(milliseconds: 500));
+          continue;
+        }
+        await confirmRepositoryLink(
+          navContext,
+          ref,
+          _repositoryLinks.removeAt(0),
+        );
+      }
+    } finally {
+      _askingRepositoryLinks = false;
+    }
   }
 
   @override
@@ -310,7 +378,9 @@ class _MyAppState extends ConsumerState<MyApp> {
     unawaited(_cloudStreamNotices?.cancel());
     unawaited(_cloudStreamWaiting?.cancel());
     unawaited(_cloudStreamOwnPopups?.cancel());
-    if (ExtensionPages.shared.dialogs == _showPageDialog) ExtensionPages.shared.dialogs = null;
+    unawaited(_links?.cancel());
+    if (ExtensionPages.shared.dialogs == _showPageDialog)
+      ExtensionPages.shared.dialogs = null;
     super.dispose();
   }
 
@@ -501,31 +571,58 @@ class _MyAppState extends ConsumerState<MyApp> {
 
   /// An extension's toast, copy or link, with the router's strings (see [_announceExtensionUpdates]).
   void _showExtensionNotice(ExtensionNotice notice) {
-    final navContext = ref.read(appRouterProvider).routerDelegate.navigatorKey.currentContext;
+    final navContext = ref
+        .read(appRouterProvider)
+        .routerDelegate
+        .navigatorKey
+        .currentContext;
     if (navContext == null || !navContext.mounted) return;
     final l10n = AppLocalizations.of(navContext);
     if (l10n == null) return;
-    unawaited(showExtensionNotice(notice, l10n: l10n, notifications: ref.read(notificationServiceProvider)));
+    unawaited(
+      showExtensionNotice(
+        notice,
+        l10n: l10n,
+        notifications: ref.read(notificationServiceProvider),
+      ),
+    );
   }
 
   /// A page's own alert, confirm or prompt its extension left to the app (see [showExtensionPageDialog]), over whatever
   /// shows; cancelled when nothing can show it.
-  Future<({bool accept, String? text})> _showPageDialog(PageDialog dialog, Future<void> gone) async {
-    final navContext = ref.read(appRouterProvider).routerDelegate.navigatorKey.currentContext;
-    if (navContext == null || !navContext.mounted) return (accept: false, text: null);
+  Future<({bool accept, String? text})> _showPageDialog(
+    PageDialog dialog,
+    Future<void> gone,
+  ) async {
+    final navContext = ref
+        .read(appRouterProvider)
+        .routerDelegate
+        .navigatorKey
+        .currentContext;
+    if (navContext == null || !navContext.mounted)
+      return (accept: false, text: null);
     return showExtensionPageDialog(navContext, dialog, gone: gone);
   }
 
   /// An extension's window the person waits on, in the sheet over whatever shows (see [showExtensionWindows]).
   Future<void> _showWaitingScreen(WaitingScreen screen) async {
-    final navContext = ref.read(appRouterProvider).routerDelegate.navigatorKey.currentContext;
+    final navContext = ref
+        .read(appRouterProvider)
+        .routerDelegate
+        .navigatorKey
+        .currentContext;
     if (navContext == null || !navContext.mounted) {
       await screen.session.close(force: true);
       screen.session.dispose();
       return;
     }
     final tv = ref.read(deviceProfileProvider).value?.isTv ?? false;
-    await showExtensionWindows(navContext, session: screen.session, name: screen.name, tv: tv);
+    await showExtensionWindows(
+      navContext,
+      session: screen.session,
+      name: screen.name,
+      tv: tv,
+    );
   }
 
   Future<void> _toggleFullscreen() async {
@@ -541,6 +638,7 @@ class _MyAppState extends ConsumerState<MyApp> {
   @override
   Widget build(BuildContext context) {
     final themeMode = ref.watch(appThemeModeProvider);
+    final isPink = ref.watch(appThemeSelectionProvider) == AppThemeChoice.pink;
     final appRouter = ref.watch(appRouterProvider);
     final locale = ref.watch(localeProvider);
     final profileAsync = ref.watch(deviceProfileProvider);
@@ -569,9 +667,9 @@ class _MyAppState extends ConsumerState<MyApp> {
           title: 'SkyStream',
           debugShowCheckedModeBanner: false,
           themeMode: themeMode,
-          theme: lightDynamic != null
-              ? AppTheme.createLightTheme(lightDynamic)
-              : AppTheme.createLightTheme(null),
+          theme: isPink
+              ? AppTheme.createPinkTheme()
+              : AppTheme.createLightTheme(lightDynamic),
           darkTheme: AppTheme.createDarkTheme(darkScheme),
           routerConfig: appRouter,
           locale: locale,

@@ -86,10 +86,9 @@ void main() {
     test(
       'the family is declared in the bundle with the weights used',
       () async {
-        final manifest =
-            (jsonDecode(await rootBundle.loadString('FontManifest.json'))
-                    as List<dynamic>)
-                .cast<Map<String, dynamic>>();
+        final manifest = (jsonDecode(
+          await rootBundle.loadString('FontManifest.json'),
+        ) as List<dynamic>).cast<Map<String, dynamic>>();
         final outfit = manifest.firstWhere(
           (family) => family['family'] == 'Outfit',
           orElse: () => throw TestFailure(
@@ -132,7 +131,11 @@ void main() {
       AppTheme.createDarkTheme(null);
       final entries = await LicenseRegistry.licenses.toList();
       final own = entries.where((e) => e.packages.contains('SkyStream'));
-      expect(own, hasLength(1), reason: 'registered once, however often a theme is built');
+      expect(
+        own,
+        hasLength(1),
+        reason: 'registered once, however often a theme is built',
+      );
       expect(
         own.single.paragraphs.map((p) => p.text).join('\n'),
         contains('GNU GENERAL PUBLIC LICENSE'),
@@ -170,9 +173,9 @@ void main() {
       );
 
       expect(
-        File(
-          'pubspec.yaml',
-        ).readAsLinesSync().where((line) => line.startsWith('  google_fonts:')),
+        File('pubspec.yaml')
+            .readAsLinesSync()
+            .where((line) => line.startsWith('  google_fonts:')),
         isEmpty,
         reason: 'the dependency is gone; keep it gone',
       );

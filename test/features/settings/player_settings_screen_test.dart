@@ -61,9 +61,8 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           theme: ThemeData(platform: platform),
           builder: (BuildContext context, Widget? child) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(navigationMode: navigationMode),
+            data: MediaQuery.of(context)
+                .copyWith(navigationMode: navigationMode),
             child: child!,
           ),
           home: const PlayerSettingsScreen(isEmbedded: true),

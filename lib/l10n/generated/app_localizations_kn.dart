@@ -225,6 +225,9 @@ class AppLocalizationsKn extends AppLocalizations {
   String get light => 'ಲೈಟ್';
 
   @override
+  String get pink => 'Pink';
+
+  @override
   String get later => 'ನಂತರ';
 
   @override
@@ -2685,4 +2688,27 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get trackerNotInBuild => 'ಈ ಬಿಲ್ಡ್‌ನಲ್ಲಿ ಲಭ್ಯವಿಲ್ಲ';
+
+  @override
+  String get volumeLevelling => 'ಧ್ವನಿ ಸಮತೋಲನ';
+
+  @override
+  String get volumeLevellingOn =>
+      'ಆನ್ - ಮೆಲ್ಲಗಿನ ಸಂಚಿಕೆಗಳು ಜೋರಾಗುತ್ತವೆ, ಜೋರಾದ ದೃಶ್ಯಗಳು ಹಿಡಿತದಲ್ಲಿರುತ್ತವೆ';
+
+  @override
+  String get volumeLevellingOff =>
+      'ಆಫ್ - ಪ್ರತಿ ವೀಡಿಯೊ ತನ್ನದೇ ಧ್ವನಿಯಲ್ಲಿ ಪ್ಲೇ ಆಗುತ್ತದೆ';
+
+  @override
+  String get cloudStreamRepoLinkTitle => 'ಈ ರೆಪೊಸಿಟರಿ ಸೇರಿಸಬೇಕೇ?';
+
+  @override
+  String get cloudStreamRepoLinkMessage =>
+      'ಒಂದು ಲಿಂಕ್ ಈ CloudStream ರೆಪೊಸಿಟರಿಯನ್ನು ಸೇರಿಸಲು ಕೇಳುತ್ತಿದೆ. ನೀವು ನಂಬುವ ರೆಪೊಸಿಟರಿಗಳನ್ನು ಮಾತ್ರ ಸೇರಿಸಿ: ಅವುಗಳ ಎಕ್ಸ್‌ಟೆನ್ಶನ್‌ಗಳು ಆ್ಯಪ್‌ನೊಳಗೆ ಚಲಿಸುತ್ತವೆ.';
+
+  @override
+  String cloudStreamRepoLinkAlreadyAdded(String name) {
+    return '$name ಈಗಾಗಲೇ ಸೇರಿಸಲಾಗಿದೆ';
+  }
 }

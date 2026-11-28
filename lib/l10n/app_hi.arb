@@ -732,5 +732,11 @@
   "profileSwitch": "प्रोफ़ाइल बदलें",
   "profilesSettingsSubtitle": "{name} · प्रोफ़ाइल बदलें, जोड़ें या संपादित करें",
   "profileUnlock": "अनलॉक करें",
-  "trackerNotInBuild": "इस बिल्ड में उपलब्ध नहीं"
+  "trackerNotInBuild": "इस बिल्ड में उपलब्ध नहीं",
+  "volumeLevelling": "वॉल्यूम संतुलन",
+  "volumeLevellingOn": "चालू - धीमी आवाज़ वाले एपिसोड तेज़ होते हैं, तेज़ दृश्य काबू में रहते हैं",
+  "volumeLevellingOff": "बंद - हर वीडियो अपनी आवाज़ में चलता है",
+  "cloudStreamRepoLinkTitle": "यह रिपॉज़िटरी जोड़ें?",
+  "cloudStreamRepoLinkMessage": "एक लिंक इस CloudStream रिपॉज़िटरी को जोड़ना चाहता है। केवल उन्हीं रिपॉज़िटरी को जोड़ें जिन पर आपको भरोसा है: उनके एक्सटेंशन ऐप के अंदर चलते हैं।",
+  "cloudStreamRepoLinkAlreadyAdded": "{name} पहले से जोड़ा हुआ है"
 }

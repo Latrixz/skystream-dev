@@ -272,6 +272,32 @@ void main() {
     });
   });
 
+  group('a socket the system closed', () {
+    test('the next start opens a new server that answers', () async {
+      final cdn = await origin((request) {
+        final body = utf8.encode('ok');
+        request.response
+          ..headers.contentType = ContentType('video', 'mp2t')
+          ..contentLength = body.length
+          ..add(body);
+        request.response.close();
+      });
+      proxy = LocalProxyService();
+      await proxy.startServer();
+      final before = proxy.getProxyUrl('http://127.0.0.1:${cdn.port}/a.ts');
+      expect((await _get(before)).status, 200);
+
+      await proxy.debugKillSocket();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      await proxy.startServer();
+      final after = proxy.getProxyUrl('http://127.0.0.1:${cdn.port}/a.ts');
+      final result = await _get(after);
+      expect(result.status, 200);
+      expect(result.body, 'ok');
+    });
+  });
+
   group('TLS validation', () {
     // This request path replays the plugin's session cookies upstream, so a
     // `badCertificateCallback` that returns true would let an on-path attacker

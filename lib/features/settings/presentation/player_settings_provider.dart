@@ -195,6 +195,10 @@ class PlayerSettings {
   /// settings that wrote them went away with the engine that could have
   /// honoured them.
   final bool showVolume;
+
+  /// Levels the sound: quiet episodes up, loud scenes held in (VLC's
+  /// compressor, see kVolumeLevellingOptions). On by default.
+  final bool volumeLevelling;
   final bool showPip;
   final bool showResize;
   final bool showRotate;
@@ -238,6 +242,7 @@ class PlayerSettings {
     this.maxVolumePercent = 200,
     this.showRemainingTime = false,
     this.showVolume = true,
+    this.volumeLevelling = true,
     this.showPip = true,
     this.showResize = true,
     this.showRotate = true,
@@ -282,6 +287,7 @@ class PlayerSettings {
     int? maxVolumePercent,
     bool? showRemainingTime,
     bool? showVolume,
+    bool? volumeLevelling,
     bool? showPip,
     bool? showResize,
     bool? showRotate,
@@ -330,6 +336,7 @@ class PlayerSettings {
       maxVolumePercent: maxVolumePercent ?? this.maxVolumePercent,
       showRemainingTime: showRemainingTime ?? this.showRemainingTime,
       showVolume: showVolume ?? this.showVolume,
+      volumeLevelling: volumeLevelling ?? this.volumeLevelling,
       showPip: showPip ?? this.showPip,
       showResize: showResize ?? this.showResize,
       showRotate: showRotate ?? this.showRotate,
@@ -508,6 +515,12 @@ class PlayerSettingsNotifier extends _$PlayerSettingsNotifier {
           defaultValue: true,
         ) ??
         true;
+    final volumeLevelling =
+        storage.getPlayerSetting<bool>(
+          'player_volume_levelling',
+          defaultValue: true,
+        ) ??
+        true;
     final showPip =
         storage.getPlayerSetting<bool>('player_show_pip', defaultValue: true) ??
         true;
@@ -575,6 +588,7 @@ class PlayerSettingsNotifier extends _$PlayerSettingsNotifier {
       maxVolumePercent: maxVolumePercent,
       showRemainingTime: showRemaining,
       showVolume: showVolume,
+      volumeLevelling: volumeLevelling,
       showPip: showPip,
       showResize: showResize,
       showRotate: showRotate,
@@ -716,6 +730,11 @@ class PlayerSettingsNotifier extends _$PlayerSettingsNotifier {
     final clamped = percent.clamp(100, 200);
     await _repository.setPlayerSetting('player_max_volume', clamped);
     _update((PlayerSettings c) => c.copyWith(maxVolumePercent: clamped));
+  }
+
+  Future<void> setVolumeLevelling(bool val) async {
+    await _repository.setPlayerSetting('player_volume_levelling', val);
+    _update((PlayerSettings c) => c.copyWith(volumeLevelling: val));
   }
 
   Future<void> setShowVolume(bool val) async {

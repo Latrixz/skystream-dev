@@ -732,5 +732,11 @@
   "profileSwitch": "ಪ್ರೊಫೈಲ್ ಬದಲಾಯಿಸಿ",
   "profilesSettingsSubtitle": "{name} · ಪ್ರೊಫೈಲ್ ಬದಲಾಯಿಸಿ, ಸೇರಿಸಿ ಅಥವಾ ಸಂಪಾದಿಸಿ",
   "profileUnlock": "ಅನ್‌ಲಾಕ್ ಮಾಡಿ",
-  "trackerNotInBuild": "ಈ ಬಿಲ್ಡ್‌ನಲ್ಲಿ ಲಭ್ಯವಿಲ್ಲ"
+  "trackerNotInBuild": "ಈ ಬಿಲ್ಡ್‌ನಲ್ಲಿ ಲಭ್ಯವಿಲ್ಲ",
+  "volumeLevelling": "ಧ್ವನಿ ಸಮತೋಲನ",
+  "volumeLevellingOn": "ಆನ್ - ಮೆಲ್ಲಗಿನ ಸಂಚಿಕೆಗಳು ಜೋರಾಗುತ್ತವೆ, ಜೋರಾದ ದೃಶ್ಯಗಳು ಹಿಡಿತದಲ್ಲಿರುತ್ತವೆ",
+  "volumeLevellingOff": "ಆಫ್ - ಪ್ರತಿ ವೀಡಿಯೊ ತನ್ನದೇ ಧ್ವನಿಯಲ್ಲಿ ಪ್ಲೇ ಆಗುತ್ತದೆ",
+  "cloudStreamRepoLinkTitle": "ಈ ರೆಪೊಸಿಟರಿ ಸೇರಿಸಬೇಕೇ?",
+  "cloudStreamRepoLinkMessage": "ಒಂದು ಲಿಂಕ್ ಈ CloudStream ರೆಪೊಸಿಟರಿಯನ್ನು ಸೇರಿಸಲು ಕೇಳುತ್ತಿದೆ. ನೀವು ನಂಬುವ ರೆಪೊಸಿಟರಿಗಳನ್ನು ಮಾತ್ರ ಸೇರಿಸಿ: ಅವುಗಳ ಎಕ್ಸ್‌ಟೆನ್ಶನ್‌ಗಳು ಆ್ಯಪ್‌ನೊಳಗೆ ಚಲಿಸುತ್ತವೆ.",
+  "cloudStreamRepoLinkAlreadyAdded": "{name} ಈಗಾಗಲೇ ಸೇರಿಸಲಾಗಿದೆ"
 }
