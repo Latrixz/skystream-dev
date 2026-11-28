@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../core/utils/app_utils.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../shared/focus/text_field_keys.dart';
+import '../../shared/perf/lite_graphics.dart';
 import 'profile_avatar.dart';
 import 'profiles.dart';
 
@@ -176,36 +177,12 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
       bool current = false,
     }) => SizedBox(
       width: 150,
-      child: InkWell(
+      child: FocusPick(
         autofocus: autofocus,
-        borderRadius: BorderRadius.circular(16),
+        selected: current,
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(3),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(22),
-                  border: Border.all(
-                    color: current ? Colors.white : Colors.transparent,
-                    width: 2,
-                  ),
-                ),
-                child: avatar,
-              ),
-              const SizedBox(height: 10),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleSmall,
-              ),
-            ],
-          ),
-        ),
+        label: label,
+        child: avatar,
       ),
     );
 
@@ -408,22 +385,11 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
                 runSpacing: 10,
                 children: [
                   for (var i = 0; i < profileAvatars.length; i++)
-                    InkWell(
-                      borderRadius: BorderRadius.circular(16),
+                    FocusPick(
+                      selected: i == _avatar,
+                      radius: 16,
                       onTap: () => setState(() => _avatar = i),
-                      child: Container(
-                        padding: const EdgeInsets.all(3),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: i == _avatar
-                                ? Colors.white
-                                : Colors.transparent,
-                            width: 2,
-                          ),
-                        ),
-                        child: ProfileAvatar(avatar: i, size: 64),
-                      ),
+                      child: ProfileAvatar(avatar: i, size: 64),
                     ),
                 ],
               ),
@@ -526,37 +492,13 @@ class _ProfileGateState extends State<ProfileGate> {
                 runSpacing: 16,
                 children: [
                   for (final p in Profiles.all)
-                    InkWell(
+                    FocusPick(
                       autofocus: p.id == chosen.id && !chosen.locked,
-                      borderRadius: BorderRadius.circular(16),
+                      selected: p.id == chosen.id,
                       onTap: () =>
                           p.locked ? setState(() => _chosen = p.id) : _open(p),
-                      child: Padding(
-                        padding: const EdgeInsets.all(8),
-                        child: Column(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(3),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(
-                                  color: p.id == chosen.id
-                                      ? Colors.white
-                                      : Colors.transparent,
-                                  width: 2,
-                                ),
-                              ),
-                              child: ProfileAvatar.of(
-                                p,
-                                size: 88,
-                                showLock: true,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(profileName(p, l10n)),
-                          ],
-                        ),
-                      ),
+                      label: profileName(p, l10n),
+                      child: ProfileAvatar.of(p, size: 88, showLock: true),
                     ),
                 ],
               ),
@@ -572,6 +514,118 @@ class _ProfileGateState extends State<ProfileGate> {
               ],
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A picture to pick with a remote, mouse or finger. Focused or hovered, it
+/// wears a thick white ring and grows a little, so it's plain where the
+/// remote is; the chosen one has a coloured ring and a check.
+class FocusPick extends StatefulWidget {
+  const FocusPick({
+    super.key,
+    required this.child,
+    required this.onTap,
+    this.selected = false,
+    this.autofocus = false,
+    this.radius = 20,
+    this.label,
+  });
+
+  final Widget child;
+  final VoidCallback onTap;
+  final bool selected;
+  final bool autofocus;
+  final double radius;
+  final String? label;
+
+  @override
+  State<FocusPick> createState() => _FocusPickState();
+}
+
+class _FocusPickState extends State<FocusPick> {
+  bool _focused = false;
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final lit = _focused || _hovered;
+    final ring = lit
+        ? Colors.white
+        : widget.selected
+        ? theme.colorScheme.primary
+        : Colors.transparent;
+    return InkWell(
+      autofocus: widget.autofocus,
+      onTap: widget.onTap,
+      onFocusChange: (f) => setState(() => _focused = f),
+      onHover: (h) => setState(() => _hovered = h),
+      focusColor: Colors.transparent,
+      hoverColor: Colors.transparent,
+      highlightColor: Colors.transparent,
+      splashColor: Colors.transparent,
+      borderRadius: BorderRadius.circular(widget.radius + 6),
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AnimatedScale(
+              scale: lit ? 1.1 : 1.0,
+              duration: LiteGraphics.enabled
+                  ? Duration.zero
+                  : const Duration(milliseconds: 120),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(widget.radius + 4),
+                      border: Border.all(color: ring, width: lit ? 4 : 3),
+                    ),
+                    child: widget.child,
+                  ),
+                  if (widget.selected)
+                    Positioned(
+                      right: -6,
+                      top: -6,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primary,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: theme.colorScheme.surface,
+                            width: 2,
+                          ),
+                        ),
+                        padding: const EdgeInsets.all(2),
+                        child: Icon(
+                          Icons.check_rounded,
+                          size: 16,
+                          color: theme.colorScheme.onPrimary,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            if (widget.label != null) ...[
+              const SizedBox(height: 10),
+              Text(
+                widget.label!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: lit ? Colors.white : null,
+                  fontWeight: lit ? FontWeight.w700 : null,
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );
