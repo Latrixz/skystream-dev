@@ -3,6 +3,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -129,6 +130,8 @@ void main() {
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
+              // As over the player: the drawer makes its own room.
+              resizeToAvoidBottomInset: false,
               body: DecoratedBox(
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
@@ -296,21 +299,56 @@ void main() {
     expect(find.text('Start watching'), findsNothing);
   });
 
-  testWidgets('a keyboard over a phone held sideways', (tester) async {
-    chat();
-    tester.view.viewInsets = const FakeViewPadding(bottom: 380);
-    addTearDown(tester.view.resetViewInsets);
-    await show(
+  for (final MapEntry(key: where, value: size) in const {
+    'sideways': Size(800, 360),
+    'upright': Size(390, 780),
+    'tablet': Size(1280, 800),
+  }.entries) {
+    testWidgets('a keyboard comes and goes, $where, and the box keeps it', (
       tester,
-      'chat-keyboard',
-      sizes['sideways']!,
-      const PartyDrawer(child: PartyChatPanel()),
-    );
-    await tester.enterText(find.byType(TextField), 'hello');
-    await tester.pump();
-    expect(find.text('hello'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      addTearDown(tester.view.resetViewInsets);
+      chat();
+      await show(
+        tester,
+        'chat-keyboard-off-$where',
+        size,
+        const PartyDrawer(child: PartyChatPanel()),
+      );
+      expect(tester.testTextInput.isVisible, isFalse, reason: 'not by itself');
+      await tester.tap(find.byType(TextField));
+      await tester.pump();
+      final box = tester.state(find.byType(EditableText));
+      // Sliding up, then down, then up: the box is the same one throughout.
+      for (final up in [40.0, 120.0, 220.0, 100.0, 0.0, 220.0]) {
+        tester.view.viewInsets = FakeViewPadding(bottom: up * 2);
+        await tester.pump(const Duration(milliseconds: 60));
+        expect(tester.takeException(), isNull);
+        expect(tester.state(find.byType(EditableText)), same(box));
+        expect(tester.testTextInput.isVisible, isTrue, reason: 'at $up');
+        final rect = tester.getRect(find.byType(TextField));
+        expect(rect.bottom, lessThanOrEqualTo(size.height - up));
+        expect(
+          rect.bottom,
+          greaterThan(size.height - up - 20),
+          reason: 'on it',
+        );
+        expect(rect.top, greaterThanOrEqualTo(0));
+      }
+      await tester.enterText(find.byType(TextField), 'hello');
+      await tester.pump();
+      if (_shots != null) {
+        await show(
+          tester,
+          'chat-keyboard-$where',
+          size,
+          const PartyDrawer(child: PartyChatPanel()),
+        );
+      }
+      debugDefaultTargetPlatformOverride = null;
+    });
+  }
 
   testWidgets('empty chat, then its settings', (tester) async {
     await show(

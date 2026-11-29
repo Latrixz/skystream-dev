@@ -87,6 +87,11 @@ class ChromeVisibilityController extends ValueNotifier<bool> {
     }
   }
 
+  /// Something else takes the screen: out of its way, unless held.
+  void hide() {
+    if (value && !isHeld && !_accessibleNavigation) _hide();
+  }
+
   /// Holds for the life of [action] - a sheet, a dialog - then re-arms.
   Future<T> whileHeld<T>(Future<T> Function() action) async {
     poke(hold: true);

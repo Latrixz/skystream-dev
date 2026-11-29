@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -91,64 +92,88 @@ class _PartyChatPanelState extends State<PartyChatPanel> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final room = _session.room;
-    // With a keyboard over a phone held sideways there is room for little else.
+    // Touch brings the keyboard by tapping the box, not by opening the chat.
+    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
     return LayoutBuilder(
       builder: (context, box) {
-        final small = box.maxHeight < 300;
+        final bar = box.maxHeight < 100;
+        // The same children in the same places however much room there is:
+        // one that came and went took the box's focus, and so the keyboard,
+        // with it.
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            PartyHeader(
-              title: _settings ? l10n.partyBullets : l10n.partyChat,
-              subtitle: _settings
-                  ? l10n.partyBulletsBody
-                  : _session.link == PartyLink.lost
-                  ? l10n.partyReconnecting
-                  : room == null
-                  ? l10n.partyConnecting
-                  : l10n.partyWatching(room.members.length),
-              leading: room == null || _settings
-                  ? null
-                  : PartyFaces(members: room.members, size: 30, most: 3),
-              actions: [
-                IconButton(
-                  tooltip: _settings ? l10n.partyChat : l10n.partyBullets,
-                  onPressed: () => setState(() => _settings = !_settings),
-                  icon: Icon(
-                    _settings
-                        ? Icons.chat_bubble_outline_rounded
-                        : Icons.tune_rounded,
-                    size: 20,
-                  ),
-                ),
-                IconButton(
-                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  icon: const Icon(Icons.close_rounded, size: 20),
-                ),
-              ],
-            ),
+            Visibility(visible: !bar, child: _header(l10n, room)),
             const Divider(
               height: 0.5,
               thickness: 0.5,
               color: Color(0x1FFFFFFF),
             ),
-            if (_settings)
-              const Expanded(child: PartyChatSettings())
-            else ...[
-              Expanded(child: _messages(l10n, room)),
-              if (!small) ...[
-                const PartyReactions(),
-                const SizedBox(height: 8),
-              ],
-              PartyComposer(phrasesFirst: widget.isTv, phrases: !small),
-              SizedBox(height: small ? 6 : 14),
-            ],
+            Expanded(
+              child: bar
+                  ? const SizedBox.shrink()
+                  : _settings
+                  ? const PartyChatSettings()
+                  : _messages(l10n, room),
+            ),
+            Visibility(
+              visible: !typing && !_settings,
+              child: const Padding(
+                padding: EdgeInsets.only(bottom: 8),
+                child: PartyReactions(),
+              ),
+            ),
+            Visibility(
+              visible: !_settings,
+              child: PartyComposer(
+                phrasesFirst: widget.isTv,
+                autofocus: widget.isTv || _desktop,
+                phrases: !typing,
+                oneLine: !widget.isTv && box.maxHeight < 480,
+              ),
+            ),
+            SizedBox(height: bar ? 4 : 14),
           ],
         );
       },
     );
   }
+
+  static bool get _desktop => switch (defaultTargetPlatform) {
+    TargetPlatform.macOS ||
+    TargetPlatform.windows ||
+    TargetPlatform.linux => true,
+    _ => false,
+  };
+
+  Widget _header(AppLocalizations l10n, PartyRoom? room) => PartyHeader(
+    title: _settings ? l10n.partyBullets : l10n.partyChat,
+    subtitle: _settings
+        ? l10n.partyBulletsBody
+        : _session.link == PartyLink.lost
+        ? l10n.partyReconnecting
+        : room == null
+        ? l10n.partyConnecting
+        : l10n.partyWatching(room.members.length),
+    leading: room == null || _settings
+        ? null
+        : PartyFaces(members: room.members, size: 30, most: 3),
+    actions: [
+      IconButton(
+        tooltip: _settings ? l10n.partyChat : l10n.partyBullets,
+        onPressed: () => setState(() => _settings = !_settings),
+        icon: Icon(
+          _settings ? Icons.chat_bubble_outline_rounded : Icons.tune_rounded,
+          size: 20,
+        ),
+      ),
+      IconButton(
+        tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+        onPressed: () => Navigator.of(context).maybePop(),
+        icon: const Icon(Icons.close_rounded, size: 20),
+      ),
+    ],
+  );
 
   Widget _messages(AppLocalizations l10n, PartyRoom? room) {
     final log = _session.chatLog;

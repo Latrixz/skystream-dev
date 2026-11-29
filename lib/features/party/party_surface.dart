@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../l10n/generated/app_localizations.dart';
@@ -8,6 +10,10 @@ import 'party_room.dart';
 /// side: the picture stays in view.
 const double _sheetBelow = 600;
 const double _drawerWidth = 372;
+
+/// Less room than this above a keyboard, and only a bar is shown.
+const double _barBelow = 300;
+const double _barHeight = 64;
 
 /// Kept clear of a television's edges, which many sets cut off.
 const double _overscan = 32;
@@ -57,28 +63,35 @@ class PartyDrawer extends StatelessWidget {
     final size = MediaQuery.sizeOf(context);
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     final sheet = !isTv && size.width < _sheetBelow;
-    final radius = sheet
+    final room = size.height - keyboard;
+    // A keyboard over a phone held sideways leaves room for what is typed and
+    // no more: a bar above it, and the picture behind.
+    final bar = keyboard > 0 && room < _barBelow;
+    final radius = bar
+        ? BorderRadius.zero
+        : sheet
         ? const BorderRadius.vertical(top: Radius.circular(24))
         : const BorderRadius.horizontal(left: Radius.circular(24));
-    final room = size.height - keyboard;
     return Align(
-      alignment: sheet ? Alignment.bottomCenter : Alignment.centerRight,
+      alignment: sheet ? Alignment.bottomCenter : Alignment.bottomRight,
       child: Padding(
         padding: EdgeInsets.only(bottom: keyboard),
         child: SizedBox(
-          width: sheet
+          width: sheet || bar
               ? size.width
               : (isTv ? _drawerWidth + _overscan : _drawerWidth).clamp(
                   0.0,
                   size.width * 0.62,
                 ),
-          height: sheet
+          height: bar
+              ? math.min(_barHeight, room)
+              : sheet
               ? (size.height * 0.62).clamp(0.0, room)
               : size.height - keyboard,
           child: DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: radius,
-              color: Color(sheet ? 0xEB101319 : 0xC7101319),
+              color: Color(sheet || bar ? 0xEB101319 : 0xC7101319),
               border: Border.all(color: const Color(0x1FFFFFFF), width: 0.5),
             ),
             child: ClipRRect(
@@ -88,8 +101,8 @@ class PartyDrawer extends StatelessWidget {
                 child: Material(
                   type: MaterialType.transparency,
                   child: SafeArea(
-                    left: sheet,
-                    top: !sheet,
+                    left: sheet || bar,
+                    top: !sheet && !bar,
                     child: Padding(
                       padding: isTv
                           ? const EdgeInsets.fromLTRB(0, 24, _overscan, 24)

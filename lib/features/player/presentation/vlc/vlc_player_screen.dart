@@ -4420,11 +4420,12 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
     return true;
   }
 
-  /// The controls may go while the chat is open: it is for watching beside. A
-  /// remote needs them to come back to.
+  /// The controls go while the chat is open: it is for watching beside, and
+  /// they would show through it. A remote needs them to come back to.
   void _openPartyChat() {
     final isTv = _form == PlayerFormFactor.tv;
     Future<void> open() => showPartyChat(context, isTv: isTv);
+    if (!isTv) _chrome.hide();
     unawaited(isTv ? _chrome.whileHeld(open) : open());
   }
 
@@ -5669,6 +5670,8 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
       },
       child: Scaffold(
         backgroundColor: playerScaffoldColor,
+        // A keyboard covers the picture; it doesn't squeeze it.
+        resizeToAvoidBottomInset: false,
         // One Stack in every stage. The VlcPlayer is its first child whenever
         // there is one: a separate PiP branch would change the widget in this
         // slot, detaching and killing the native player, so the episode

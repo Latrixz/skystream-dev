@@ -12,6 +12,7 @@ class PartyComposer extends StatefulWidget {
     this.phrasesFirst = false,
     this.autofocus = true,
     this.phrases = true,
+    this.oneLine = false,
     this.onSent,
     super.key,
   });
@@ -20,6 +21,9 @@ class PartyComposer extends StatefulWidget {
   final bool phrasesFirst;
   final bool autofocus;
   final bool phrases;
+
+  /// The phrases in a row to slide, where there is little height.
+  final bool oneLine;
   final VoidCallback? onSent;
 
   @override
@@ -67,38 +71,45 @@ class _PartyComposerState extends State<PartyComposer> {
       l10n.partyPhraseLove,
     ];
     final written = _text.text.trim().isNotEmpty;
+    final chips = [
+      for (final p in phrases)
+        ActionChip(
+          autofocus:
+              widget.autofocus && widget.phrasesFirst && p == phrases.first,
+          visualDensity: VisualDensity.compact,
+          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          padding: EdgeInsets.zero,
+          labelPadding: const EdgeInsets.symmetric(horizontal: 10),
+          shape: const StadiumBorder(),
+          side: BorderSide.none,
+          backgroundColor: colors.onSurface.withValues(alpha: 0.1),
+          label: Text(p, style: const TextStyle(fontSize: 13)),
+          onPressed: () => _send(p),
+        ),
+    ];
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.phrases)
-          // All in view: a mouse can't pull a row sideways.
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final p in phrases)
-                  ActionChip(
-                    autofocus:
-                        widget.autofocus &&
-                        widget.phrasesFirst &&
-                        p == phrases.first,
-                    visualDensity: VisualDensity.compact,
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    padding: EdgeInsets.zero,
-                    labelPadding: const EdgeInsets.symmetric(horizontal: 10),
-                    shape: const StadiumBorder(),
-                    side: BorderSide.none,
-                    backgroundColor: colors.onSurface.withValues(alpha: 0.1),
-                    label: Text(p, style: const TextStyle(fontSize: 13)),
-                    onPressed: () => _send(p),
+        // Kept in its place when it isn't shown: without it the box below would
+        // be another one, and lose the keyboard.
+        Visibility(
+          visible: widget.phrases,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: widget.oneLine
+                ? SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    child: Row(spacing: 6, children: chips),
+                  )
+                // All in view: a mouse can't pull a row sideways.
+                : Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    child: Wrap(spacing: 6, runSpacing: 6, children: chips),
                   ),
-              ],
-            ),
           ),
-        if (widget.phrases) const SizedBox(height: 8),
+        ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),
           child: TextField(
