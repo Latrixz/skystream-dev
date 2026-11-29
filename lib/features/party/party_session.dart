@@ -263,8 +263,15 @@ class PartySession extends ChangeNotifier {
     if (_player != player) return;
     _player = null;
     _playerChanged();
-    // Away from the player the room isn't held for this device.
-    if (active && (_room?.waiting.contains(_room!.you) ?? false)) {
+    // Away from the player the room isn't held for this device, nor when it
+    // comes back: it catches up as a joiner does. The room takes going away
+    // for that, and it is here again at once.
+    if (active && (_room?.me?.ready ?? false)) {
+      _client!
+        ..sendAway(true)
+        ..sendAway(false);
+      _awayTold = false;
+    } else if (active && (_room?.waiting.contains(_room!.you) ?? false)) {
       _client!.sendReady();
     }
   }

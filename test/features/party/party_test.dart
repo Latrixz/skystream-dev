@@ -464,6 +464,10 @@ void main() {
       session.opener = (media) async => opened.add(media.key);
       room(host: 'you');
       session.detach(player);
+      expect(client.take(), [
+        'away true',
+        'away false',
+      ], reason: 'holds no one');
       pass(1000);
       expect(opened, isEmpty, reason: 'left on purpose');
       expect(session.hasPlayer, isFalse);
@@ -593,11 +597,13 @@ void main() {
       room();
       client.take();
       session.detach(player);
+      client.take();
       session.attach(player..media = _ep2);
       session.step();
       expect(client.take(), ['media ${_ep2.key} true']);
       room(host: 'you', media: _ep2, m: 2);
       session.detach(player);
+      client.take();
       session.attach(player..media = _ep1);
       session.step();
       expect(client.take(), isEmpty);

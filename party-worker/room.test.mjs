@@ -240,3 +240,14 @@ test('the host says which video it has, until the media changes', () => {
   take(r, 'host', { t: 'media', media: media('b') }, 0);
   assert.equal(view(r, 0).cut, null);
 });
+
+test('someone who left the player and came back holds no one', () => {
+  const r = party();
+  take(r, 'guest', { t: 'ready', m: 1 }, 0);
+  take(r, 'guest', { t: 'away', on: true }, 1000);
+  take(r, 'guest', { t: 'away', on: false }, 1000);
+  assert.equal(r.members.guest.ready, false);
+  assert.deepEqual(take(r, 'guest', { t: 'wait', m: 1 }, 2000), {});
+  assert.deepEqual(view(r, 2000).waiting, []);
+  assert.deepEqual(view(r, 2000).members.map((m) => m.away), [false, false]);
+});
