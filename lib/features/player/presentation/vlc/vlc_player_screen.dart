@@ -58,6 +58,7 @@ import '../../domain/recovery_policy.dart';
 import '../../domain/source_check.dart';
 import '../../../../core/services/hls/hls_download.dart';
 import '../../../../core/extensions/extension_manager.dart';
+import '../../../../core/extensions/provider_lookup.dart';
 import '../../../party/party_chat_panel.dart';
 import '../../../party/party_debug.dart';
 import '../../../party/party_dialog.dart';
@@ -4240,11 +4241,10 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
     final wanted = item.provider;
     final source =
         pluginFor(_read, item, _videoUrl) ??
-        _read(extensionManagerProvider.notifier)
-            .getAllProviders()
-            .firstWhereOrNull(
-              (p) => p.packageName == wanted || p.name == wanted,
-            );
+        providerNamed(
+          _read(extensionManagerProvider.notifier).getAllProviders(),
+          wanted,
+        );
     if (source == null || item.url.isEmpty) return null;
     final episode = _currentEpisode;
     final url = episode?.url ?? _videoUrl;

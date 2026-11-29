@@ -3,6 +3,18 @@ import os
 import UIKit
 import UserNotifications
 
+/// Room for open files and connections. An app is given 256, which streams
+/// that open a connection for each piece use up in under an hour: after that
+/// nothing opens any more, neither video nor sound.
+func raiseOpenFileLimit() {
+  var limit = rlimit()
+  guard getrlimit(RLIMIT_NOFILE, &limit) == 0 else { return }
+  let wanted = min(rlim_t(OPEN_MAX), limit.rlim_max)
+  guard limit.rlim_cur < wanted else { return }
+  limit.rlim_cur = wanted
+  setrlimit(RLIMIT_NOFILE, &limit)
+}
+
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private var downloadContinuedProcessingChannel: FlutterMethodChannel?
@@ -11,6 +23,7 @@ import UserNotifications
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    raiseOpenFileLimit()
     // Only the delegate is installed here. Authorisation is deliberately NOT
     // requested at launch: the app posts no notification until a download
     // exists, so a cold-start prompt has no context, and it is the single most

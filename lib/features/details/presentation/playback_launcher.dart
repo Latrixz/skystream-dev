@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -12,6 +11,7 @@ import '../../../core/router/app_router.dart';
 import '../../../core/services/external_player_service.dart';
 import '../../../core/extensions/extension_manager.dart';
 import '../../../core/extensions/base_provider.dart';
+import '../../../core/extensions/provider_lookup.dart';
 import '../../../core/extensions/providers.dart';
 import '../../settings/presentation/player_settings_provider.dart';
 
@@ -211,18 +211,14 @@ class PlaybackLauncher {
 
     try {
       final manager = _ref.read(extensionManagerProvider.notifier);
-      SkyStreamProvider? provider;
-      if (item.provider != null) {
-        try {
-          final val = item.provider!;
-          provider = manager.getAllProviders().firstWhere(
-            (p) => p.packageName == val || p.name == val,
-          );
-        } catch (e) {
-          if (kDebugMode) debugPrint('PlaybackLauncher.launch: $e');
-        }
-      }
-      provider ??= _ref.read(activeProviderProvider);
+      final active = _ref.read(activeProviderProvider);
+      final provider = item.provider == null
+          ? active
+          : providerFor(
+              manager.getAllProviders(),
+              item.provider,
+              active: active,
+            );
       if (provider == null) throw Exception('No active provider');
 
       final streams = await provider.loadStreams(episodeDataUrl);

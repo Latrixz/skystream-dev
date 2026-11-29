@@ -3133,4 +3133,9 @@ class AppLocalizationsKn extends AppLocalizations {
   String partyHostLeft(String name) {
     return '$name ವೀಡಿಯೊದಿಂದ ಹೊರಟರು. ಅವರು ಹಿಂತಿರುಗುವವರೆಗೆ ಯಾರಾದರೂ ನಿಯಂತ್ರಿಸಬಹುದು.';
   }
+
+  @override
+  String playerSourceNotInstalled(String name) {
+    return '$name ಈ ಸಾಧನದಲ್ಲಿ ಸ್ಥಾಪಿಸಲಾಗಿಲ್ಲ. ಅದನ್ನು ಸೆಟ್ಟಿಂಗ್‌ಗಳು › ವಿಸ್ತರಣೆಗಳಲ್ಲಿ ಸೇರಿಸಿ.';
+  }
 }

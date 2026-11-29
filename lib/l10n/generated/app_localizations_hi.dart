@@ -3118,4 +3118,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String partyHostLeft(String name) {
     return '$name ने वीडियो छोड़ दिया। उनके लौटने तक कोई भी इसे नियंत्रित कर सकता है।';
   }
+
+  @override
+  String playerSourceNotInstalled(String name) {
+    return '$name इस डिवाइस पर इंस्टॉल नहीं है। इसे सेटिंग्स › एक्सटेंशन में जोड़ें।';
+  }
 }

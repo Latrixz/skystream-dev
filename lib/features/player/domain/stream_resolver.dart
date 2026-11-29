@@ -29,6 +29,7 @@ import '../../../core/cloudstream/cloudstream_provider.dart';
 import '../../../core/domain/entity/multimedia_item.dart';
 import '../../../core/extensions/base_provider.dart';
 import '../../../core/extensions/extension_manager.dart';
+import '../../../core/extensions/provider_lookup.dart';
 import '../../../core/extensions/providers.dart';
 import '../../../core/storage/history_repository.dart';
 import '../../../core/network/http_defaults.dart';
@@ -190,6 +191,9 @@ bool _saysOnDemand(MultimediaItem item) => switch (item.contentType) {
 /// [describeStreamFailure] renders it.
 enum StreamResolutionFailure {
   noProvider,
+
+  /// The title's own source isn't on this device.
+  notInstalled,
   nothingToPlay,
   loadFailed,
   cancelled,
@@ -215,6 +219,7 @@ class StreamResolutionException implements Exception {
   /// what the viewer sees.
   String get message => switch (failure) {
     StreamResolutionFailure.noProvider => 'No provider selected.',
+    StreamResolutionFailure.notInstalled => '$detail is not installed.',
     StreamResolutionFailure.nothingToPlay => 'Nothing to play.',
     StreamResolutionFailure.loadFailed => 'Could not load sources: $detail',
     StreamResolutionFailure.cancelled => 'Cancelled.',
@@ -232,6 +237,9 @@ String describeStreamFailure(
   StreamResolutionException failure,
 ) => switch (failure.failure) {
   StreamResolutionFailure.noProvider => l10n.playerNoProviderSelected,
+  StreamResolutionFailure.notInstalled => l10n.playerSourceNotInstalled(
+    failure.detail ?? '',
+  ),
   StreamResolutionFailure.nothingToPlay => l10n.playerNothingToPlay,
   StreamResolutionFailure.loadFailed => l10n.playerCouldNotLoadSources(
     failure.detail ?? '',
@@ -324,7 +332,13 @@ Future<ResolvedPlayback> resolvePlayback({
   final addon = _addonOf(read, item);
   final provider = _resolveProvider(read, item);
   if (provider == null && addon == null && preloaded.isEmpty) {
-    throw const StreamResolutionException(StreamResolutionFailure.noProvider);
+    final wanted = item.provider;
+    throw CloudStreamProvider.isCloudStreamId(wanted)
+        ? StreamResolutionException(
+            StreamResolutionFailure.notInstalled,
+            detail: providerLabel(wanted!),
+          )
+        : const StreamResolutionException(StreamResolutionFailure.noProvider);
   }
   if (videoUrl.isEmpty && preloaded.isEmpty) {
     throw const StreamResolutionException(
@@ -463,13 +477,13 @@ SkyStreamProvider? _resolveProvider(ProviderReader read, MultimediaItem item) {
   if (item.source == kAddonItemSource) return null;
   final active = read(activeProviderProvider);
   final wanted = item.provider;
-  if (wanted != null) {
-    final match = read(extensionManagerProvider.notifier)
-        .getAllProviders()
-        .firstWhereOrNull((p) => p.packageName == wanted || p.name == wanted);
-    if (match != null) return match;
-  }
-  return active;
+  return wanted == null
+      ? active
+      : providerFor(
+          read(extensionManagerProvider.notifier).getAllProviders(),
+          wanted,
+          active: active,
+        );
 }
 
 /// The install a Stremio item's links come from - the one whose link is

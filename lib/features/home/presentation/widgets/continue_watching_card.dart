@@ -15,6 +15,7 @@ import 'package:skystream/core/utils/image_fallbacks.dart';
 import 'package:skystream/core/utils/layout_constants.dart';
 
 import '../../../../core/extensions/extension_manager.dart';
+import '../../../../core/extensions/provider_lookup.dart';
 import '../../../details/presentation/playback_launcher.dart';
 import '../../../../shared/widgets/cards_wrapper.dart';
 import '../../../../shared/widgets/loading_dialog.dart';
@@ -142,9 +143,7 @@ class _ContinueWatchingCardState extends ConsumerState<ContinueWatchingCard> {
     if (providerId == null || providerId.isEmpty) return null;
 
     final manager = ref.read(extensionManagerProvider.notifier);
-    final provider = manager.getAllProviders().firstWhereOrNull(
-      (p) => p.packageName == providerId || p.name == providerId,
-    );
+    final provider = providerNamed(manager.getAllProviders(), providerId);
     if (provider == null) return null;
 
     try {

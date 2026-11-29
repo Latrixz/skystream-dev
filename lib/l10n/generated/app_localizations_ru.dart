@@ -3134,4 +3134,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String partyHostLeft(String name) {
     return '$name left the video. Anyone can control it until they are back.';
   }
+
+  @override
+  String playerSourceNotInstalled(String name) {
+    return '$name isn\'t installed on this device. Add it in Settings › Extensions.';
+  }
 }

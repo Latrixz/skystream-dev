@@ -28,6 +28,7 @@ import "../../../shared/widgets/expandable_text.dart";
 import "../../../shared/widgets/loading_indicator.dart";
 import "../../../shared/widgets/check_line.dart";
 import "../../../core/extensions/extension_manager.dart";
+import "../../../core/extensions/provider_lookup.dart";
 
 import 'package:skystream/l10n/generated/app_localizations.dart';
 
@@ -48,14 +49,13 @@ class _DetailsScreenState extends ConsumerState<DetailsScreen> {
   /// plugin's, else the active one's.
   String? _checkSource() {
     final wanted = widget.item.provider;
-    final match = wanted == null
-        ? null
-        : ref
-              .read(extensionManagerProvider.notifier)
-              .getAllProviders()
-              .where((p) => p.packageName == wanted || p.name == wanted)
-              .firstOrNull;
-    return (match ?? ref.read(activeProviderProvider))?.checkSource;
+    final active = ref.read(activeProviderProvider);
+    if (wanted == null) return active?.checkSource;
+    return providerFor(
+      ref.read(extensionManagerProvider.notifier).getAllProviders(),
+      wanted,
+      active: active,
+    )?.checkSource;
   }
 
   Future<void> _copyAnimeTitle(BuildContext context, String title) async {

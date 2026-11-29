@@ -5459,6 +5459,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} left the video. Anyone can control it until they are back.'**
   String partyHostLeft(String name);
+
+  /// No description provided for @playerSourceNotInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} isn\'t installed on this device. Add it in Settings › Extensions.'**
+  String playerSourceNotInstalled(String name);
 }
 
 class _AppLocalizationsDelegate

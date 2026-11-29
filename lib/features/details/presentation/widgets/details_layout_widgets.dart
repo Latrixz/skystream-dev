@@ -17,6 +17,7 @@ import 'package:skystream/shared/widgets/custom_widgets.dart';
 import '../details_controller.dart';
 
 import 'package:skystream/core/extensions/extension_manager.dart';
+import 'package:skystream/core/extensions/provider_lookup.dart';
 import 'package:skystream/core/services/download_service.dart';
 
 import '../download_launcher.dart';
@@ -976,7 +977,7 @@ class DetailsProviderChip extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     bool isDebug = false;
-    String displayName = providerName;
+    String displayName = providerLabel(providerName);
     try {
       final manager = ref.read(extensionManagerProvider.notifier);
       // An item can outlive the extension that produced it (library, history,
@@ -984,9 +985,7 @@ class DetailsProviderChip extends ConsumerWidget {
       // error. firstWhere would throw StateError out of build on every frame
       // for those items; the try/catch below already swallowed it, but only
       // after paying for the throw and logging it once per rebuild.
-      final p = manager.getAllProviders().firstWhereOrNull(
-        (p) => p.packageName == providerName || p.name == providerName,
-      );
+      final p = providerNamed(manager.getAllProviders(), providerName);
       if (p != null) {
         displayName = p.name;
         isDebug = p.isDebug;

@@ -7,7 +7,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/domain/entity/multimedia_item.dart';
 import '../../../core/extensions/extension_manager.dart';
-import '../../../core/extensions/base_provider.dart';
+import '../../../core/extensions/provider_lookup.dart';
 import '../../../core/logger/app_logger.dart';
 import '../../../core/services/download_service.dart';
 import '../../../core/services/hls/hls_download.dart';
@@ -54,18 +54,14 @@ class DownloadLauncher {
     try {
       // 2. Resolve streams
       final manager = _ref.read(extensionManagerProvider.notifier);
-      SkyStreamProvider? provider;
-      if (item.provider != null) {
-        try {
-          final val = item.provider!;
-          provider = manager.getAllProviders().firstWhere(
-            (p) => p.packageName == val || p.name == val,
-          );
-        } catch (e) {
-          if (kDebugMode) debugPrint('DownloadLauncher.launch: $e');
-        }
-      }
-      provider ??= _ref.read(activeProviderProvider);
+      final active = _ref.read(activeProviderProvider);
+      final provider = item.provider == null
+          ? active
+          : providerFor(
+              manager.getAllProviders(),
+              item.provider,
+              active: active,
+            );
       if (provider == null) throw Exception('No active provider');
 
       final streams = await provider.loadStreams(resolveUrl);

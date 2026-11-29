@@ -6,8 +6,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:collection/collection.dart';
 
 import '../../../../core/domain/entity/multimedia_item.dart';
-import '../../../core/extensions/base_provider.dart';
 import '../../../core/extensions/extension_manager.dart';
+import '../../../core/extensions/provider_lookup.dart';
 import '../../../../core/storage/library_repository.dart';
 import '../../../../core/storage/history_repository.dart';
 
@@ -292,18 +292,26 @@ class DetailsController extends _$DetailsController {
         return;
       }
 
-      SkyStreamProvider? provider;
-      if (item.provider != null) {
-        try {
-          provider = manager.getAllProviders().firstWhere(
-            (p) => p.packageName == item.provider || p.name == item.provider,
-          );
-        } catch (e) {
-          if (kDebugMode) debugPrint('DetailsController.loadDetails: $e');
-        }
+      var provider = providerFor(
+        manager.getAllProviders(),
+        item.provider,
+        active: active,
+      );
+      // Opened from Continue Watching as the app starts: its plugin may still
+      // be loading, on a television for half a minute.
+      for (
+        var i = 0;
+        provider == null && i < 100 && manager.hasPendingExternalSources();
+        i++
+      ) {
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+        if (!ref.mounted) return;
+        provider = providerFor(
+          manager.getAllProviders(),
+          item.provider,
+          active: active,
+        );
       }
-
-      provider ??= active;
 
       if (provider != null) {
         final fetchedItem = await provider.getDetails(item.url);
@@ -329,7 +337,12 @@ class DetailsController extends _$DetailsController {
         // Run Metadata Resolution in background silently (fire-and-forget).
         unawaited(_resolveMetadataInBackground(withProvider));
       } else {
-        throw Exception("No provider selected or found for this item");
+        final wanted = item.provider;
+        throw Exception(
+          wanted == null
+              ? 'No provider selected or found for this item'
+              : '${providerLabel(wanted)} is not installed on this device',
+        );
       }
     } catch (e, st) {
       if (ref.mounted) {
