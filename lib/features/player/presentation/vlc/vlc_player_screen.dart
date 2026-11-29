@@ -43,6 +43,7 @@ import '../../domain/episode_navigator.dart';
 import '../../../skip/data/skip_service.dart';
 import '../../domain/clear_key.dart';
 import '../../domain/hls_clean.dart';
+import '../../domain/steady_quality.dart';
 import '../../domain/hls_video_length.dart';
 import '../../domain/hls_quality.dart' show qualityLadderOf;
 import '../../domain/live_window.dart';
@@ -558,6 +559,8 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
   /// Whether this screen decodes in software since MediaCodec stopped
   /// producing pictures ([_retryInSoftware]). For the screen's life.
   bool _softwareRetry = false;
+
+  final SteadyQuality _steadyQuality = SteadyQuality();
 
   /// The cap the media now playing was opened with - see [renditionCapFor]:
   /// the smaller of [_adaptiveMaxHeight] and the quality preference. What a
@@ -1273,6 +1276,7 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
     // and an episode advance resolves different media, and either one showing
     // the previous attempt list is worse than showing nothing.
     _forgetSources();
+    _steadyQuality.reset();
     _publishPanelData();
     _setFailReason(null);
     _awaitingFirstOpen = true;
@@ -1800,6 +1804,8 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
               ? _renditionCap
               : null,
           qualityPicked: _qualityPick != null,
+          steadyQuality:
+              !_isLive && looksLikeHls(mediaUri) && _steadyQuality.steady,
           softwareDecode:
               _softwareRetry ||
               softwareDecodeFor(
@@ -4461,6 +4467,32 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
   /// Every other state lies: `stopped` and `ended` report position zero, and a
   /// value taken right after `setMedia` still carries the previous media's
   /// numbers because VlcPlayerValue merges into its predecessor.
+  /// Gives one quality up where the connection can't keep it.
+  void _watchSteadyQuality(VlcPlayerValue value) {
+    if (_stage != _Stage.playing || !_pictureUp || _isLive || !_adaptive) {
+      return;
+    }
+    final seek = _lastSeekAt;
+    final settled =
+        _attemptAge > const Duration(seconds: 8) &&
+        (seek == null || _attemptAge - seek > const Duration(seconds: 6));
+    if (!_steadyQuality.sample(
+          stalled: settled && value.isStalled && !value.isPictureHeld,
+          now: clock.now(),
+        ) ||
+        _qualityPick != null) {
+      return;
+    }
+    unawaited(
+      _openAttempt(
+        _attemptIndex,
+        startAt: _reopenTarget(),
+        reason: 'quality',
+        keepPicture: true,
+      ),
+    );
+  }
+
   void _onPlaybackValue() {
     if (_disposed) return;
     final value = _controller.value;
@@ -4476,6 +4508,7 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
     _rememberTracks(value);
     _maybeRestoreSubtitle(value);
     _maybePickPreferredSubtitle(value);
+    _watchSteadyQuality(value);
     final recorder = _recorder;
     if (recorder == null) return;
 

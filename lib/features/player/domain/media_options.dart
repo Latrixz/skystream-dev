@@ -86,6 +86,7 @@ List<String> playerInstanceOptions(TargetPlatform platform) =>
 ///   created with;
 /// - [qualityPicked]: a Quality pick plays its height exactly, so libVLC's
 ///   `highest` replaces the player's `predictive` for this media;
+/// - [steadyQuality]: the same for the height under the cap, see SteadyQuality;
 /// - [softwareDecode]: see [softwareDecodeFor];
 /// - [languageOption]: the audio language setting, when it speaks for this
 ///   media;
@@ -95,6 +96,7 @@ List<String> playbackMediaOptions({
   required BufferPlan plan,
   int? renditionCap,
   bool qualityPicked = false,
+  bool steadyQuality = false,
   bool softwareDecode = false,
   String? languageOption,
   int liveDelayMs = kLiveDelayMs,
@@ -106,7 +108,7 @@ List<String> playbackMediaOptions({
   if (plan.adaptiveSeconds case final seconds?)
     ':adaptive-maxbuffer=${seconds * 1000}',
   if (renditionCap != null) ':adaptive-maxheight=$renditionCap',
-  if (qualityPicked) ':adaptive-logic=highest',
+  if (qualityPicked || steadyQuality) ':adaptive-logic=highest',
   if (softwareDecode) ':codec=all',
   if (audioFile != null) ':input-slave=${audioFile.uri}',
   ?languageOption,
