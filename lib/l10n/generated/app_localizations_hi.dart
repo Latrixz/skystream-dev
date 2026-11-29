@@ -3057,4 +3057,57 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get partyYoursToStart =>
       'शुरू करने के लिए कोई शीर्षक खोलें और चलाएं दबाएं';
+
+  @override
+  String get settingsProfileDevices => 'प्रोफ़ाइल और डिवाइस';
+
+  @override
+  String get settingsProfileSubtitle =>
+      'प्रोफ़ाइल बदलें, जोड़ें या संपादित करें';
+
+  @override
+  String get settingsWatching => 'देखना';
+
+  @override
+  String get settingsAppearance => 'दिखावट';
+
+  @override
+  String get settingsNetworkStorage => 'नेटवर्क और स्टोरेज';
+
+  @override
+  String get settingsAccounts => 'खाते और सेवाएँ';
+
+  @override
+  String get settingsAccountsSubtitle =>
+      'ट्रैकर, सबटाइटल सेवाएँ, TMDB और स्किप समय';
+
+  @override
+  String get settingsPlayerSubtitle =>
+      'डिफ़ॉल्ट प्लेयर, जेस्चर, डिकोडिंग और गुणवत्ता';
+
+  @override
+  String get settingsDownloadsSubtitle => 'कहाँ सहेजे जाते हैं और एक साथ कितने';
+
+  @override
+  String get settingsNetworkSubtitle => 'सुरक्षित DNS और GitHub प्रॉक्सी';
+
+  @override
+  String get settingsAdvanced => 'रीसेट और डेवलपर';
+
+  @override
+  String get settingsAdvancedSubtitle =>
+      'डेटा रीसेट, फ़ैक्टरी रीसेट और डेवलपर विकल्प';
+
+  @override
+  String get settingsReset => 'रीसेट';
+
+  @override
+  String get settingsTrackers => 'ट्रैकर';
+
+  @override
+  String get settingsMetadata => 'मेटाडेटा और स्किप समय';
+
+  @override
+  String get partyCannot =>
+      'इसे साथ में नहीं देखा जा सकता: लाइव स्ट्रीम, टोरेंट, Stremio शीर्षक और इस डिवाइस की फ़ाइलें साझा नहीं की जा सकतीं।';
 }

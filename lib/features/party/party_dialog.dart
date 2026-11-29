@@ -52,6 +52,26 @@ Future<void> showPartyDialog(
   ),
 );
 
+/// Why this video can't be watched together. (Notices stand down over the
+/// player.)
+Future<void> showPartyCannot(BuildContext context) {
+  final l10n = AppLocalizations.of(context)!;
+  return showDialog<void>(
+    context: context,
+    builder: (dialog) => AlertDialog(
+      title: Text(l10n.party),
+      content: Text(l10n.partyCannot),
+      actions: [
+        FilledButton(
+          autofocus: true,
+          onPressed: () => Navigator.pop(dialog),
+          child: Text(MaterialLocalizations.of(dialog).okButtonLabel),
+        ),
+      ],
+    ),
+  );
+}
+
 /// The same beside the video.
 Future<void> showPartyInPlayer(BuildContext context, {bool isTv = false}) =>
     showPartyDrawer(

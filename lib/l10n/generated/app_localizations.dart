@@ -5351,6 +5351,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open a title and press Play to start'**
   String get partyYoursToStart;
+
+  /// No description provided for @settingsProfileDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile & devices'**
+  String get settingsProfileDevices;
+
+  /// No description provided for @settingsProfileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch, add or edit profiles'**
+  String get settingsProfileSubtitle;
+
+  /// No description provided for @settingsWatching.
+  ///
+  /// In en, this message translates to:
+  /// **'Watching'**
+  String get settingsWatching;
+
+  /// No description provided for @settingsAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get settingsAppearance;
+
+  /// No description provided for @settingsNetworkStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Network & storage'**
+  String get settingsNetworkStorage;
+
+  /// No description provided for @settingsAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts & services'**
+  String get settingsAccounts;
+
+  /// No description provided for @settingsAccountsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trackers, subtitle services, TMDB and skip times'**
+  String get settingsAccountsSubtitle;
+
+  /// No description provided for @settingsPlayerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Default player, gestures, decoding and quality'**
+  String get settingsPlayerSubtitle;
+
+  /// No description provided for @settingsDownloadsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where they are saved and how many at once'**
+  String get settingsDownloadsSubtitle;
+
+  /// No description provided for @settingsNetworkSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure DNS and GitHub proxy'**
+  String get settingsNetworkSubtitle;
+
+  /// No description provided for @settingsAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset & developer'**
+  String get settingsAdvanced;
+
+  /// No description provided for @settingsAdvancedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset data, factory reset and developer options'**
+  String get settingsAdvancedSubtitle;
+
+  /// No description provided for @settingsReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get settingsReset;
+
+  /// No description provided for @settingsTrackers.
+  ///
+  /// In en, this message translates to:
+  /// **'Trackers'**
+  String get settingsTrackers;
+
+  /// No description provided for @settingsMetadata.
+  ///
+  /// In en, this message translates to:
+  /// **'Metadata & skip times'**
+  String get settingsMetadata;
+
+  /// No description provided for @partyCannot.
+  ///
+  /// In en, this message translates to:
+  /// **'This can\'t be watched together: live streams, torrents, Stremio titles and files on this device can\'t be shared.'**
+  String get partyCannot;
 }
 
 class _AppLocalizationsDelegate

@@ -25,6 +25,7 @@ import '../../../core/addons/data/addon_repository.dart';
 import '../../../core/addons/data/addon_stream_service.dart';
 import '../../../core/addons/models/addon_manifest.dart';
 import '../../../core/addons/models/addon_meta.dart' show kAddonItemSource;
+import '../../../core/cloudstream/cloudstream_provider.dart';
 import '../../../core/domain/entity/multimedia_item.dart';
 import '../../../core/extensions/base_provider.dart';
 import '../../../core/extensions/extension_manager.dart';
@@ -119,8 +120,12 @@ bool isTorrentSource(StreamResult stream) =>
 /// A URL that names itself as on-demand. Vetoes [_liveUrlShapes], because those
 /// are guesses and this is the source saying what it is: Xtream Codes serves
 /// VOD from `/movie/` and `/series/`, and Wowza's on-demand HLS lives under
-/// `/vod/` while still being cut into `chunklist_*.m3u8` files.
-final RegExp _vodMarkers = RegExp(r'/(vod|movies?|series)/');
+/// `/vod/` while still being cut into `chunklist_*.m3u8` files. A video file's
+/// own name in the path says so too: `…/film.mp4/chunklist.m3u8`, or Wowza's
+/// `/mp4:film`.
+final RegExp _vodMarkers = RegExp(
+  r'/(vod|movies?|series)/|/mp4:|\.(mp4|mkv|mov|avi|flv)/',
+);
 
 /// URL shapes that in practice only IPTV and live packagers produce.
 ///
@@ -163,8 +168,21 @@ bool isLiveSource(MultimediaItem item, String url) {
     return true;
   }
   if (_vodMarkers.hasMatch(lower)) return false;
+  if (_saysOnDemand(item)) return false;
   return _liveUrlShapes.hasMatch(lower);
 }
+
+/// Whether [item]'s own word for what it is can be taken, so that its links'
+/// spelling isn't guessed from: a show with episodes, or a CloudStream title,
+/// whose sources have a type of their own for live channels. (It is the other
+/// plugins' `movie` that can be a channel.)
+bool _saysOnDemand(MultimediaItem item) => switch (item.contentType) {
+  MultimediaContentType.series || MultimediaContentType.anime => true,
+  MultimediaContentType.movie => CloudStreamProvider.isCloudStreamId(
+    item.provider,
+  ),
+  _ => false,
+};
 
 /// Why resolution gave up, as a code the UI can localize.
 ///

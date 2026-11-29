@@ -4429,8 +4429,12 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
     unawaited(isTv ? _chrome.whileHeld(open) : open());
   }
 
-  void _openParty() =>
-      unawaited(
+  void _openParty() {
+    if (!_canParty && !PartySession.instance.active) {
+      unawaited(_chrome.whileHeld(() => showPartyCannot(context)));
+      return;
+    }
+    unawaited(
         _chrome.whileHeld(
           () => showPartyInPlayer(
             context,
@@ -4438,6 +4442,7 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
           ),
         ),
       );
+  }
 
   /// Samples progress, and only while playback is genuinely running.
   ///
@@ -5770,7 +5775,13 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
                   onOpenPanel: (tab) => _openPanel(tab),
                   panelTabs: _panelData.value.tabs,
                   onEnterPip: _pipAvailable ? _enterPip : null,
-                  onParty: _canParty ? _openParty : null,
+                  // There for everything but a channel: what can't be shared
+                  // says so when asked.
+                  onParty:
+                      widget.item.contentType ==
+                          MultimediaContentType.livestream
+                      ? null
+                      : _openParty,
                   onPartyChat: _openPartyChat,
                   onToggleFullscreen: _fullscreenAvailable
                       ? _toggleFullscreen

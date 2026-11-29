@@ -481,6 +481,29 @@ jobs:
           if (-not $Inno) { throw "Inno Setup $env:INNO_SETUP_VERSION is not installed" }
           & (Join-Path $Inno.InstallLocation 'ISCC.exe') /DAppVersion=preview /DAppArch=${{ matrix.arch }} /DAppDir=$AppDir windows\packaging\exe\setup.iss
 
+      - name: Check it needs nothing but Windows
+        shell: pwsh
+        run: |
+          foreach ($Dll in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll', 'app_links_plugin.dll') {
+            if (-not (Test-Path "build\windows\${{ matrix.arch }}\runner\Release\$Dll")) { throw "$Dll is not in the bundle" }
+          }
+
+      - name: Try the installer
+        shell: pwsh
+        run: |
+          $Setup = Get-ChildItem windows\packaging\exe\Output\*.exe | Select-Object -First 1
+          $Dir = Join-Path $env:RUNNER_TEMP 'installed'
+          $P = Start-Process $Setup.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=$Dir" -Wait -PassThru
+          if ($P.ExitCode -ne 0) { throw "The installer exited with $($P.ExitCode)" }
+          foreach ($F in 'skystream.exe', 'app_links_plugin.dll', 'msvcp140.dll', 'data\app.so', 'plugins\plugins.dat') {
+            if (-not (Test-Path (Join-Path $Dir $F))) { throw "$F was not installed" }
+          }
+          # It starts, and is still there a while later.
+          $App = Start-Process (Join-Path $Dir 'skystream.exe') -PassThru
+          Start-Sleep -Seconds 15
+          if ($App.HasExited) { throw "skystream.exe exited with $($App.ExitCode)" }
+          Stop-Process -Id $App.Id -Force
+
       - name: Compress Release
         shell: pwsh
         run: |

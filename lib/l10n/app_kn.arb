@@ -843,5 +843,21 @@
   "partyCopy": "ಕೋಡ್ ನಕಲಿಸಿ",
   "partyStartWatching": "ವೀಕ್ಷಿಸಲು ಪ್ರಾರಂಭಿಸಿ",
   "partyWatchNow": "ವೀಕ್ಷಿಸಿ",
-  "partyYoursToStart": "ಪ್ರಾರಂಭಿಸಲು ಶೀರ್ಷಿಕೆ ತೆರೆದು ಪ್ಲೇ ಒತ್ತಿ"
+  "partyYoursToStart": "ಪ್ರಾರಂಭಿಸಲು ಶೀರ್ಷಿಕೆ ತೆರೆದು ಪ್ಲೇ ಒತ್ತಿ",
+  "settingsProfileDevices": "ಪ್ರೊಫೈಲ್ ಮತ್ತು ಸಾಧನಗಳು",
+  "settingsProfileSubtitle": "ಪ್ರೊಫೈಲ್ ಬದಲಿಸಿ, ಸೇರಿಸಿ ಅಥವಾ ಸಂಪಾದಿಸಿ",
+  "settingsWatching": "ವೀಕ್ಷಣೆ",
+  "settingsAppearance": "ನೋಟ",
+  "settingsNetworkStorage": "ನೆಟ್‌ವರ್ಕ್ ಮತ್ತು ಸಂಗ್ರಹಣೆ",
+  "settingsAccounts": "ಖಾತೆಗಳು ಮತ್ತು ಸೇವೆಗಳು",
+  "settingsAccountsSubtitle": "ಟ್ರ್ಯಾಕರ್‌ಗಳು, ಉಪಶೀರ್ಷಿಕೆ ಸೇವೆಗಳು, TMDB ಮತ್ತು ಸ್ಕಿಪ್ ಸಮಯಗಳು",
+  "settingsPlayerSubtitle": "ಡೀಫಾಲ್ಟ್ ಪ್ಲೇಯರ್, ಗೆಸ್ಚರ್, ಡಿಕೋಡಿಂಗ್ ಮತ್ತು ಗುಣಮಟ್ಟ",
+  "settingsDownloadsSubtitle": "ಎಲ್ಲಿ ಉಳಿಸಲಾಗುತ್ತದೆ ಮತ್ತು ಒಮ್ಮೆಗೆ ಎಷ್ಟು",
+  "settingsNetworkSubtitle": "ಸುರಕ್ಷಿತ DNS ಮತ್ತು GitHub ಪ್ರಾಕ್ಸಿ",
+  "settingsAdvanced": "ಮರುಹೊಂದಿಕೆ ಮತ್ತು ಡೆವಲಪರ್",
+  "settingsAdvancedSubtitle": "ಡೇಟಾ ಮರುಹೊಂದಿಕೆ, ಫ್ಯಾಕ್ಟರಿ ಮರುಹೊಂದಿಕೆ ಮತ್ತು ಡೆವಲಪರ್ ಆಯ್ಕೆಗಳು",
+  "settingsReset": "ಮರುಹೊಂದಿಸಿ",
+  "settingsTrackers": "ಟ್ರ್ಯಾಕರ್‌ಗಳು",
+  "settingsMetadata": "ಮೆಟಾಡೇಟಾ ಮತ್ತು ಸ್ಕಿಪ್ ಸಮಯಗಳು",
+  "partyCannot": "ಇದನ್ನು ಒಟ್ಟಿಗೆ ವೀಕ್ಷಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ: ಲೈವ್ ಸ್ಟ್ರೀಮ್‌ಗಳು, ಟೊರೆಂಟ್‌ಗಳು, Stremio ಶೀರ್ಷಿಕೆಗಳು ಮತ್ತು ಈ ಸಾಧನದ ಫೈಲ್‌ಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳಲಾಗುವುದಿಲ್ಲ."
 }

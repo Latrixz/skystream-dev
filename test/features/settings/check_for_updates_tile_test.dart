@@ -49,7 +49,7 @@ void main() {
           child: const MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            home: Scaffold(body: CheckForUpdatesTile()),
+            home: Scaffold(body: CheckForUpdatesTile(version: '1.2.3')),
           ),
         ),
       );

@@ -33,10 +33,18 @@ import '../../../core/services/notification_service.dart';
 @visibleForTesting
 bool debugTrackersConfigured = false;
 
+/// The pages this makes.
+enum AccountSettingsSection { accounts, network, downloads }
+
 class AccountSettingsScreen extends ConsumerStatefulWidget {
   final bool isEmbedded;
+  final AccountSettingsSection section;
 
-  const AccountSettingsScreen({super.key, this.isEmbedded = false});
+  const AccountSettingsScreen({
+    super.key,
+    this.isEmbedded = false,
+    this.section = AccountSettingsSection.accounts,
+  });
 
   @override
   ConsumerState<AccountSettingsScreen> createState() =>
@@ -130,44 +138,10 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
             ),
             children: [
               const SizedBox(height: LayoutConstants.spacingXs),
+              if (widget.section == AccountSettingsSection.accounts) ...[
               SettingsGroup(
-                title: l10n.accounts,
+                title: l10n.settingsTrackers,
                 children: [
-                  SettingsTile(
-                    icon: Icons.subtitles_rounded,
-                    title: l10n.openSubtitles,
-                    // A stored username is not a session: with no API key the
-                    // provider returns nothing before it sends a request, so
-                    // nothing has ever logged in with it.
-                    subtitle: !playerSettings.hasOpenSubtitlesKey
-                        ? l10n.keyNotSet
-                        : playerSettings.osUsername.isNotEmpty
-                        ? l10n.loggedInAs(playerSettings.osUsername)
-                        : l10n.notLoggedIn,
-                    onTap: () => showOpenSubtitlesAuthDialog(
-                      context,
-                      ref,
-                      playerSettings,
-                    ),
-                  ),
-                  SettingsTile(
-                    icon: Icons.vpn_key_rounded,
-                    title: l10n.subDl,
-                    subtitle: playerSettings.subdlApiKey.isNotEmpty
-                        ? l10n.apiKeyConfigured
-                        : l10n.keyNotSet,
-                    onTap: () =>
-                        showSubDlAuthDialog(context, ref, playerSettings),
-                  ),
-                  SettingsTile(
-                    icon: Icons.vpn_key_rounded,
-                    title: l10n.subSource,
-                    subtitle: playerSettings.subsourceApiKey.isNotEmpty
-                        ? l10n.apiKeyConfigured
-                        : l10n.keyNotSet,
-                    onTap: () =>
-                        showSubSourceAuthDialog(context, ref, playerSettings),
-                  ),
                   Consumer(
                     builder: (context, ref, _) {
                       final trackingAuthAsync = ref.watch(trackingAuthProvider);
@@ -537,7 +511,49 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
               ),
               const SizedBox(height: LayoutConstants.spacingLg),
               SettingsGroup(
-                title: 'Integrations & Metadata',
+                title: l10n.subtitles,
+                children: [
+                  SettingsTile(
+                    icon: Icons.subtitles_rounded,
+                    title: l10n.openSubtitles,
+                    // A stored username is not a session: with no API key the
+                    // provider returns nothing before it sends a request, so
+                    // nothing has ever logged in with it.
+                    subtitle: !playerSettings.hasOpenSubtitlesKey
+                        ? l10n.keyNotSet
+                        : playerSettings.osUsername.isNotEmpty
+                        ? l10n.loggedInAs(playerSettings.osUsername)
+                        : l10n.notLoggedIn,
+                    onTap: () => showOpenSubtitlesAuthDialog(
+                      context,
+                      ref,
+                      playerSettings,
+                    ),
+                  ),
+                  SettingsTile(
+                    icon: Icons.vpn_key_rounded,
+                    title: l10n.subDl,
+                    subtitle: playerSettings.subdlApiKey.isNotEmpty
+                        ? l10n.apiKeyConfigured
+                        : l10n.keyNotSet,
+                    onTap: () =>
+                        showSubDlAuthDialog(context, ref, playerSettings),
+                  ),
+                  SettingsTile(
+                    icon: Icons.vpn_key_rounded,
+                    title: l10n.subSource,
+                    isLast: true,
+                    subtitle: playerSettings.subsourceApiKey.isNotEmpty
+                        ? l10n.apiKeyConfigured
+                        : l10n.keyNotSet,
+                    onTap: () =>
+                        showSubSourceAuthDialog(context, ref, playerSettings),
+                  ),
+                ],
+              ),
+              const SizedBox(height: LayoutConstants.spacingLg),
+              SettingsGroup(
+                title: l10n.settingsMetadata,
                 children: [
                   SettingsTile(
                     icon: Icons.vpn_key_rounded,
@@ -591,9 +607,11 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: LayoutConstants.spacingLg),
+              ],
+              if (widget.section == AccountSettingsSection.network)
               SettingsGroup(
-                title: l10n.network,
+                // The page's own title says it.
+                title: '',
                 children: [
                   Consumer(
                     builder: (context, ref, _) {
@@ -664,9 +682,10 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: LayoutConstants.spacingLg),
+              if (widget.section == AccountSettingsSection.downloads)
               SettingsGroup(
-                title: l10n.downloads,
+                // The page's own title says it.
+                title: '',
                 children: [
                   SettingsTile(
                     icon: Icons.folder_copy_rounded,
@@ -726,7 +745,11 @@ class _AccountSettingsScreenState extends ConsumerState<AccountSettingsScreen> {
             }
           },
         ),
-        title: Text('${l10n.accounts}, ${l10n.network} & ${l10n.downloads}'),
+        title: Text(switch (widget.section) {
+          AccountSettingsSection.accounts => l10n.settingsAccounts,
+          AccountSettingsSection.network => l10n.network,
+          AccountSettingsSection.downloads => l10n.downloads,
+        }),
       ),
       body: content,
     );

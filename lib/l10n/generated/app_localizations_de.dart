@@ -3071,4 +3071,57 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get partyYoursToStart => 'Open a title and press Play to start';
+
+  @override
+  String get settingsProfileDevices => 'Profile & devices';
+
+  @override
+  String get settingsProfileSubtitle => 'Switch, add or edit profiles';
+
+  @override
+  String get settingsWatching => 'Watching';
+
+  @override
+  String get settingsAppearance => 'Appearance';
+
+  @override
+  String get settingsNetworkStorage => 'Network & storage';
+
+  @override
+  String get settingsAccounts => 'Accounts & services';
+
+  @override
+  String get settingsAccountsSubtitle =>
+      'Trackers, subtitle services, TMDB and skip times';
+
+  @override
+  String get settingsPlayerSubtitle =>
+      'Default player, gestures, decoding and quality';
+
+  @override
+  String get settingsDownloadsSubtitle =>
+      'Where they are saved and how many at once';
+
+  @override
+  String get settingsNetworkSubtitle => 'Secure DNS and GitHub proxy';
+
+  @override
+  String get settingsAdvanced => 'Reset & developer';
+
+  @override
+  String get settingsAdvancedSubtitle =>
+      'Reset data, factory reset and developer options';
+
+  @override
+  String get settingsReset => 'Reset';
+
+  @override
+  String get settingsTrackers => 'Trackers';
+
+  @override
+  String get settingsMetadata => 'Metadata & skip times';
+
+  @override
+  String get partyCannot =>
+      'This can\'t be watched together: live streams, torrents, Stremio titles and files on this device can\'t be shared.';
 }

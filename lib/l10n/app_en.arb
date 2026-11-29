@@ -2099,5 +2099,21 @@
   "partyCopy": "Copy the code",
   "partyStartWatching": "Start watching",
   "partyWatchNow": "Watch",
-  "partyYoursToStart": "Open a title and press Play to start"
+  "partyYoursToStart": "Open a title and press Play to start",
+  "settingsProfileDevices": "Profile & devices",
+  "settingsProfileSubtitle": "Switch, add or edit profiles",
+  "settingsWatching": "Watching",
+  "settingsAppearance": "Appearance",
+  "settingsNetworkStorage": "Network & storage",
+  "settingsAccounts": "Accounts & services",
+  "settingsAccountsSubtitle": "Trackers, subtitle services, TMDB and skip times",
+  "settingsPlayerSubtitle": "Default player, gestures, decoding and quality",
+  "settingsDownloadsSubtitle": "Where they are saved and how many at once",
+  "settingsNetworkSubtitle": "Secure DNS and GitHub proxy",
+  "settingsAdvanced": "Reset & developer",
+  "settingsAdvancedSubtitle": "Reset data, factory reset and developer options",
+  "settingsReset": "Reset",
+  "settingsTrackers": "Trackers",
+  "settingsMetadata": "Metadata & skip times",
+  "partyCannot": "This can't be watched together: live streams, torrents, Stremio titles and files on this device can't be shared."
 }

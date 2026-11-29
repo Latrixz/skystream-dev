@@ -17,6 +17,7 @@ import '../../features/nuvio/presentation/nuvio_plugins_screen.dart';
 import '../../features/cloudstream/presentation/cloudstream_screen.dart';
 import '../../features/settings/presentation/player_settings_screen.dart';
 import '../../features/settings/presentation/account_settings_screen.dart';
+import '../../features/settings/presentation/advanced_settings_screen.dart';
 import '../../features/settings/presentation/developer_options_screen.dart';
 import '../../features/details/presentation/details_screen.dart';
 import '../../features/details/presentation/tmdb_movie_details_screen.dart';
@@ -55,6 +56,9 @@ part 'app_router.g.dart';
           routes: [
             TypedGoRoute<PlayerSettingsRoute>(path: 'player'),
             TypedGoRoute<AccountSettingsRoute>(path: 'accounts'),
+            TypedGoRoute<NetworkSettingsRoute>(path: 'network'),
+            TypedGoRoute<DownloadSettingsRoute>(path: 'downloads'),
+            TypedGoRoute<AdvancedSettingsRoute>(path: 'advanced'),
             TypedGoRoute<ExtensionsRoute>(path: 'extensions'),
             TypedGoRoute<NuvioPluginsRoute>(path: 'nuvio'),
             TypedGoRoute<CloudStreamRoute>(path: 'cloudstream'),
@@ -151,6 +155,27 @@ class AccountSettingsRoute extends GoRouteData with $AccountSettingsRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) =>
       const AccountSettingsScreen();
+}
+
+class NetworkSettingsRoute extends GoRouteData with $NetworkSettingsRoute {
+  const NetworkSettingsRoute();
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      const AccountSettingsScreen(section: AccountSettingsSection.network);
+}
+
+class DownloadSettingsRoute extends GoRouteData with $DownloadSettingsRoute {
+  const DownloadSettingsRoute();
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      const AccountSettingsScreen(section: AccountSettingsSection.downloads);
+}
+
+class AdvancedSettingsRoute extends GoRouteData with $AdvancedSettingsRoute {
+  const AdvancedSettingsRoute();
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      const AdvancedSettingsScreen();
 }
 
 class ExtensionsRoute extends GoRouteData with $ExtensionsRoute {

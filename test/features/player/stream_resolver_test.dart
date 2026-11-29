@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart'
     show ProviderListenable;
+import 'package:skystream/core/cloudstream/cloudstream_provider.dart';
 import 'package:skystream/core/domain/entity/multimedia_item.dart';
 import 'package:skystream/core/extensions/base_provider.dart';
 import 'package:skystream/core/extensions/extension_manager.dart';
@@ -1012,6 +1013,41 @@ void main() {
           reason: url,
         );
       }
+    });
+
+    // Duboku and Kubb: whole films and episodes, cut into a chunklist.
+    test('a chunklist of a named video file, or of a show, is not live', () {
+      for (final url in const [
+        'https://v.example/20250801/a-720p-03.mp4/chunklist.m3u8',
+        'https://p.example/ppot/_definst_/mp4:s3/live/b.mp4/chunklist.m3u8?x=1',
+        'https://p.example/ppot/_definst_/mp4:s4/b/chunklist.m3u8',
+      ]) {
+        expect(
+          isLiveSource(itemOf(MultimediaContentType.movie), url),
+          isFalse,
+          reason: url,
+        );
+      }
+      const plain = 'https://v.example/20261120/S71lT2yl/chunklist.m3u8';
+      expect(isLiveSource(itemOf(MultimediaContentType.series), plain), isFalse);
+      expect(isLiveSource(itemOf(MultimediaContentType.anime), plain), isFalse);
+      expect(isLiveSource(itemOf(MultimediaContentType.movie), plain), isTrue);
+      expect(
+        isLiveSource(
+          itemOf(MultimediaContentType.movie).copyWith(provider: CloudStreamProvider.idFor('k', 'Kubb')),
+          plain,
+        ),
+        isFalse,
+      );
+      expect(
+        isLiveSource(
+          itemOf(
+            MultimediaContentType.livestream,
+          ).copyWith(provider: CloudStreamProvider.idFor('k', 'Live TV')),
+          plain,
+        ),
+        isTrue,
+      );
     });
 
     // The veto is a tie-breaker between guesses, not a licence to override the

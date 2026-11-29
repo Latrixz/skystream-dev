@@ -843,5 +843,21 @@
   "partyCopy": "कोड कॉपी करें",
   "partyStartWatching": "देखना शुरू करें",
   "partyWatchNow": "देखें",
-  "partyYoursToStart": "शुरू करने के लिए कोई शीर्षक खोलें और चलाएं दबाएं"
+  "partyYoursToStart": "शुरू करने के लिए कोई शीर्षक खोलें और चलाएं दबाएं",
+  "settingsProfileDevices": "प्रोफ़ाइल और डिवाइस",
+  "settingsProfileSubtitle": "प्रोफ़ाइल बदलें, जोड़ें या संपादित करें",
+  "settingsWatching": "देखना",
+  "settingsAppearance": "दिखावट",
+  "settingsNetworkStorage": "नेटवर्क और स्टोरेज",
+  "settingsAccounts": "खाते और सेवाएँ",
+  "settingsAccountsSubtitle": "ट्रैकर, सबटाइटल सेवाएँ, TMDB और स्किप समय",
+  "settingsPlayerSubtitle": "डिफ़ॉल्ट प्लेयर, जेस्चर, डिकोडिंग और गुणवत्ता",
+  "settingsDownloadsSubtitle": "कहाँ सहेजे जाते हैं और एक साथ कितने",
+  "settingsNetworkSubtitle": "सुरक्षित DNS और GitHub प्रॉक्सी",
+  "settingsAdvanced": "रीसेट और डेवलपर",
+  "settingsAdvancedSubtitle": "डेटा रीसेट, फ़ैक्टरी रीसेट और डेवलपर विकल्प",
+  "settingsReset": "रीसेट",
+  "settingsTrackers": "ट्रैकर",
+  "settingsMetadata": "मेटाडेटा और स्किप समय",
+  "partyCannot": "इसे साथ में नहीं देखा जा सकता: लाइव स्ट्रीम, टोरेंट, Stremio शीर्षक और इस डिवाइस की फ़ाइलें साझा नहीं की जा सकतीं।"
 }

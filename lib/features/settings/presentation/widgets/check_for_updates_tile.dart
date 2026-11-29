@@ -9,7 +9,10 @@ import 'settings_widgets.dart';
 /// Looks for a newer release now, beside the check at each launch. One found
 /// is offered as that one's is.
 class CheckForUpdatesTile extends ConsumerStatefulWidget {
-  const CheckForUpdatesTile({super.key});
+  const CheckForUpdatesTile({required this.version, super.key});
+
+  /// The one installed.
+  final String version;
 
   @override
   ConsumerState<CheckForUpdatesTile> createState() =>
@@ -48,8 +51,7 @@ class _CheckForUpdatesTileState extends ConsumerState<CheckForUpdatesTile> {
       title: l10n.checkForUpdates,
       subtitle: _checking
           ? l10n.checkingForUpdates
-          : l10n.checkForUpdatesSubtitle,
-      isLast: true,
+          : '${l10n.version} ${widget.version}',
       onTap: _check,
     );
   }

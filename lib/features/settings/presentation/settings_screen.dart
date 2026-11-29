@@ -22,6 +22,7 @@ import '../../party/party_dialog.dart';
 import '../../party/party_session.dart';
 import '../../sync/cloud_sync.dart';
 import '../../sync/sync_screen.dart';
+import '../../profiles/profile_avatar.dart';
 import '../../profiles/profiles.dart';
 import '../../profiles/profiles_screen.dart';
 import 'cache_provider.dart';
@@ -57,13 +58,7 @@ class SettingsScreen extends ConsumerWidget {
                     bottom: LayoutConstants.shellBottomContentPadding(context),
                   ),
               children: [
-                _buildGeneralSettingsGroup(
-                  context,
-                  ref,
-                  l10n,
-                  themeChoice,
-                  generalSettings,
-                ),
+                _profileGroup(context, l10n),
                 const SizedBox(height: LayoutConstants.spacingLg),
                 SettingsGroup(
                   title: l10n.extensions,
@@ -97,7 +92,17 @@ class SettingsScreen extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: LayoutConstants.spacingLg),
-                _buildAppDataSettingsGroup(context, ref, l10n),
+                _watchingGroup(context, ref, l10n, generalSettings),
+                const SizedBox(height: LayoutConstants.spacingLg),
+                _appearanceGroup(
+                  context,
+                  ref,
+                  l10n,
+                  themeChoice,
+                  generalSettings,
+                ),
+                const SizedBox(height: LayoutConstants.spacingLg),
+                _networkAndStorageGroup(context, ref, l10n),
                 const SizedBox(height: LayoutConstants.spacingLg),
                 _buildAboutSettingsGroup(context, l10n, versionAsync),
               ],
@@ -108,7 +113,129 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildGeneralSettingsGroup(
+  Widget _profileGroup(BuildContext context, AppLocalizations l10n) =>
+      SettingsGroup(
+        title: l10n.settingsProfileDevices,
+        children: [
+          ValueListenableBuilder<int>(
+            valueListenable: Profiles.changed,
+            builder: (context, _, _) => SettingsTile(
+              icon: Icons.account_circle_rounded,
+              leading: ProfileAvatar.of(Profiles.active, size: 36),
+              title: profileName(Profiles.active, l10n),
+              subtitle: l10n.settingsProfileSubtitle,
+              onTap: () => openProfiles(context),
+            ),
+          ),
+          ValueListenableBuilder<int>(
+            valueListenable: Profiles.changed,
+            builder: (context, _, _) => Profiles.all.length < 2
+                ? const SizedBox.shrink()
+                : SettingsTile(
+                    icon: Icons.switch_account_rounded,
+                    title: l10n.profileAskAtLaunch,
+                    subtitle: Profiles.askAtLaunch
+                        ? l10n.profileAskAtLaunchOn
+                        : l10n.profileAskAtLaunchOff,
+                    trailing: Switch(
+                      value: Profiles.askAtLaunch,
+                      onChanged: Profiles.setAskAtLaunch,
+                    ),
+                    onTap: () => Profiles.setAskAtLaunch(!Profiles.askAtLaunch),
+                  ),
+          ),
+          ValueListenableBuilder<int>(
+            valueListenable: CloudSync.instance.status,
+            builder: (context, _, _) {
+              final sync = CloudSync.instance;
+              final last = sync.lastSync;
+              return SettingsTile(
+                icon: Icons.sync_rounded,
+                title: l10n.sync,
+                subtitle: !sync.enabled
+                    ? l10n.syncOffSubtitle
+                    : l10n.syncOnSubtitle(
+                        last == null
+                            ? l10n.syncNotYet
+                            : TimeOfDay.fromDateTime(last).format(context),
+                      ),
+                onTap:
+                    () => // The root navigator: a phone's dock lies over the shell's pages.
+                    Navigator.of(context, rootNavigator: true).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const SyncScreen(),
+                      ),
+                    ),
+              );
+            },
+          ),
+          ListenableBuilder(
+            listenable: PartySession.instance,
+            builder: (context, _) => SettingsTile(
+              icon: Icons.groups_rounded,
+              isLast: true,
+              title: l10n.party,
+              subtitle: PartySession.instance.active
+                  ? l10n.partyActive(
+                      prettyPartyCode(PartySession.instance.code ?? ''),
+                    )
+                  : l10n.partySubtitle,
+              onTap: () => showPartyDialog(
+                Navigator.of(context, rootNavigator: true).context,
+                canStart: false,
+              ),
+            ),
+          ),
+        ],
+      );
+
+  Widget _watchingGroup(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+    GeneralSettings generalSettings,
+  ) => SettingsGroup(
+    title: l10n.settingsWatching,
+    children: [
+      SettingsTile(
+        icon: Icons.play_circle_outline_rounded,
+        title: l10n.player,
+        subtitle: l10n.settingsPlayerSubtitle,
+        onTap: () => const PlayerSettingsRoute().go(context),
+      ),
+      SettingsTile(
+        icon: Icons.manage_accounts_rounded,
+        title: l10n.settingsAccounts,
+        subtitle: l10n.settingsAccountsSubtitle,
+        onTap: () => const AccountSettingsRoute().go(context),
+      ),
+      SettingsTile(
+        icon: Icons.download_rounded,
+        title: l10n.downloads,
+        subtitle: l10n.settingsDownloadsSubtitle,
+        onTap: () => const DownloadSettingsRoute().go(context),
+      ),
+      SettingsTile(
+        icon: Icons.history_rounded,
+        isLast: true,
+        title: l10n.recordWatchHistory,
+        subtitle: generalSettings.watchHistoryEnabled
+            ? l10n.enabled
+            : l10n.disabled,
+        trailing: Switch(
+          value: generalSettings.watchHistoryEnabled,
+          onChanged: (val) => ref
+              .read(generalSettingsProvider.notifier)
+              .setWatchHistoryEnabled(val),
+        ),
+        onTap: () => ref
+            .read(generalSettingsProvider.notifier)
+            .setWatchHistoryEnabled(!generalSettings.watchHistoryEnabled),
+      ),
+    ],
+  );
+
+  Widget _appearanceGroup(
     BuildContext context,
     WidgetRef ref,
     AppLocalizations l10n,
@@ -117,7 +244,7 @@ class SettingsScreen extends ConsumerWidget {
   ) {
     final fullScreenModeEnabled = ref.watch(fullScreenModeProvider);
     return SettingsGroup(
-      title: l10n.general,
+      title: l10n.settingsAppearance,
       children: [
         SettingsTile(
           icon: Icons.dark_mode_rounded,
@@ -143,22 +270,6 @@ class SettingsScreen extends ConsumerWidget {
           ),
         ),
         SettingsTile(
-          icon: Icons.history_rounded,
-          title: l10n.recordWatchHistory,
-          subtitle: generalSettings.watchHistoryEnabled
-              ? l10n.enabled
-              : l10n.disabled,
-          trailing: Switch(
-            value: generalSettings.watchHistoryEnabled,
-            onChanged: (val) => ref
-                .read(generalSettingsProvider.notifier)
-                .setWatchHistoryEnabled(val),
-          ),
-          onTap: () => ref
-              .read(generalSettingsProvider.notifier)
-              .setWatchHistoryEnabled(!generalSettings.watchHistoryEnabled),
-        ),
-        SettingsTile(
           icon: Icons.title_rounded,
           title: l10n.titlePosition,
           subtitle: getTitlePositionLabel(generalSettings.titlePosition, l10n),
@@ -169,71 +280,8 @@ class SettingsScreen extends ConsumerWidget {
           ),
         ),
         SettingsTile(
-          icon: Icons.account_circle_rounded,
-          title: l10n.profileSwitch,
-          subtitle: l10n.profilesSettingsSubtitle(
-            profileName(Profiles.active, l10n),
-          ),
-          onTap: () => openProfiles(context),
-        ),
-        ValueListenableBuilder<int>(
-          valueListenable: Profiles.changed,
-          builder: (context, _, _) => Profiles.all.length < 2
-              ? const SizedBox.shrink()
-              : SettingsTile(
-                  icon: Icons.groups_rounded,
-                  title: l10n.profileAskAtLaunch,
-                  subtitle: Profiles.askAtLaunch
-                      ? l10n.profileAskAtLaunchOn
-                      : l10n.profileAskAtLaunchOff,
-                  trailing: Switch(
-                    value: Profiles.askAtLaunch,
-                    onChanged: Profiles.setAskAtLaunch,
-                  ),
-                  onTap: () => Profiles.setAskAtLaunch(!Profiles.askAtLaunch),
-                ),
-        ),
-        ValueListenableBuilder<int>(
-          valueListenable: CloudSync.instance.status,
-          builder: (context, _, _) {
-            final sync = CloudSync.instance;
-            final last = sync.lastSync;
-            return SettingsTile(
-              icon: Icons.sync_rounded,
-              title: l10n.sync,
-              subtitle: !sync.enabled
-                  ? l10n.syncOffSubtitle
-                  : l10n.syncOnSubtitle(
-                      last == null
-                          ? l10n.syncNotYet
-                          : TimeOfDay.fromDateTime(last).format(context),
-                    ),
-              onTap:
-                  () => // The root navigator: a phone's dock lies over the shell's pages.
-                  Navigator.of(context, rootNavigator: true).push(
-                    MaterialPageRoute<void>(builder: (_) => const SyncScreen()),
-                  ),
-            );
-          },
-        ),
-        ListenableBuilder(
-          listenable: PartySession.instance,
-          builder: (context, _) => SettingsTile(
-            icon: Icons.groups_rounded,
-            title: l10n.party,
-            subtitle: PartySession.instance.active
-                ? l10n.partyActive(
-                    prettyPartyCode(PartySession.instance.code ?? ''),
-                  )
-                : l10n.partySubtitle,
-            onTap: () => showPartyDialog(
-              Navigator.of(context, rootNavigator: true).context,
-              canStart: false,
-            ),
-          ),
-        ),
-        SettingsTile(
           icon: Icons.speed_rounded,
+          isLast: !_supportsFullScreenMode(context),
           title: l10n.lightGraphics,
           subtitle: lightGraphicsLabel(l10n),
           onTap: () => showLightGraphicsDialog(context),
@@ -244,6 +292,7 @@ class SettingsScreen extends ConsumerWidget {
         if (_supportsFullScreenMode(context))
           SettingsTile(
             icon: Icons.tv_rounded,
+            isLast: true,
             title: l10n.fullScreenMode,
             subtitle: l10n.fullScreenModeSubtitle,
             trailing: Switch(
@@ -255,67 +304,46 @@ class SettingsScreen extends ConsumerWidget {
                 .read(fullScreenModeProvider.notifier)
                 .setEnabled(!fullScreenModeEnabled),
           ),
-        SettingsTile(
-          icon: Icons.play_circle_outline_rounded,
-          title: l10n.player,
-          subtitle: 'Default player, gestures, decoding & quality',
-          onTap: () => const PlayerSettingsRoute().go(context),
-        ),
-        SettingsTile(
-          icon: Icons.manage_accounts_rounded,
-          title: '${l10n.accounts}, ${l10n.network} & ${l10n.downloads}',
-          subtitle: 'Subtitles, tracking, network, DNS & downloads',
-          isLast: true,
-          onTap: () => const AccountSettingsRoute().go(context),
-        ),
       ],
     );
   }
 
-  Widget _buildAppDataSettingsGroup(
+  Widget _networkAndStorageGroup(
     BuildContext context,
     WidgetRef ref,
     AppLocalizations l10n,
-  ) {
-    return SettingsGroup(
-      title: '${l10n.appData} & ${l10n.developer}',
-      children: [
-        if (!kIsWeb)
-          SettingsTile(
-            icon: Icons.cleaning_services_rounded,
-            title: l10n.clearCache,
-            subtitle: ref
-                .watch(cacheSizeProvider)
-                .when(
-                  data: (bytes) =>
-                      '${l10n.clearCacheSubtitle} • ${_formatBytes(bytes)}',
-                  loading: () => l10n.calculating,
-                  error: (_, _) => l10n.clearCacheSubtitle,
-                ),
-            onTap: () => showClearCacheDialog(context, ref),
-          ),
+  ) => SettingsGroup(
+    title: l10n.settingsNetworkStorage,
+    children: [
+      SettingsTile(
+        icon: Icons.dns_rounded,
+        title: l10n.network,
+        subtitle: l10n.settingsNetworkSubtitle,
+        onTap: () => const NetworkSettingsRoute().go(context),
+      ),
+      if (!kIsWeb)
         SettingsTile(
-          icon: Icons.restore_rounded,
-          title: l10n.resetDataKeepExtensions,
-          subtitle: l10n.resetDataSubtitle,
-          onTap: () => showResetDataDialog(context, ref),
+          icon: Icons.cleaning_services_rounded,
+          title: l10n.clearCache,
+          subtitle: ref
+              .watch(cacheSizeProvider)
+              .when(
+                data: (bytes) =>
+                    '${l10n.clearCacheSubtitle} • ${_formatBytes(bytes)}',
+                loading: () => l10n.calculating,
+                error: (_, _) => l10n.clearCacheSubtitle,
+              ),
+          onTap: () => showClearCacheDialog(context, ref),
         ),
-        SettingsTile(
-          icon: Icons.delete_forever_rounded,
-          title: l10n.factoryReset,
-          subtitle: l10n.factoryResetSubtitle,
-          onTap: () => showFactoryResetDialog(context, ref),
-        ),
-        SettingsTile(
-          icon: Icons.developer_mode_rounded,
-          title: l10n.developerOptions,
-          subtitle: l10n.developerOptionsSubtitle,
-          isLast: true,
-          onTap: () => const DeveloperOptionsRoute().go(context),
-        ),
-      ],
-    );
-  }
+      SettingsTile(
+        icon: Icons.build_rounded,
+        title: l10n.settingsAdvanced,
+        subtitle: l10n.settingsAdvancedSubtitle,
+        isLast: true,
+        onTap: () => const AdvancedSettingsRoute().go(context),
+      ),
+    ],
+  );
 
   Widget _buildAboutSettingsGroup(
     BuildContext context,
@@ -325,6 +353,13 @@ class SettingsScreen extends ConsumerWidget {
     return SettingsGroup(
       title: l10n.about,
       children: [
+        CheckForUpdatesTile(
+          version: versionAsync.when(
+            data: (v) => v,
+            loading: () => l10n.loading,
+            error: (err, stack) => l10n.unknown,
+          ),
+        ),
         SettingsTile(
           icon: Icons.code_rounded,
           title: l10n.skyStreamDev,
@@ -354,6 +389,7 @@ class SettingsScreen extends ConsumerWidget {
         SettingsTile(
           icon: Icons.gavel_rounded,
           title: l10n.openSourceLicences,
+          isLast: true,
           subtitle: l10n.openSourceLicencesSubtitle,
           onTap: () => showLicensePage(
             context: context,
@@ -364,17 +400,6 @@ class SettingsScreen extends ConsumerWidget {
                 '${l10n.appLegalese}\n\n${l10n.skyStreamDevLegalese}',
           ),
         ),
-        SettingsTile(
-          icon: Icons.info_outline_rounded,
-          title: l10n.version,
-          subtitle: versionAsync.when(
-            data: (v) => v,
-            loading: () => l10n.loading,
-            error: (err, stack) => l10n.unknown,
-          ),
-          trailing: const SizedBox.shrink(),
-        ),
-        const CheckForUpdatesTile(),
       ],
     );
   }

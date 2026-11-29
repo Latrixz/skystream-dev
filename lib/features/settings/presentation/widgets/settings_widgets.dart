@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/router/app_router.dart';
 import '../../../../core/utils/layout_constants.dart';
 import '../../../../shared/focus/app_focus.dart';
 
@@ -31,19 +32,20 @@ class SettingsGroup extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: LayoutConstants.spacingMd,
-            vertical: LayoutConstants.spacingSm,
-          ),
-          child: Text(
-            title,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: Theme.of(context).colorScheme.primary,
-              fontWeight: FontWeight.bold,
+        if (title.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: LayoutConstants.spacingMd,
+              vertical: LayoutConstants.spacingSm,
+            ),
+            child: Text(
+              title,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
-        ),
         Container(
           margin: const EdgeInsets.symmetric(
             horizontal: LayoutConstants.spacingMd,
@@ -64,6 +66,9 @@ class SettingsGroup extends StatelessWidget {
 
 class SettingsTile extends StatefulWidget {
   final IconData icon;
+
+  /// In the icon's place: a picture.
+  final Widget? leading;
   final String title;
   final String? subtitle;
   final Widget? trailing;
@@ -75,6 +80,7 @@ class SettingsTile extends StatefulWidget {
   const SettingsTile({
     super.key,
     required this.icon,
+    this.leading,
     required this.title,
     this.subtitle,
     this.trailing,
@@ -145,14 +151,16 @@ class _SettingsTileState extends State<SettingsTile> {
               child: ListTile(
                 focusColor: Colors.transparent,
                 hoverColor: primary.withValues(alpha: 0.10),
-                leading: Container(
-                  padding: const EdgeInsets.all(LayoutConstants.spacingXs),
-                  decoration: BoxDecoration(
-                    color: primary.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Icon(widget.icon, color: primary, size: 20),
-                ),
+                leading:
+                    widget.leading ??
+                    Container(
+                      padding: const EdgeInsets.all(LayoutConstants.spacingXs),
+                      decoration: BoxDecoration(
+                        color: primary.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Icon(widget.icon, color: primary, size: 20),
+                    ),
                 title: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -287,3 +295,49 @@ class _ScrollIntoViewState extends State<ScrollIntoView> {
 /// into view. Pair with `autofocus: isCurrent` on the row itself.
 Widget currentOption({required bool isCurrent, required Widget child}) =>
     isCurrent ? ScrollIntoView(child: child) : child;
+
+/// A page of groups under Settings, with its way back.
+class SettingsSubPage extends StatelessWidget {
+  const SettingsSubPage({
+    required this.title,
+    required this.children,
+    super.key,
+  });
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      leading: IconButton(
+        icon: const Icon(Icons.arrow_back_rounded),
+        tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+        onPressed: () {
+          if (Navigator.of(context).canPop()) {
+            Navigator.of(context).pop();
+          } else {
+            const SettingsRoute().go(context);
+          }
+        },
+      ),
+      title: Text(title),
+    ),
+    body: Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 800),
+        child: FocusTraversalGroup(
+          policy: ReadingOrderTraversalPolicy(),
+          child: ListView(
+            // Clear of the shell's floating bar, which lies over this page.
+            padding: EdgeInsets.only(
+              top: LayoutConstants.spacingXs,
+              bottom: LayoutConstants.shellBottomContentPadding(context),
+            ),
+            children: children,
+          ),
+        ),
+      ),
+    ),
+  );
+}

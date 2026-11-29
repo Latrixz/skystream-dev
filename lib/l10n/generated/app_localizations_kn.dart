@@ -3072,4 +3072,57 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get partyYoursToStart => 'ಪ್ರಾರಂಭಿಸಲು ಶೀರ್ಷಿಕೆ ತೆರೆದು ಪ್ಲೇ ಒತ್ತಿ';
+
+  @override
+  String get settingsProfileDevices => 'ಪ್ರೊಫೈಲ್ ಮತ್ತು ಸಾಧನಗಳು';
+
+  @override
+  String get settingsProfileSubtitle => 'ಪ್ರೊಫೈಲ್ ಬದಲಿಸಿ, ಸೇರಿಸಿ ಅಥವಾ ಸಂಪಾದಿಸಿ';
+
+  @override
+  String get settingsWatching => 'ವೀಕ್ಷಣೆ';
+
+  @override
+  String get settingsAppearance => 'ನೋಟ';
+
+  @override
+  String get settingsNetworkStorage => 'ನೆಟ್‌ವರ್ಕ್ ಮತ್ತು ಸಂಗ್ರಹಣೆ';
+
+  @override
+  String get settingsAccounts => 'ಖಾತೆಗಳು ಮತ್ತು ಸೇವೆಗಳು';
+
+  @override
+  String get settingsAccountsSubtitle =>
+      'ಟ್ರ್ಯಾಕರ್‌ಗಳು, ಉಪಶೀರ್ಷಿಕೆ ಸೇವೆಗಳು, TMDB ಮತ್ತು ಸ್ಕಿಪ್ ಸಮಯಗಳು';
+
+  @override
+  String get settingsPlayerSubtitle =>
+      'ಡೀಫಾಲ್ಟ್ ಪ್ಲೇಯರ್, ಗೆಸ್ಚರ್, ಡಿಕೋಡಿಂಗ್ ಮತ್ತು ಗುಣಮಟ್ಟ';
+
+  @override
+  String get settingsDownloadsSubtitle =>
+      'ಎಲ್ಲಿ ಉಳಿಸಲಾಗುತ್ತದೆ ಮತ್ತು ಒಮ್ಮೆಗೆ ಎಷ್ಟು';
+
+  @override
+  String get settingsNetworkSubtitle => 'ಸುರಕ್ಷಿತ DNS ಮತ್ತು GitHub ಪ್ರಾಕ್ಸಿ';
+
+  @override
+  String get settingsAdvanced => 'ಮರುಹೊಂದಿಕೆ ಮತ್ತು ಡೆವಲಪರ್';
+
+  @override
+  String get settingsAdvancedSubtitle =>
+      'ಡೇಟಾ ಮರುಹೊಂದಿಕೆ, ಫ್ಯಾಕ್ಟರಿ ಮರುಹೊಂದಿಕೆ ಮತ್ತು ಡೆವಲಪರ್ ಆಯ್ಕೆಗಳು';
+
+  @override
+  String get settingsReset => 'ಮರುಹೊಂದಿಸಿ';
+
+  @override
+  String get settingsTrackers => 'ಟ್ರ್ಯಾಕರ್‌ಗಳು';
+
+  @override
+  String get settingsMetadata => 'ಮೆಟಾಡೇಟಾ ಮತ್ತು ಸ್ಕಿಪ್ ಸಮಯಗಳು';
+
+  @override
+  String get partyCannot =>
+      'ಇದನ್ನು ಒಟ್ಟಿಗೆ ವೀಕ್ಷಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ: ಲೈವ್ ಸ್ಟ್ರೀಮ್‌ಗಳು, ಟೊರೆಂಟ್‌ಗಳು, Stremio ಶೀರ್ಷಿಕೆಗಳು ಮತ್ತು ಈ ಸಾಧನದ ಫೈಲ್‌ಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳಲಾಗುವುದಿಲ್ಲ.';
 }

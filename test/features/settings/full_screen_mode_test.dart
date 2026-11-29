@@ -220,6 +220,12 @@ void main() {
       WidgetTester tester, {
       required TargetPlatform platform,
     }) async {
+      // The whole page: rows out of view aren't built, and the absences below
+      // would say nothing.
+      tester.view
+        ..physicalSize = const Size(800, 2600)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
