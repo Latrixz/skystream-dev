@@ -23,7 +23,7 @@ import 'package:skystream/l10n/generated/app_localizations.dart';
 final _shots = Platform.environment['PARTY_SHOTS'];
 
 class _Client extends PartyClient {
-  _Client() : super(code: 'AY29HH', name: 'Me');
+  _Client() : super(code: 'PARTY2', name: 'Me');
   final reacted = <String>[];
   @override
   Future<void> open() async {}
@@ -230,6 +230,24 @@ void main() {
       );
     });
   }
+
+  testWidgets('the host, with messages over the video', (tester) async {
+    chat();
+    await show(
+      tester,
+      'host',
+      sizes['desktop']!,
+      const Stack(
+        children: [
+          Positioned.fill(child: PartyOverlay()),
+          Positioned.fill(
+            child: PartyDrawer(child: PartyPanel(canStart: true)),
+          ),
+        ],
+      ),
+    );
+    expect(find.text('Everyone can control playback'), findsOneWidget);
+  });
 
   testWidgets('a keyboard over a phone held sideways', (tester) async {
     chat();

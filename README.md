@@ -1,294 +1,164 @@
-# SkyStream
-
 <div align="center">
-  <a href="https://github.com/akashdh11/skystream/releases">
-    <img src="https://img.shields.io/github/downloads/akashdh11/skystream/total?style=for-the-badge&color=1f6feb" />
-  </a>
-  <a href="https://github.com/akashdh11/skystream/stargazers">
-    <img src="https://img.shields.io/github/stars/akashdh11/skystream?style=for-the-badge&color=f1c40f" />
-  </a>
-  <a href="https://github.com/akashdh11/skystream/releases">
-    <img src="https://img.shields.io/github/v/release/akashdh11/skystream?style=for-the-badge&color=f39c12" />
-  </a>
-  <a href="https://github.com/akashdh11/skystream/issues">
-    <img src="https://img.shields.io/github/issues/akashdh11/skystream?style=for-the-badge&color=e74c3c" />
-  </a>
-  <a href="https://github.com/akashdh11/skystream/issues?q=is%3Aissue+is%3Aclosed">
-    <img src="https://img.shields.io/github/issues-search/akashdh11/skystream?query=is%3Aissue+is%3Aclosed&style=for-the-badge&color=2ecc71" />
-  </a>
-  <a href="https://github.com/akashdh11/skystream/commits/main">
-    <img src="https://img.shields.io/github/last-commit/akashdh11/skystream?style=for-the-badge&color=17a2b8" />
-  </a>
+
+# SkyStream Dev
+
+A community build of [SkyStream](https://github.com/akashdh11/skystream) with watch parties, profiles, sync and a lot of TV polish.
+
+[![Download](https://img.shields.io/github/v/release/Latrixz/skystream-dev?style=for-the-badge&label=Download&color=1f6feb)](https://github.com/Latrixz/skystream-dev/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Latrixz/skystream-dev/total?style=for-the-badge&color=2ecc71)](https://github.com/Latrixz/skystream-dev/releases)
+[![Telegram](https://img.shields.io/badge/Telegram-csasian-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/csasian)
+[![License](https://img.shields.io/badge/License-GPL--3.0-f39c12?style=for-the-badge)](LICENSE)
+
+<img src="screenshots/dev/home.png" width="820" alt="Home, with a source's categories">
+
 </div>
 
+> **SkyStream Dev is a modified version of SkyStream, made by [Akash (akashdh11)](https://github.com/akashdh11).** The app, its design and its extension engine are the work of Akash and the project's contributors; this build adds the features below. It installs next to the original, and problems with it should be reported to us, not to the original project.
 
+> **The app comes without any video sources.** It plays what the extensions you install provide. Please don't make or use extensions that break the law where you live.
 
-**⚠️ Warning: By default, this app doesn't provide any video sources; you have to install extensions to add functionality to the app.**
+## What this build adds
 
-**A new, cross-platform media streaming application inspired by CloudStream.**
+### 👥 Watch party
 
-> **Note**: This project is an independent application built with Flutter. While it supports similar extension formats, it is a simplified, modern re-imagining and is **not** a direct clone or fork of the official client.
+Watch in step with friends, each on their own device and from their own source. Nothing is streamed between you: only play, pause and position are shared.
 
-**Please don't create illegal extensions or use any that host any copyrighted media.** This project does not condone copyright infringement.
+<p align="center"><img src="screenshots/dev/watch-party-chat.png" width="820" alt="The chat panel beside the video"></p>
 
-## Community
+- **Start from the title's page, the player or Home**; friends join with a 6-character code or by scanning a QR code
+- **Stays in step by itself**: small differences are evened out unnoticeably, and it waits for someone whose video stalls
+- **Everyone gets the host's video**: when a source offers several versions of an episode, the party opens the same one for everybody, and lets you line yours up when it isn't available
+- **Chat** in a see-through panel beside the video, and messages that float across it
+- **Reactions**, quick phrases for TV remotes, and a way to hide someone's messages
+- Join late, rejoin after a restart, and "Still watching?" when everyone has fallen asleep
+- The host decides whether everyone can control playback
 
-Join the discussion, get help, or find new extensions on our Telegram channel or Discord server:
+| | |
+|:---:|:---:|
+| <img src="screenshots/dev/watch-party.png" width="420" alt="The party window"> | <img src="screenshots/dev/watch-party-joining.png" width="420" alt="Joining a party"> |
+| <img src="screenshots/dev/watch-party-messages.png" width="420" alt="Messages over the video"> | <img src="screenshots/dev/watch-party-phone.png" width="200" alt="Chat on a phone"> |
 
-<a href="https://t.me/+Ez5Vsv2pUUFjZmNl">
-  <img src="https://img.shields.io/badge/Telegram-Channel-blue?style=for-the-badge&logo=telegram">
-</a>
+### 🙂 Profiles
 
-<br>
+Everyone has their own Continue Watching, bookmarks and tracker accounts, with a 3D profile picture and an optional 4-digit PIN.
 
+<p align="center"><img src="screenshots/dev/profiles.png" width="640" alt="Who's watching?"></p>
 
-<a href="https://discord.gg/73XGA8Mxn9">
-  <img src="https://invidget.switchblade.xyz/73XGA8Mxn9">
-</a>
+### 🔄 Sync between your devices
 
+Continue Watching, bookmarks, profiles and your API keys follow you between phone, TV, Mac and PC. Add a device by scanning a QR code or with a 6-digit PIN. No account needed.
 
-## Overview
+| | |
+|:---:|:---:|
+| <img src="screenshots/dev/sync.png" width="420" alt="Sync on a computer"> | <img src="screenshots/dev/sync-tv.png" width="420" alt="Sync on a TV"> |
 
-SkyStream is a modern, media streaming client. It draws inspiration from the versatile architecture of CloudStream but implements a custom, cross-platform JavaScript engine for extensions, enabling support for Android, iOS, and Desktop from a single codebase.
+### 📥 Downloads that save streams
 
-### Built With
+Episodes that only stream (HLS) can be saved too, with pause and resume. Downloads go gently, so sites don't block you halfway.
 
-![Flutter](https://img.shields.io/badge/Flutter-%2302569B.svg?style=for-the-badge&logo=Flutter&logoColor=white) ![Dart](https://img.shields.io/badge/dart-%230175C2.svg?style=for-the-badge&logo=dart&logoColor=white) ![Riverpod](https://img.shields.io/badge/Riverpod-%232D3748.svg?style=for-the-badge&logo=riverpod&logoColor=white) ![Hive](https://img.shields.io/badge/Hive-%23DE3027.svg?style=for-the-badge&logo=hive&logoColor=white)
+### 📺 Made for TV remotes
 
-### Screenshots
+- The remote moves cleanly row by row, with a clear focus ring
+- **Light graphics** for TV boxes and slower PCs (automatic), for smoother scrolling
+- **Volume levelling**: quiet episodes come up to a normal level
 
-### 📱 Mobile
+### 🧩 Better with CloudStream sources
 
-<p align="center">
-  <img src="screenshots/mobile/home.png" width="360" />
-    <img src="screenshots/mobile/discover.png" width="360" />
-  <img src="screenshots/mobile/details.png" width="360" />
-  <img src="screenshots/mobile/settings.png" width="360" />
-</p>
+- Browse a source's own **categories**, with its filters, sorting and search
+- HD/4K badges, results as you type, full lists for every row, and a nicer source picker
+- A source's own links play before backups from other sources
+- `cloudstreamrepo://` links open in the app
 
-### 📺 Large screen
+### And also
 
-<p align="center">
-  <img src="screenshots/tv/details_1.png" width="720" />
-  <img src="screenshots/tv/details_2.png" width="720" />
-</p>
+- **Trakt, AniList, MyAnimeList and Simkl** sign-in, per profile
+- **Check for updates** in Settings, beside the check at launch
+- A Pink theme, subtitle fixes, DNS fixes, and many smaller things
 
-## Supported Platforms
+Everything SkyStream itself offers is here too: live TV, Nuvio plugins and Stremio add-ons, subtitles from OpenSubtitles, SubDL and SubSource, intro skipping, external players, and 40+ languages. See the [original project](https://github.com/akashdh11/skystream) for the full list.
 
-| Platform       |         Support          |
-|:---------------|:------------------------:|
-| **Android**    |            ✅             |
-| **Android TV** |            ✅             |
-| **iOS**        | ✅ (Sideloading required) |
-| **Windows**    |            ✅             |
-| **macOS**      |            ✅             |
-| **Linux**      |            ✅             |
+## Install
 
-## ✨ Features
+Get the latest version from **[Releases](https://github.com/Latrixz/skystream-dev/releases/latest)**.
 
-💡 **SkyStream** is designed as a **scalable, plugin-driven, cross-platform streaming platform**—delivering flexibility, performance, and a seamless viewing experience across all devices.
+| Device | File |
+|:--|:--|
+| **Android phone** | `skystream-dev-android-arm64-v8a-….apk` (older phones: `armeabi-v7a`) |
+| **Android TV / TV box** | `skystream-dev-android-armeabi-v7a-….apk` |
+| **Windows** | `skystream-dev-windows-x64-….zip` |
+| **Mac** (Apple silicon and Intel) | `skystream-dev-macos-universal-….dmg` |
+| **iPhone / iPad** | `skystream-dev-ios-unsigned-….ipa` |
 
-### 🔎 Powerful Search & Discovery
-- 🔍 **Plugin-wise Search** – Search within specific providers for more accurate results  
-- 💡 **Smart Search Suggestions** – Get real-time suggestions while typing  
-- 🌐 **Advanced Discovery (TMDB Integration)** – Explore trending, popular, and filtered content  
-- 🎯 **Custom Home Experience** – Set Explore as your default landing screen  
-- 🌍 **Multi-language Filtering** – Discover content across 40+ languages
+<details>
+<summary><b>Android and Android TV</b></summary>
 
-### 🎬 Advanced Streaming Experience
-- 📺 **Live Streaming Support** – Watch live content with improved reliability  
-- ▶️ **Resume Playback** – Continue watching from where you left off  
-- ⏩ **Playback Speed Control** – Adjust speed to your preference  
-- 🎚️ **Default Quality Selection** – Set preferred streaming quality  
-- 📑 **Episode Overlay** – Browse and switch episodes inside the player  
-- 🔍 **Detailed Loading Insights** – View source details while content loads
+Open the APK and tap **Install**. You may need to allow installing from your browser or file manager. It installs beside the original SkyStream.
+</details>
 
-### 🔗 Integrations & Tracking
-- 🔄 **Multi-Tracker Sync** – Keep your watch list and progress synchronized across **Trakt**, **Simkl**, **MyAnimeList (MAL)**, and **AniList**
-- ⏭️ **Smart Skip (Intro/Outro)** – Seamlessly skip intro and outro sequences using **IntroDB** and **Anime Skip** integration
+<details>
+<summary><b>Windows</b></summary>
 
-### 🧩 Extensions: SkyStream, CloudStream, Nuvio & Stremio
-SkyStream plays from four kinds of extensions, side by side. Install and manage each of them in **Settings → Extensions**.
-- 🔌 **SkyStream plugins** – SkyStream's own JavaScript providers. One plugin can carry several providers, follow a site to its new domain, and log what it does in the app's developer tools
-- ☁️ **CloudStream extensions** – Run CloudStream `.cs3` extensions on Android, iOS, macOS, Windows and Linux. Add a repository by its URL, a `cloudstreamrepo://` link or a shortcode
-- 🕸️ **Nuvio plugins** – Nuvio's scrapers find streams for the movies and shows you open from TMDB, listed together so you pick one
-- 🧱 **Stremio add-ons** – Install any add-on by its manifest URL or from the community directory
-- 🔎 **One search for all of them** – A single search bar covers SkyStream, CloudStream, Stremio and Nuvio, with a section per source and every result tagged with where it came from
+Unzip the file and run `skystream.exe`. If Windows warns about an unknown publisher, choose **More info → Run anyway**.
+</details>
 
-### 💬 Subtitles & Content Flexibility
-- 🌍 **External Subtitles Support** – Integrated with:
-  - OpenSubtitles  
-  - SubDL  
-  - Subsource  
-- 📝 **Subtitle Styling** – Customizable font size and colors
+<details>
+<summary><b>Mac</b></summary>
 
-### 📥 Offline & External Playback
-- ⬇️ **Download Content** – Watch offline anytime  
-- 🎥 **External Player Support** – Play content in your preferred media player
+Open the `.dmg` and drag SkyStream Dev to Applications. The app isn't notarized, so the first time go to **System Settings → Privacy & Security** and click **Open Anyway**. If macOS says it's damaged, run this once in Terminal:
 
-### 📺 Cross-Platform Support
-- 📱 Android & iOS  
-- 💻 macOS, Windows & Linux  
-- 📺 Android TV + tvOS (Apple TV) support
-
-### ⚡ Performance & Reliability
-- 🚀 **Optimized Performance** – Faster load times and smoother UI  
-- 🧠 **New JavaScript Engine (`quick_js_ng`)** – Better execution and compatibility  
-- 🌐 **DNS over HTTPS** – Bypass ISP restrictions for improved access  
-- 📉 **Reduced App Size** – Lightweight and efficient  
-- 🔧 **Stability Improvements** – Enhanced reliability across all platforms
-
-### 🎨 Modern UI/UX
-- 🎨 **Clean & Modern Interface** – Redesigned Home and Details screens  
-- 🧭 **Improved Navigation** – Explore-based content discovery  
-- 🌗 **Theme Improvements** – Better light mode and UI consistency  
-- 🖥️ **Enhanced Desktop Experience** – Improved windowed mode support
-
-### 🌍 Global Accessibility
-- 🌐 **40+ Language Support** – Fully localized experience  
-- 🎯 **Region-aware Discovery** – Content tailored to global audiences
-
-## 📥 Installation
-
-Download the latest version from the **[Releases Page](https://github.com/akashdh11/skystream/releases/latest)**.
-
-### 🤖 Android / Android TV
-1. Download the `skystream-android-arm64-v8a-vX.Y.Z.apk` (recommended for most modern phones) or `skystream-android-armeabi-v7a-vX.Y.Z.apk` (for TV) from Releases.
-2. Open the file and tap **Install**.
-   - *Note: You may need to allow "Install from Unknown Sources" in your browser settings.*
-3. Open SkyStream and install extensions via **Settings > Extensions**.
-
-### 🍏 iOS (Sideloading)
-SkyStream is not on the App Store. You must **sideload** it using a computer.
-
-**Requirements:**
-- A Computer (Windows or macOS)
-- [Impactor](https://impactor.khcrysalis.dev/) (Free and OpenSource) or [Sideloadly](https://sideloadly.io/) (Free)
-- [iTunes](https://support.apple.com/en-us/106372) (if on Windows)
-
-**Guide**
-- [Impactor Guide](https://impactor.khcrysalis.dev/docs/getting-started/installing/)
-- [Sideloadly Video Guide](https://www.youtube.com/watch?v=vqTsavQc3lQ)
-
-**Steps:**
-1. Download `skystream-ios-unsigned-vX.Y.Z.ipa` from the [Releases Page](https://github.com/akashdh11/skystream/releases/latest).
-2. Open **Impactor** or **Sideloadly** on your computer.
-3. Connect your iPhone/iPad via USB.
-4. Drag the `.ipa` file into the Sideloadly window.
-5. Enter your **Apple ID** in the configured field.
-6. Click **Start**.
-7. Once finished, the app will appear on your home screen.
-8. On your device, go to **Settings > General > VPN & Device Management**, tap your email, and select **Trust**.
-9. Set up Wi-Fi sync to automatically refresh your apps in the background
-
-### 💻 Windows / macOS
-1. Download the file for your system from Releases:
-   - **Windows (x64):** the `SkyStream-Windows-x64-Setup` installer (`.exe`), or `skystream-windows-x64-vX.Y.Z.zip` to run without installing.
-   - **macOS:** `skystream-macos-arm64-vX.Y.Z.dmg` for Apple silicon, `skystream-macos-x64-vX.Y.Z.dmg` for Intel (a `.zip` of each is there too).
-2. Install the app.
-3. Run it from your app launcher.
-   - *macOS Note: If you see an “Unidentified Developer” warning, go to Settings → Privacy & Security and click Open Anyway to allow the app (one-time step).*
-
-### 🐧 Linux
-Each release has three Linux downloads, for **x64** and **arm64** (`skystream-linux-x64-…`, `skystream-linux-arm64-…`). They need glibc 2.35 or newer: Ubuntu 22.04, Debian 12, Fedora 36 or later.
-
-| File | For |
-|:-----|:----|
-| `skystream-linux-<arch>-vX.Y.Z.deb` | Debian, Ubuntu and their derivatives. Installs everything SkyStream needs. |
-| `skystream-linux-<arch>-vX.Y.Z.AppImage` | Any distribution. Runs without installing. |
-| `skystream-linux-<arch>-vX.Y.Z.tar.gz` | Any distribution, unpacked wherever you like. |
-
-**`.deb`** – apt installs SkyStream with VLC, WebKitGTK and the other libraries it needs:
 ```bash
-sudo apt install ./skystream-linux-x64-vX.Y.Z.deb
+xattr -cr "/Applications/SkyStream Dev.app"
+```
+</details>
+
+<details>
+<summary><b>iPhone and iPad</b></summary>
+
+The `.ipa` is unsigned and has to be sideloaded with [Sideloadly](https://sideloadly.io/) or [Impactor](https://impactor.khcrysalis.dev/) and your own Apple ID. Afterwards, trust your Apple ID under **Settings → General → VPN & Device Management**.
+</details>
+
+<details>
+<summary><b>Linux</b></summary>
+
+We don't publish Linux builds. Build it from source, or use the [original SkyStream](https://github.com/akashdh11/skystream/releases).
+</details>
+
+## Add sources
+
+In **Settings → Extensions** you can add SkyStream, CloudStream, Nuvio and Stremio extensions. For Asian dramas, movies and anime there's our own CloudStream repository, [CloudStream Asian](https://github.com/Latrixz/cloudstream-asian): enter the short code `csasian`, or
+
+```
+https://raw.githubusercontent.com/Latrixz/cloudstream-asian/main/repo.json
 ```
 
-**AppImage** – make it executable, then run it:
+## Privacy
+
+- **Sync** keeps your Continue Watching, bookmarks and profiles on our sync server under your sync code. API keys are encrypted on your device first, so the server can't read them. Syncs nobody has used for 6 months are deleted. It is off until you start it, and you can stop it anytime.
+- **Watch party** sends the room what is playing and where, your profile's name and picture, and what you say in chat. All of it is deleted with the room, ten minutes after the last person leaves. It is off until you start or join one.
+
+## Community and help
+
+Questions, requests and problems: **[t.me/csasian](https://t.me/csasian)**, or [open an issue](https://github.com/Latrixz/skystream-dev/issues) here.
+
+## Build from source
+
 ```bash
-chmod +x skystream-linux-x64-vX.Y.Z.AppImage
-./skystream-linux-x64-vX.Y.Z.AppImage
-```
-*On a system without FUSE (some containers), run it with `--appimage-extract-and-run`.*
-
-**`.tar.gz`** – unpack it and run `skystream` from the folder:
-```bash
-mkdir -p ~/skystream
-tar -xzf skystream-linux-x64-vX.Y.Z.tar.gz -C ~/skystream
-~/skystream/skystream
-```
-
-The AppImage and the `.tar.gz` use VLC, WebKitGTK 4.1, GTK 3 and libsecret from your system, and the AppImage tells you if one is missing. On Debian or Ubuntu:
-```bash
-sudo apt install libvlc5 vlc-plugin-base libwebkit2gtk-4.1-0 libgtk-3-0 libsecret-1-0
-```
-
-## 🛠️ Build from Source
-
-To set up the development environment, clone the repository and run the setup commands. Detailed instructions for environment configuration, platform-specific builds, and project architecture can be found in our contributor guide:
-
-👉 **[CONTRIBUTING.md](docs/CONTRIBUTING.md)**
-
-### Quick Start
-```bash
-git clone https://github.com/akashdh11/skystream.git
-cd skystream
+git clone https://github.com/Latrixz/skystream-dev.git
+cd skystream-dev
 flutter pub get
 flutter gen-l10n
 dart run build_runner build --delete-conflicting-outputs
 flutter run
 ```
 
-Desktop builds need a JDK 17 or newer: CloudStream extensions run on Java on macOS, Windows and Linux (see [CONTRIBUTING.md](docs/CONTRIBUTING.md)).
+Desktop builds need a JDK 17 or newer. Details are in [CONTRIBUTING.md](docs/CONTRIBUTING.md). The servers are in [`sync-worker`](sync-worker) and [`party-worker`](party-worker), so you can run your own.
 
-**Pigeon** – the challenge browser's platform bindings (`packages/challenge_browser`) are generated by Pigeon and committed, so a fresh clone builds without running it. Only after changing `packages/challenge_browser/pigeons/messages.dart`, regenerate its Dart, Kotlin, Swift, C++ and GObject files together:
-```bash
-cd packages/challenge_browser
-dart run pigeon --input pigeons/messages.dart
-```
+## Credits
 
-## 🤝 Contributing
-
-We welcome contributions of all kinds! Whether you are fixing a bug, adding a feature, or helping with translations, your help is appreciated.
-
-- **Found a bug?** Report it on our **[GitHub Issues](https://github.com/akashdh11/skystream/issues)** page.
-- **Want to translate?** See our **[Translation Guide](docs/CONTRIBUTING_TRANSLATIONS.md)**.
-- **Want to build a plugin?** Check the **[Extension Guide](https://github.com/akashdh11/skystream-tools/blob/main/DEVELOPER.md)**.
-- **Need help?** Join the community on **[Discord](https://discord.gg/73XGA8Mxn9)** or **[Telegram](https://t.me/+Ez5Vsv2pUUFjZmNl)**.
-
----
-
-## FAQ
-
-<details>
-<summary><b>How do I install extensions?</b></summary>
-SkyStream uses `.sky` or `.js` extension files. You can install them by navigating to <b>Settings > Extensions > Add Repository</b> and entering a repository URL (e.g., using a shortcode).
-</details>
-
-<details>
-<summary><b>Where is the media stored?</b></summary>
-SkyStream is a streaming client and does not host any content. All media is streamed directly from the third-party extensions you install.
-</details>
-
-
-## Star History
-
-## Star History
-
-<a href="https://star-history.dera.page/#akashdh11/skystream&Date">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://star-history.dera.page/svg?repos=akashdh11/skystream&type=date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://star-history.dera.page/svg?repos=akashdh11/skystream&type=Date" />
-   <img alt="Star History Chart" src="https://star-history.dera.page/svg?repos=akashdh11/skystream&type=Date" />
- </picture>
-</a>
-
-
-## Contributors
-
-<a href="https://github.com/akashdh11/skystream/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=akashdh11/skystream" />
-</a>
+- **[SkyStream](https://github.com/akashdh11/skystream)** by **[Akash (akashdh11)](https://github.com/akashdh11)** and [its contributors](https://github.com/akashdh11/skystream/graphs/contributors). If you like this app, please give the original a star.
+- [CloudStream](https://github.com/recloudstream/cloudstream), whose extensions the app can run.
+- Metadata from [TMDB](https://www.themoviedb.org/). This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 ## License
 
-SkyStream is licensed under the [GNU General Public License v3.0](LICENSE) (GPL-3.0-only). 
+[GNU General Public License v3.0](LICENSE) (GPL-3.0-only), as the original. SkyStream Dev has been modified from SkyStream since November 2026; this repository is its source.
