@@ -277,7 +277,8 @@ extension ProbeOutcomeReach on ProbeOutcome {
 /// was running, and the probes do not overrule them. Distinct from
 /// [isCancelled], which abandons resolution altogether. Completing [abandon]
 /// ends a check still running, for a caller that has stopped waiting - the
-/// screen closing - so nothing it armed outlives it.
+/// screen closing - so nothing it armed outlives it. The first stream [prefer]
+/// takes goes before the rest.
 Future<ResolvedPlayback> resolvePlayback({
   required ProviderReader read,
   required MultimediaItem item,
@@ -290,6 +291,7 @@ Future<ResolvedPlayback> resolvePlayback({
   void Function(int index, ProbeOutcome outcome)? onProbe,
   Future<int>? pick,
   Future<void>? abandon,
+  bool Function(StreamResult stream)? prefer,
 }) async {
   final direct = _directStream(item, videoUrl);
   if (direct != null) {
@@ -354,7 +356,12 @@ Future<ResolvedPlayback> resolvePlayback({
   }
   onCandidates?.call(streams);
 
-  final saved = ranked ? 0 : _savedStreamIndex(read, item, streams);
+  final preferred = prefer == null ? -1 : streams.indexWhere(prefer);
+  final saved = preferred >= 0
+      ? preferred
+      : ranked
+      ? 0
+      : _savedStreamIndex(read, item, streams);
   final index = probeCandidates <= 1
       ? saved
       : await _firstHealthyStream(
@@ -536,6 +543,13 @@ Future<List<StreamResult>> _byQuality(
 
 /// How CS Asian's plugins name a link they found on another of their sources.
 const String _backupMark = '\u5907\u7528 ';
+
+/// What [stream] is called, whichever source it was found through.
+String streamLabel(StreamResult stream) =>
+    (stream.source.startsWith(_backupMark)
+            ? stream.source.substring(_backupMark.length)
+            : stream.source)
+        .trim();
 
 /// [streams] with those from other sources after the source's own. They are
 /// matched by title and can be another show's; whatever their quality, they

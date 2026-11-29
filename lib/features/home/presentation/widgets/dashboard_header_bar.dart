@@ -8,6 +8,7 @@ import 'package:skystream/features/home/presentation/delegates/home_search_deleg
 import 'package:skystream/features/home/presentation/home_provider.dart';
 import 'package:skystream/features/explore/presentation/widgets/hover_border_gradient.dart';
 
+import 'package:skystream/features/party/party_home_button.dart';
 import 'package:skystream/features/sync/cloud_sync.dart';
 
 import 'dart:async';
@@ -158,6 +159,12 @@ class DashboardHeaderBar extends ConsumerWidget {
           ),
 
           const SizedBox(width: 12),
+
+          PartyHomeButton(
+            background: theme.colorScheme.surfaceContainerHighest.withValues(
+              alpha: 0.3,
+            ),
+          ),
 
           const SizedBox(width: 12),
 

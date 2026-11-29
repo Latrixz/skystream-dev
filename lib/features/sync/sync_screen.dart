@@ -27,8 +27,12 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
   final _sync = CloudSync.instance;
   final _codeField = TextEditingController();
   final _pinField = TextEditingController();
-  late final _codeFocus = FocusNode(onKeyEvent: _keysFor(_codeField));
-  late final _pinFocus = FocusNode(onKeyEvent: _keysFor(_pinField));
+  late final _codeFocus = FocusNode(
+    onKeyEvent: remoteTextFieldKeysFor(_codeField),
+  );
+  late final _pinFocus = FocusNode(
+    onKeyEvent: remoteTextFieldKeysFor(_pinField),
+  );
   List<SyncDevice>? _devices;
   bool _busy = false;
   String? _message;
@@ -41,20 +45,6 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
     _sync.status.addListener(_changed);
     _loadDevices();
   }
-
-  /// A remote's arrows leave the field: up/down always, right at the end of
-  /// the text (to the button beside it).
-  FocusOnKeyEventCallback _keysFor(TextEditingController c) => (node, event) {
-    if ((event is KeyDownEvent || event is KeyRepeatEvent) &&
-        event.logicalKey == LogicalKeyboardKey.arrowRight &&
-        c.selection.isCollapsed &&
-        c.selection.baseOffset >= c.text.length &&
-        !deferToSoftKeyboard(node)) {
-      node.focusInDirection(TraversalDirection.right);
-      return KeyEventResult.handled;
-    }
-    return remoteTextFieldKeys(node, event);
-  };
 
   DateTime? _devicesAt;
 

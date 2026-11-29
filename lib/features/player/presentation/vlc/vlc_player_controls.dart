@@ -30,6 +30,7 @@ import 'player_rail.dart';
 import 'player_slider_dialog.dart';
 import 'player_value_selector.dart';
 import 'transient_overlay.dart';
+import '../../../party/party_session.dart';
 import 'vlc_progress_bar.dart';
 import '../components/torrent_info_widget.dart';
 import 'panel/player_panel.dart' show PlayerPanelTab;
@@ -87,6 +88,8 @@ class VlcPlayerControls extends ConsumerStatefulWidget {
     this.onEnterPip,
     this.fit = VlcVideoFit.contain,
     this.onFitChanged,
+    this.onParty,
+    this.onPartyChat,
     this.onRotate,
     this.rotationHeld = false,
     this.onToggleFullscreen,
@@ -161,6 +164,12 @@ class VlcPlayerControls extends ConsumerStatefulWidget {
   /// Turns the handset the other way for the rest of this video. Non-null
   /// only where the player turns the device at all: a phone or a tablet.
   final VoidCallback? onRotate;
+
+  /// Opens the watch party; null where there can be none.
+  final VoidCallback? onParty;
+
+  /// Opens the party's message box.
+  final VoidCallback? onPartyChat;
 
   /// Whether a rotate press is holding the device against the video's shape,
   /// which lights the button until the next video.
@@ -1429,6 +1438,13 @@ class _VlcPlayerControlsState extends ConsumerState<VlcPlayerControls> {
       _seekBy(_seekStep);
       return KeyEventResult.handled;
     }
+    if (key == LogicalKeyboardKey.keyC &&
+        widget.onParty != null &&
+        widget.onPartyChat != null &&
+        PartySession.instance.active) {
+      widget.onPartyChat!.call();
+      return KeyEventResult.handled;
+    }
     if (key == LogicalKeyboardKey.keyF && widget.onToggleFullscreen != null) {
       widget.onToggleFullscreen!.call();
       return KeyEventResult.handled;
@@ -1927,6 +1943,29 @@ class _VlcPlayerControlsState extends ConsumerState<VlcPlayerControls> {
             _chrome.poke();
             widget.locked!.value = true;
           },
+        ),
+      if (widget.onParty case final onParty?)
+        ListenableBuilder(
+          listenable: PartySession.instance,
+          builder: (context, _) => PlayerIconButton(
+            icon: Icons.groups_rounded,
+            tooltip: l10n.party,
+            isTv: isTv,
+            highlight: PartySession.instance.active,
+            onPressed: onParty,
+          ),
+        ),
+      if (widget.onParty != null)
+        ListenableBuilder(
+          listenable: PartySession.instance,
+          builder: (context, _) => PartySession.instance.active
+              ? PlayerIconButton(
+                  icon: Icons.chat_bubble_rounded,
+                  tooltip: l10n.partyChat,
+                  isTv: isTv,
+                  onPressed: () => widget.onPartyChat?.call(),
+                )
+              : const SizedBox.shrink(),
         ),
       if (widget.onEnterPip != null && settings.showPip)
         PlayerIconButton(

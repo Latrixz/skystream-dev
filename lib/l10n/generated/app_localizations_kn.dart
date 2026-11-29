@@ -2809,4 +2809,258 @@ class AppLocalizationsKn extends AppLocalizations {
   @override
   String get downloadProtected =>
       'ಈ ವೀಡಿಯೊ ನಕಲು-ರಕ್ಷಿತವಾಗಿದೆ, ಉಳಿಸಲು ಆಗುವುದಿಲ್ಲ. ಮತ್ತೊಂದು ಮೂಲ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get party => 'ವಾಚ್ ಪಾರ್ಟಿ';
+
+  @override
+  String get partySubtitle =>
+      'ಇತರರೊಂದಿಗೆ ಒಟ್ಟಿಗೆ ನೋಡಿ, ಪ್ರತಿಯೊಬ್ಬರೂ ತಮ್ಮ ಸಾಧನದಲ್ಲಿ';
+
+  @override
+  String partyActive(String code) {
+    return 'ಪಾರ್ಟಿಯಲ್ಲಿ: $code';
+  }
+
+  @override
+  String get partyIntro =>
+      'ಇತರರೊಂದಿಗೆ ಒಟ್ಟಿಗೆ ನೋಡಿ. ಪ್ರತಿ ಸಾಧನ ತನ್ನ ಮೂಲದಿಂದ ಪ್ಲೇ ಮಾಡುತ್ತದೆ; ಪ್ಲೇ, ವಿರಾಮ ಮತ್ತು ಸಮಯ ಮಾತ್ರ ಹಂಚಿಕೆಯಾಗುತ್ತದೆ.';
+
+  @override
+  String get partyStart => 'ವಾಚ್ ಪಾರ್ಟಿ ಪ್ರಾರಂಭಿಸಿ';
+
+  @override
+  String get partyCode => 'ಪಾರ್ಟಿ ಕೋಡ್';
+
+  @override
+  String get partyCodeNote =>
+      'ಇತರರು ಇದನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಲಿ, ಅಥವಾ ಸೆಟ್ಟಿಂಗ್‌ಗಳು > ವಾಚ್ ಪಾರ್ಟಿಯಲ್ಲಿ ಕೋಡ್ ನಮೂದಿಸಲಿ.';
+
+  @override
+  String get partyConnecting => 'ಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ…';
+
+  @override
+  String get partyReconnecting => 'ಪಾರ್ಟಿಗೆ ಮತ್ತೆ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ…';
+
+  @override
+  String get partyEveryone => 'ಎಲ್ಲರೂ ಪ್ಲೇಬ್ಯಾಕ್ ನಿಯಂತ್ರಿಸಬಹುದು';
+
+  @override
+  String get partyHostOnly => 'ಹೋಸ್ಟ್ ಪ್ಲೇಬ್ಯಾಕ್ ನಿಯಂತ್ರಿಸುತ್ತಾರೆ.';
+
+  @override
+  String get partyLeave => 'ಪಾರ್ಟಿ ಬಿಡಿ';
+
+  @override
+  String get partyYou => 'ನೀವು';
+
+  @override
+  String get partyHost => 'ಹೋಸ್ಟ್';
+
+  @override
+  String get partyLoading => 'ಲೋಡ್ ಆಗುತ್ತಿದೆ…';
+
+  @override
+  String partyWaiting(String names) {
+    return '$names ಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ…';
+  }
+
+  @override
+  String partyFinding(String title) {
+    return '$title ತೆರೆಯಲಾಗುತ್ತಿದೆ…';
+  }
+
+  @override
+  String partyNotFound(String title, String source) {
+    return '$title ನಿಮ್ಮ ಮೂಲಗಳಲ್ಲಿ ಸಿಗಲಿಲ್ಲ. ಜೊತೆಗೆ ನೋಡಲು $source ಸ್ಥಾಪಿಸಿ.';
+  }
+
+  @override
+  String get partyUnknown => 'ಈ ಕೋಡ್ ಸಿಗಲಿಲ್ಲ. ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get partyFull => 'ಈ ಪಾರ್ಟಿ ತುಂಬಿದೆ.';
+
+  @override
+  String get partyOver => 'ಪಾರ್ಟಿ ಮುಗಿದಿದೆ.';
+
+  @override
+  String get partyReplaced => 'ಈ ಸಾಧನ ಬೇರೆಡೆಯಿಂದ ಪಾರ್ಟಿಗೆ ಸೇರಿದೆ.';
+
+  @override
+  String get partyOffline =>
+      'ವಾಚ್ ಪಾರ್ಟಿ ಸರ್ವರ್ ತಲುಪಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get partyScanHint => 'ವಾಚ್ ಪಾರ್ಟಿಯ QR ಕೋಡ್‌ನತ್ತ ಕ್ಯಾಮೆರಾ ಹಿಡಿಯಿರಿ.';
+
+  @override
+  String get partyScanWrong => 'ಇದು ವಾಚ್ ಪಾರ್ಟಿ ಕೋಡ್ ಅಲ್ಲ.';
+
+  @override
+  String get partyPressWatch => 'ಎಲ್ಲರೂ ಬಂದಾಗ ಪ್ಲೇ ಒತ್ತಿ.';
+
+  @override
+  String get partyNotStarted => 'ಹೋಸ್ಟ್ ಪ್ರಾರಂಭಿಸಲು ಕಾಯಲಾಗುತ್ತಿದೆ.';
+
+  @override
+  String get partyAway => 'ದೂರದಲ್ಲಿದ್ದಾರೆ';
+
+  @override
+  String get partySlow => 'ನಿಧಾನ ಸಂಪರ್ಕ - ಜೊತೆಗೂಡುತ್ತಿದ್ದಾರೆ';
+
+  @override
+  String get partyStillWatching => 'ಇನ್ನೂ ನೋಡುತ್ತಿದ್ದೀರಾ?';
+
+  @override
+  String get partyStillWatchingBody =>
+      'ಪಾರ್ಟಿ ಮುಂದುವರಿಸಲು ಯಾವುದಾದರೂ ಕೀ ಒತ್ತಿ ಅಥವಾ ಟ್ಯಾಪ್ ಮಾಡಿ.';
+
+  @override
+  String get partyAsleep =>
+      'ಪಾರ್ಟಿ ವಿರಾಮದಲ್ಲಿದೆ. ಕೀ ಒತ್ತಿ ಅಥವಾ ಟ್ಯಾಪ್ ಮಾಡಿ, ನಂತರ ಪ್ಲೇ ಮಾಡಿ.';
+
+  @override
+  String partyRejoin(String code) {
+    return 'ನೀವು ವಾಚ್ ಪಾರ್ಟಿ $code ನಲ್ಲಿದ್ದಿರಿ. ಮತ್ತೆ ಸೇರುವಿರಾ?';
+  }
+
+  @override
+  String get partyRejoinYes => 'ಮತ್ತೆ ಸೇರಿ';
+
+  @override
+  String get partyChat => 'ಚಾಟ್';
+
+  @override
+  String get partyChatHint => 'ಏನಾದರೂ ಹೇಳಿ';
+
+  @override
+  String get partySend => 'ಕಳುಹಿಸಿ';
+
+  @override
+  String get partyMute => 'ಇವರ ಸಂದೇಶ ಮರೆಮಾಡಿ';
+
+  @override
+  String get partyUnmute => 'ಇವರ ಸಂದೇಶ ತೋರಿಸಿ';
+
+  @override
+  String get partyBullets => 'ವೀಡಿಯೊ ಮೇಲೆ ಸಂದೇಶಗಳು';
+
+  @override
+  String get partyBulletsBody => 'ಈ ಸಾಧನದಲ್ಲಿ ಮಾತ್ರ';
+
+  @override
+  String get partyBulletsShow => 'ವೀಡಿಯೊ ಮೇಲೆ ತೋರಿಸಿ';
+
+  @override
+  String get partyBulletsSize => 'ಅಕ್ಷರ ಗಾತ್ರ';
+
+  @override
+  String get partyBulletsSpeed => 'ವೇಗ';
+
+  @override
+  String get partyBulletsOpacity => 'ಗೋಚರತೆ';
+
+  @override
+  String get partySmall => 'ಸಣ್ಣ';
+
+  @override
+  String get partyMedium => 'ಮಧ್ಯಮ';
+
+  @override
+  String get partyLarge => 'ದೊಡ್ಡ';
+
+  @override
+  String get partySlowSpeed => 'ನಿಧಾನ';
+
+  @override
+  String get partyFastSpeed => 'ವೇಗ';
+
+  @override
+  String get partyPhraseHaha => 'ಹಾಹಾ';
+
+  @override
+  String get partyPhraseWow => 'ವಾವ್!';
+
+  @override
+  String get partyPhrasePause => 'ಸ್ವಲ್ಪ ನಿಲ್ಲಿಸಿ';
+
+  @override
+  String get partyPhraseBrb => 'ಈಗ ಬರುತ್ತೇನೆ';
+
+  @override
+  String get partyPhraseBack => 'ಬಂದೆ';
+
+  @override
+  String get partyPhraseGood => 'ತುಂಬಾ ಚೆನ್ನಾಗಿದೆ';
+
+  @override
+  String get partyPhraseNo => 'ಅಯ್ಯೋ ಬೇಡ';
+
+  @override
+  String get partyPhraseLove => 'ಇಷ್ಟವಾಯಿತು';
+
+  @override
+  String get partyMatching => 'ಹೋಸ್ಟ್‌ನ ಅದೇ ವೀಡಿಯೊ ಹುಡುಕಲಾಗುತ್ತಿದೆ...';
+
+  @override
+  String get partyOtherCutShort =>
+      'ನಿಮ್ಮ ವೀಡಿಯೊ ಬೇರೆ ಆವೃತ್ತಿ, ಆದ್ದರಿಂದ ಮುಂದೆ ಅಥವಾ ಹಿಂದೆ ಇರಬಹುದು. ಪಾರ್ಟಿ ವಿಂಡೋದಲ್ಲಿ ಹೊಂದಿಸಿ.';
+
+  @override
+  String partyOtherCut(String mine, String theirs) {
+    return 'ನಿಮ್ಮ ವೀಡಿಯೊ ಬೇರೆ ಆವೃತ್ತಿ ($mine, ಹೋಸ್ಟ್‌ನದು $theirs), ಒಂದೇ ಸಮಯದಲ್ಲಿ ಬೇರೆ ದೃಶ್ಯ ಇರಬಹುದು. ಹೊಂದುವವರೆಗೆ ನಿಮ್ಮದನ್ನು ಸರಿಸಿ:';
+  }
+
+  @override
+  String get checkForUpdates => 'ಅಪ್‌ಡೇಟ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಿ';
+
+  @override
+  String get checkForUpdatesSubtitle => 'ಹೊಸ SkyStream Dev ಇದೆಯೇ ನೋಡಿ';
+
+  @override
+  String get checkingForUpdates => 'ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...';
+
+  @override
+  String get upToDate => 'ನಿಮ್ಮ ಆ್ಯಪ್ ಅಪ್‌ಡೇಟ್ ಆಗಿದೆ';
+
+  @override
+  String get updateCheckFailed =>
+      'ಅಪ್‌ಡೇಟ್ ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ. ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get partyChatEmpty => 'ಇನ್ನೂ ಸಂದೇಶಗಳಿಲ್ಲ. ಹಾಯ್ ಹೇಳಿ!';
+
+  @override
+  String partyWatching(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ವೀಕ್ಷಿಸುತ್ತಿದ್ದಾರೆ',
+      one: '1 ವೀಕ್ಷಿಸುತ್ತಿದ್ದಾರೆ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyJoining => 'ವಾಚ್ ಪಾರ್ಟಿಗೆ ಸೇರಲಾಗುತ್ತಿದೆ';
+
+  @override
+  String get partyStarting => 'ವಾಚ್ ಪಾರ್ಟಿ ಪ್ರಾರಂಭವಾಗುತ್ತಿದೆ';
+
+  @override
+  String partyWith(String names) {
+    return '$names ಜೊತೆ';
+  }
+
+  @override
+  String partyWithMore(String names, int more) {
+    return '$names ಮತ್ತು ಇನ್ನೂ $more ಜೊತೆ';
+  }
+
+  @override
+  String get partyJustYou => 'ಸದ್ಯಕ್ಕೆ ನೀವು ಮಾತ್ರ';
+
+  @override
+  String get partyCopy => 'ಕೋಡ್ ನಕಲಿಸಿ';
 }

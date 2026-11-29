@@ -134,7 +134,7 @@ class _UpdatePromptHostState extends ConsumerState<UpdatePromptHost> {
     // Manual rather than a `ref.listen` in build: the offer is a one-shot
     // side effect, and build runs for reasons that have nothing to do with it.
     ref.listenManual<UpdateState>(updateControllerProvider, (previous, next) {
-      if (next is UpdateAvailable) _offer(next.release);
+      if (next is UpdateAvailable) _offer(next.release, asked: next.asked);
     });
   }
 
@@ -156,7 +156,7 @@ class _UpdatePromptHostState extends ConsumerState<UpdatePromptHost> {
     });
   }
 
-  void _offer(GithubRelease release) {
+  void _offer(GithubRelease release, {bool asked = false}) {
     if (!mounted || _showing) return;
 
     if (playerRouteIsOnTop(_router)) {
@@ -164,8 +164,9 @@ class _UpdatePromptHostState extends ConsumerState<UpdatePromptHost> {
       return;
     }
 
-    if (ref.read(storageServiceProvider).getDeclinedUpdateTag() ==
-        release.tagName) {
+    if (!asked &&
+        ref.read(storageServiceProvider).getDeclinedUpdateTag() ==
+            release.tagName) {
       return;
     }
 

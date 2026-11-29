@@ -164,7 +164,7 @@ class _NoopUpdateController extends UpdateController {
   UpdateState build() => UpdateInitial();
 
   @override
-  Future<void> checkForUpdates() async {}
+  Future<void> checkForUpdates({bool asked = false}) async {}
 }
 
 void main() {

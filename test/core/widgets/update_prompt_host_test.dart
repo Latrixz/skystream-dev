@@ -197,6 +197,19 @@ void main() {
     expect(storage.getDeclinedUpdateTag(), 'v2.1.0');
   });
 
+  testWidgets('asked for, a release put off before is offered again', (
+    tester,
+  ) async {
+    await pump(tester);
+    await storage.setDeclinedUpdateTag('v2.0.0');
+    (container.read(updateControllerProvider.notifier) as _StubUpdateController)
+        .emit(UpdateAvailable(_release('v2.0.0'), asked: true));
+    await tester.pumpAndSettle();
+    expect(find.byType(UpdateDialog), findsOneWidget);
+    await tester.tap(find.text('Later'));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('backing out of the dialog counts as Later', (tester) async {
     await pump(tester);
 

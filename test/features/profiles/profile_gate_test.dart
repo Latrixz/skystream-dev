@@ -1,9 +1,13 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:skystream/features/party/party_dialog.dart';
+import 'package:skystream/features/party/party_memory.dart';
 import 'package:skystream/features/profiles/profiles.dart';
 import 'package:skystream/features/profiles/profiles_screen.dart';
 import 'package:skystream/l10n/generated/app_localizations.dart';
@@ -51,6 +55,44 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('the app'), findsOneWidget);
     expect(Profiles.gatePassed, isTrue);
+  });
+
+  testWidgets('a party to go back to is offered once past the gate', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    await PartyMemory(
+      code: 'ABCDEF',
+      secret: 's',
+      hostKey: 'k',
+      at: DateTime.now(),
+    ).keep();
+    await addKid(tester);
+    final navigator = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: navigator,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, child) => ProfileGate(child: child!),
+        home: const Scaffold(body: Text('the app')),
+      ),
+    );
+    unawaited(
+      offerPartyRejoin(
+        () => navigator.currentContext,
+        exists: (code) async => code == 'ABCDEF',
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Rejoin'), findsNothing);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    expect(find.text('the app'), findsOneWidget);
+    expect(find.text('Rejoin'), findsOneWidget);
   });
 
   testWidgets('two profiles ask, the last one a press of OK away', (

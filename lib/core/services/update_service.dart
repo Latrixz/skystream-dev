@@ -31,7 +31,9 @@ class UpdateService {
 
   UpdateService(this._dio);
 
-  Future<GithubRelease?> checkForUpdate() async {
+  /// The newer release, or null when there is none. A check that failed is
+  /// taken for that too, unless [orThrow]: someone asked and is told.
+  Future<GithubRelease?> checkForUpdate({bool orThrow = false}) async {
     try {
       final currentVersion = Version.parse(appRelease);
 
@@ -69,6 +71,7 @@ class UpdateService {
     } catch (e) {
       // Fail silently or log error
       if (kDebugMode) debugPrint('Update check failed: $e');
+      if (orThrow) rethrow;
     }
     return null;
   }

@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/utils/layout_constants.dart';
 import '../../../core/theme/theme_provider.dart';
 
+import 'widgets/check_for_updates_tile.dart';
 import 'widgets/settings_widgets.dart';
 import 'widgets/settings_dialogs.dart';
 import 'full_screen_mode_provider.dart';
@@ -16,6 +17,9 @@ import 'package:skystream/l10n/generated/app_localizations.dart';
 
 import '../../../core/providers/locale_provider.dart';
 import '../../../core/router/app_router.dart';
+import '../../party/party_code.dart';
+import '../../party/party_dialog.dart';
+import '../../party/party_session.dart';
 import '../../sync/cloud_sync.dart';
 import '../../sync/sync_screen.dart';
 import '../../profiles/profiles.dart';
@@ -212,6 +216,22 @@ class SettingsScreen extends ConsumerWidget {
             );
           },
         ),
+        ListenableBuilder(
+          listenable: PartySession.instance,
+          builder: (context, _) => SettingsTile(
+            icon: Icons.groups_rounded,
+            title: l10n.party,
+            subtitle: PartySession.instance.active
+                ? l10n.partyActive(
+                    prettyPartyCode(PartySession.instance.code ?? ''),
+                  )
+                : l10n.partySubtitle,
+            onTap: () => showPartyDialog(
+              Navigator.of(context, rootNavigator: true).context,
+              canStart: false,
+            ),
+          ),
+        ),
         SettingsTile(
           icon: Icons.speed_rounded,
           title: l10n.lightGraphics,
@@ -353,8 +373,8 @@ class SettingsScreen extends ConsumerWidget {
             error: (err, stack) => l10n.unknown,
           ),
           trailing: const SizedBox.shrink(),
-          isLast: true,
         ),
+        const CheckForUpdatesTile(),
       ],
     );
   }

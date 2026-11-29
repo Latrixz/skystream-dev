@@ -4889,6 +4889,450 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This video is copy protected, so it can\'t be saved. Try another source.'**
   String get downloadProtected;
+
+  /// No description provided for @party.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch party'**
+  String get party;
+
+  /// No description provided for @partySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch in step with others, each on their own device'**
+  String get partySubtitle;
+
+  /// No description provided for @partyActive.
+  ///
+  /// In en, this message translates to:
+  /// **'In a party: {code}'**
+  String partyActive(String code);
+
+  /// No description provided for @partyIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch in step with others. Each device plays from its own source; only play, pause and position are shared.'**
+  String get partyIntro;
+
+  /// No description provided for @partyStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a watch party'**
+  String get partyStart;
+
+  /// No description provided for @partyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Party code'**
+  String get partyCode;
+
+  /// No description provided for @partyCodeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Others scan this, or enter the code in Settings > Watch party.'**
+  String get partyCodeNote;
+
+  /// No description provided for @partyConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get partyConnecting;
+
+  /// No description provided for @partyReconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting to the party…'**
+  String get partyReconnecting;
+
+  /// No description provided for @partyEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone can control playback'**
+  String get partyEveryone;
+
+  /// No description provided for @partyHostOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'The host controls playback.'**
+  String get partyHostOnly;
+
+  /// No description provided for @partyLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave party'**
+  String get partyLeave;
+
+  /// No description provided for @partyYou.
+  ///
+  /// In en, this message translates to:
+  /// **'you'**
+  String get partyYou;
+
+  /// No description provided for @partyHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Host'**
+  String get partyHost;
+
+  /// No description provided for @partyLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get partyLoading;
+
+  /// No description provided for @partyWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {names}…'**
+  String partyWaiting(String names);
+
+  /// No description provided for @partyFinding.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening {title}…'**
+  String partyFinding(String title);
+
+  /// No description provided for @partyNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} wasn\'t found on your sources. Install {source} to watch along.'**
+  String partyNotFound(String title, String source);
+
+  /// No description provided for @partyUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'That code wasn\'t found. Check it and try again.'**
+  String get partyUnknown;
+
+  /// No description provided for @partyFull.
+  ///
+  /// In en, this message translates to:
+  /// **'That party is full.'**
+  String get partyFull;
+
+  /// No description provided for @partyOver.
+  ///
+  /// In en, this message translates to:
+  /// **'The party is over.'**
+  String get partyOver;
+
+  /// No description provided for @partyReplaced.
+  ///
+  /// In en, this message translates to:
+  /// **'This device joined the party elsewhere.'**
+  String get partyReplaced;
+
+  /// No description provided for @partyOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the watch party server. Try again.'**
+  String get partyOffline;
+
+  /// No description provided for @partyScanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at the watch party\'s QR code.'**
+  String get partyScanHint;
+
+  /// No description provided for @partyScanWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'That isn\'t a watch party code.'**
+  String get partyScanWrong;
+
+  /// No description provided for @partyPressWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Press Play when everyone is here.'**
+  String get partyPressWatch;
+
+  /// No description provided for @partyNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the host to start.'**
+  String get partyNotStarted;
+
+  /// No description provided for @partyAway.
+  ///
+  /// In en, this message translates to:
+  /// **'Away'**
+  String get partyAway;
+
+  /// No description provided for @partySlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow connection - catching up'**
+  String get partySlow;
+
+  /// No description provided for @partyStillWatching.
+  ///
+  /// In en, this message translates to:
+  /// **'Still watching?'**
+  String get partyStillWatching;
+
+  /// No description provided for @partyStillWatchingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Press any key or tap to keep the party going.'**
+  String get partyStillWatchingBody;
+
+  /// No description provided for @partyAsleep.
+  ///
+  /// In en, this message translates to:
+  /// **'The party is paused. Press any key or tap, then Play.'**
+  String get partyAsleep;
+
+  /// No description provided for @partyRejoin.
+  ///
+  /// In en, this message translates to:
+  /// **'You were in watch party {code}. Rejoin it?'**
+  String partyRejoin(String code);
+
+  /// No description provided for @partyRejoinYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejoin'**
+  String get partyRejoinYes;
+
+  /// No description provided for @partyChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get partyChat;
+
+  /// No description provided for @partyChatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Say something'**
+  String get partyChatHint;
+
+  /// No description provided for @partySend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get partySend;
+
+  /// No description provided for @partyMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide their messages'**
+  String get partyMute;
+
+  /// No description provided for @partyUnmute.
+  ///
+  /// In en, this message translates to:
+  /// **'Show their messages'**
+  String get partyUnmute;
+
+  /// No description provided for @partyBullets.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages over the video'**
+  String get partyBullets;
+
+  /// No description provided for @partyBulletsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only on this device'**
+  String get partyBulletsBody;
+
+  /// No description provided for @partyBulletsShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show over the video'**
+  String get partyBulletsShow;
+
+  /// No description provided for @partyBulletsSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get partyBulletsSize;
+
+  /// No description provided for @partyBulletsSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get partyBulletsSpeed;
+
+  /// No description provided for @partyBulletsOpacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Visibility'**
+  String get partyBulletsOpacity;
+
+  /// No description provided for @partySmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get partySmall;
+
+  /// No description provided for @partyMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get partyMedium;
+
+  /// No description provided for @partyLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get partyLarge;
+
+  /// No description provided for @partySlowSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow'**
+  String get partySlowSpeed;
+
+  /// No description provided for @partyFastSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast'**
+  String get partyFastSpeed;
+
+  /// No description provided for @partyPhraseHaha.
+  ///
+  /// In en, this message translates to:
+  /// **'Haha'**
+  String get partyPhraseHaha;
+
+  /// No description provided for @partyPhraseWow.
+  ///
+  /// In en, this message translates to:
+  /// **'Wow!'**
+  String get partyPhraseWow;
+
+  /// No description provided for @partyPhrasePause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause please'**
+  String get partyPhrasePause;
+
+  /// No description provided for @partyPhraseBrb.
+  ///
+  /// In en, this message translates to:
+  /// **'Brb'**
+  String get partyPhraseBrb;
+
+  /// No description provided for @partyPhraseBack.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m back'**
+  String get partyPhraseBack;
+
+  /// No description provided for @partyPhraseGood.
+  ///
+  /// In en, this message translates to:
+  /// **'So good'**
+  String get partyPhraseGood;
+
+  /// No description provided for @partyPhraseNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Nooo'**
+  String get partyPhraseNo;
+
+  /// No description provided for @partyPhraseLove.
+  ///
+  /// In en, this message translates to:
+  /// **'I love this'**
+  String get partyPhraseLove;
+
+  /// No description provided for @partyMatching.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding the same video as the host...'**
+  String get partyMatching;
+
+  /// No description provided for @partyOtherCutShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Your video is a different version, so it may be ahead or behind. Adjust it in the party window.'**
+  String get partyOtherCutShort;
+
+  /// No description provided for @partyOtherCut.
+  ///
+  /// In en, this message translates to:
+  /// **'Your video is a different version ({mine}, the host\'s is {theirs}), so the same time may not be the same picture. Move yours until they match:'**
+  String partyOtherCut(String mine, String theirs);
+
+  /// No description provided for @checkForUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get checkForUpdates;
+
+  /// No description provided for @checkForUpdatesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Look for a newer SkyStream Dev'**
+  String get checkForUpdatesSubtitle;
+
+  /// No description provided for @checkingForUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking...'**
+  String get checkingForUpdates;
+
+  /// No description provided for @upToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re up to date'**
+  String get upToDate;
+
+  /// No description provided for @updateCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check for updates. Try again later.'**
+  String get updateCheckFailed;
+
+  /// No description provided for @partyChatEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet. Say hi!'**
+  String get partyChatEmpty;
+
+  /// No description provided for @partyWatching.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 watching} other{{count} watching}}'**
+  String partyWatching(int count);
+
+  /// No description provided for @partyJoining.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining the watch party'**
+  String get partyJoining;
+
+  /// No description provided for @partyStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting the watch party'**
+  String get partyStarting;
+
+  /// No description provided for @partyWith.
+  ///
+  /// In en, this message translates to:
+  /// **'with {names}'**
+  String partyWith(String names);
+
+  /// No description provided for @partyWithMore.
+  ///
+  /// In en, this message translates to:
+  /// **'with {names} and {more} more'**
+  String partyWithMore(String names, int more);
+
+  /// No description provided for @partyJustYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Just you so far'**
+  String get partyJustYou;
+
+  /// No description provided for @partyCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the code'**
+  String get partyCopy;
 }
 
 class _AppLocalizationsDelegate

@@ -57,6 +57,15 @@ import '../../domain/qoe_log.dart';
 import '../../domain/recovery_policy.dart';
 import '../../domain/source_check.dart';
 import '../../../../core/services/hls/hls_download.dart';
+import '../../../../core/extensions/extension_manager.dart';
+import '../../../party/party_chat_panel.dart';
+import '../../../party/party_debug.dart';
+import '../../../party/party_dialog.dart';
+import '../../../party/party_follow.dart';
+import '../../../party/party_opener.dart';
+import '../../../party/party_room.dart';
+import '../../../party/party_session.dart';
+import '../../../party/party_surface.dart';
 import '../../domain/side_car_subtitles.dart';
 import '../../domain/skip_segments.dart';
 import '../../domain/source_row_status.dart';
@@ -184,7 +193,8 @@ const int _kPlaylistHeadBytes = 64;
 const int _kPlaylistMaxBytes = 4 << 20;
 
 class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
-    with WidgetsBindingObserver, WindowListener {
+    with WidgetsBindingObserver, WindowListener
+    implements PartyPlayer {
   /// The screen owns the controller, and its lifetime is exactly this State's.
   late final VlcPlayerController _controller;
 
@@ -1112,6 +1122,7 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
     _controller.pendingSeekTarget.addListener(_qoeSeekChanged);
     _controller.pendingSeekTarget.addListener(_onSeekSettled);
     _controller.pendingSeekTarget.addListener(_followSeekTarget);
+    PartySession.instance.attach(this);
     _qoeMemory = Timer.periodic(
       const Duration(seconds: 10),
       (_) => _qoe.memory(ProcessInfo.currentRss ~/ (1 << 20)),
@@ -1235,6 +1246,7 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
     final target = _controller.pendingSeekTarget.value;
     if (target == null || _isLive) return;
     _resumePosition = target;
+    PartySession.instance.seekBegan(target.inMilliseconds / 1000);
   }
 
   /// Resolve the candidate list, then open the best one.
@@ -1302,6 +1314,7 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
         onProbe: (index, outcome) => _onProbe(generation, index, outcome),
         pick: pick.future,
         abandon: abandon.future,
+        prefer: _partyPrefers(),
       );
       if (_disposed) return;
       _resolved = resolved;
@@ -3958,6 +3971,8 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
     // outgoing engine delivers its `ended` late, and that call must not raise
     // a card over the episode already loading.
     if (_disposed || _advancing) return _Advance.playing;
+    // A guest goes on when the party does.
+    if (PartySession.instance.followsOnly) return _Advance.playing;
     _advancing = true;
     try {
       final lookup = nextEpisodeFor(
@@ -4151,6 +4166,9 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
     _setStatus('');
 
     _episode = next;
+    _partyMedia = null;
+    _partyPlaying = true;
+    PartySession.instance.mediaChanged();
     _publishPanelData();
     // A downloaded episode plays from disk, exactly as the details screen
     // does when it launches the first one.
@@ -4182,6 +4200,244 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
     return widget.item.episodes?.firstWhereOrNull((e) => e.url == _videoUrl);
   }
 
+  // --- Watch party (features/party) ---
+
+  PartyMedia? _partyMedia;
+  bool _partyPlaying = true;
+
+  /// Pictures only arrive with the source's own player state; anything else is
+  /// this device not being able to show what the rest see.
+  void _tellParty(VlcPlayerValue value) {
+    if (_stage != _Stage.playing) return;
+    switch (value.state) {
+      case VlcPlaybackState.playing:
+        _partyPlaying = true;
+        PartySession.instance.playingChanged(true);
+      case VlcPlaybackState.paused:
+        _partyPlaying = false;
+        PartySession.instance.playingChanged(false);
+      // Buffering is neither: a seek while paused buffers, for as long as it
+      // stays paused, and so does a stall.
+      default:
+        break;
+    }
+  }
+
+  /// A title from a source, which others can have too: not a live channel, a
+  /// torrent, or a file of this device's own.
+  bool get _canParty {
+    return !_isLive &&
+        !_attemptIsTorrent &&
+        PartySession.canShare(widget.item);
+  }
+
+  @override
+  PartyMedia? get media {
+    if (!_canParty) return null;
+    final known = _partyMedia;
+    if (known != null) return known;
+    final item = widget.item;
+    final wanted = item.provider;
+    final source =
+        pluginFor(_read, item, _videoUrl) ??
+        _read(extensionManagerProvider.notifier)
+            .getAllProviders()
+            .firstWhereOrNull(
+              (p) => p.packageName == wanted || p.name == wanted,
+            );
+    if (source == null || item.url.isEmpty) return null;
+    final episode = _currentEpisode;
+    final url = episode?.url ?? _videoUrl;
+    final movie =
+        episode == null || item.contentType == MultimediaContentType.movie;
+    final media = PartyMedia(
+      title: item.title,
+      source: source.name,
+      itemUrl: item.url,
+      videoUrl: url,
+      year: item.year,
+      poster: item.posterUrl.startsWith('http') ? item.posterUrl : null,
+      movie: movie,
+      season: movie ? null : episode.season,
+      episode: movie ? null : episode.episode,
+      episodeName: movie ? null : episode.name,
+    );
+    // A file or a magnet link of this device's own says nothing to others.
+    return _partyMedia = PartyMedia.fromJson(media.toJson());
+  }
+
+  @override
+  PartyLocal get local {
+    final value = _controller.value;
+    final playing =
+        value.state == VlcPlaybackState.playing ||
+        (value.state == VlcPlaybackState.buffering && _partyPlaying);
+    final target = _controller.pendingSeekTarget.value;
+    return PartyLocal(
+      // On its way somewhere, that is where it will go on from.
+      position: (target ?? value.position).inMilliseconds / 1000,
+      playing: playing,
+      loading:
+          _stage != _Stage.playing ||
+          !_pictureUp ||
+          _advancing ||
+          value.isPictureHeld ||
+          (playing && value.state == VlcPlaybackState.buffering) ||
+          (playing && _stalledFor > const Duration(milliseconds: 1500)),
+      seeking: playing && target != null,
+      ended: _ended != null || value.state == VlcPlaybackState.ended,
+      speed: value.playbackSpeed,
+    );
+  }
+
+  @override
+  bool get foreground =>
+      // A covered or minimised window on a desktop plays on; a phone's app
+      // that isn't showing doesn't.
+      _foreground ||
+      (defaultTargetPlatform != TargetPlatform.android &&
+          defaultTargetPlatform != TargetPlatform.iOS);
+
+  /// Links opened here to find the host's version, and the lengths they had.
+  PartyCut? _partyWanted;
+  final Set<int> _partyTried = {};
+  final Map<int, double> _partyLengths = {};
+  Object? _partyTriedOf;
+
+  /// Enough links to open in front of people waiting.
+  static const int _partyTries = 5;
+
+  String _partyLabel(StreamResult stream) {
+    final label = streamLabel(stream);
+    return label.length > 80 ? label.substring(0, 80).trim() : label;
+  }
+
+  /// The host's own link before others, where this device has it.
+  bool Function(StreamResult)? _partyPrefers() {
+    final room = PartySession.instance.room;
+    final stream = room?.cut?.stream ?? PartySession.instance.lastStream ?? '';
+    if (room == null || room.isHost || stream.isEmpty) return null;
+    if (media?.key != room.media?.key) return null;
+    return (candidate) => _partyLabel(candidate) == stream;
+  }
+
+  @override
+  PartyCut? get cut {
+    final streams = _resolved?.streams;
+    final length = _controller.value.duration;
+    if (streams == null ||
+        _stage != _Stage.playing ||
+        !_pictureUp ||
+        _attemptIndex < 0 ||
+        _attemptIndex >= streams.length ||
+        length <= Duration.zero) {
+      return null;
+    }
+    return PartyCut(
+      stream: _partyLabel(streams[_attemptIndex]),
+      // Lengths settle by fractions of a second as a stream goes on.
+      length: (length.inMilliseconds / 1000).roundToDouble(),
+    );
+  }
+
+  @override
+  Future<bool> partyTry(PartyCut wanted) async {
+    final streams = _resolved?.streams;
+    final mine = cut;
+    if (streams == null || mine == null || _disposed) return false;
+    if (!identical(_partyTriedOf, streams) || _partyWanted != wanted) {
+      _partyTriedOf = streams;
+      _partyWanted = wanted;
+      _partyTried.clear();
+      _partyLengths.clear();
+    }
+    _partyTried.add(_attemptIndex);
+    _partyLengths[_attemptIndex] = mine.length;
+    bool open(int i) =>
+        !_partyTried.contains(i) &&
+        !_failedRows.contains(i) &&
+        (_probes[i] == null || _probes[i]!.reached || _probes[i] == ProbeOutcome.trying) &&
+        !isTorrentSource(streams[i]);
+    final left = [for (var i = 0; i < streams.length; i++) if (open(i)) i];
+    final labels = {for (final i in _partyTried) _partyLabel(streams[i])};
+    final next =
+        left.firstWhereOrNull(
+          (i) => _partyLabel(streams[i]) == wanted.stream,
+        ) ??
+        // Links by one name hold one version.
+        left.firstWhereOrNull((i) => !labels.contains(_partyLabel(streams[i]))) ??
+        left.firstOrNull;
+    if (kPartyDebug) {
+      partyDebug(
+        'have ${mine.stream} ${mine.length}, want ${wanted.stream} ${wanted.length}; '
+        'links ${streams.map(_partyLabel).toList()} next $next',
+      );
+    }
+    if (next != null && _partyTried.length <= _partyTries) {
+      _pickSource(next, onTrial: true);
+      return true;
+    }
+    // None has it: the nearest of what there is.
+    double off(int i) => (_partyLengths[i]! - wanted.length).abs();
+    final nearest = _partyLengths.keys.reduce((a, b) => off(b) < off(a) ? b : a);
+    if (nearest != _attemptIndex && off(_attemptIndex) - off(nearest) > 1) {
+      _pickSource(nearest, onTrial: true);
+    }
+    return false;
+  }
+
+  @override
+  Future<void> partyPlay() => _controller.play();
+
+  @override
+  Future<void> partyPause() => _controller.pause();
+
+  @override
+  Future<void> partySeek(double seconds) {
+    var to = Duration(milliseconds: (seconds * 1000).round());
+    final length = _controller.value.duration;
+    if (length > Duration.zero && to > length) to = length;
+    return _controller.seekTo(to);
+  }
+
+  @override
+  Future<void> partySpeed(double speed) => _controller.setPlaybackSpeed(speed);
+
+  @override
+  Future<bool> partyOpen(PartyMedia media) async {
+    final episodes = widget.item.episodes;
+    if (media.movie ||
+        episodes == null ||
+        normalTitle(widget.item.title) != normalTitle(media.title)) {
+      return false;
+    }
+    final next =
+        episodes.firstWhereOrNull((e) => e.url == media.videoUrl) ??
+        episodeFor(episodes, media);
+    if (next == null) return false;
+    PartySession.instance.openedFor(media, next.url);
+    await _pickEpisode(next);
+    return true;
+  }
+
+  /// The controls may go while the chat is open: it is for watching beside. A
+  /// remote needs them to come back to.
+  void _openPartyChat() {
+    final isTv = _form == PlayerFormFactor.tv;
+    Future<void> open() => showPartyChat(context, isTv: isTv);
+    unawaited(isTv ? _chrome.whileHeld(open) : open());
+  }
+
+  void _openParty() =>
+      unawaited(
+        _chrome.whileHeld(
+          () => showPartyInPlayer(
+            context,
+            isTv: _form == PlayerFormFactor.tv,
+          ),
+        ),
+      );
+
   /// Samples progress, and only while playback is genuinely running.
   ///
   /// Every other state lies: `stopped` and `ended` report position zero, and a
@@ -4190,6 +4446,7 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
   void _onPlaybackValue() {
     if (_disposed) return;
     final value = _controller.value;
+    _tellParty(value);
     _syncPlayingState(value);
     _syncOrientation(value);
     _qoeObserve(value);
@@ -4720,6 +4977,8 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
     // Recovery checks nothing off screen, and checks at once on the return
     // (spec 2, *Background*). Picture-in-picture is on screen: `inactive`.
     _run(_policy.foreground(visible: _foreground));
+    // At once: the system may stop this app's timers next.
+    PartySession.instance.step();
     if (state == AppLifecycleState.resumed) {
       // However long the app was away is not time this source spent stalled,
       // and the engine needs a moment to get its position moving again.
@@ -5297,6 +5556,7 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
     _controller.pendingSeekTarget.removeListener(_qoeSeekChanged);
     _controller.pendingSeekTarget.removeListener(_onSeekSettled);
     _controller.pendingSeekTarget.removeListener(_followSeekTarget);
+    PartySession.instance.detach(this);
     _controller.removeListener(_onPlaybackValue);
     _controller.dispose();
     // The torrent server seeds in the background; nothing else stops it.
@@ -5507,6 +5767,8 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
                   onOpenPanel: (tab) => _openPanel(tab),
                   panelTabs: _panelData.value.tabs,
                   onEnterPip: _pipAvailable ? _enterPip : null,
+                  onParty: _canParty ? _openParty : null,
+                  onPartyChat: _openPartyChat,
                   onToggleFullscreen: _fullscreenAvailable
                       ? _toggleFullscreen
                       : null,
@@ -5568,6 +5830,7 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
                   child: IgnorePointer(child: _statusPill(_status)),
                 ),
             ],
+            if (!_inPip) const PartyOverlay(),
             // A sibling of the controls, never a child: see the gate above.
             if (_ended case final kind?
                 when _stage == _Stage.playing && !_inPip && _pictureUp)
@@ -5769,6 +6032,23 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
     ),
   );
 
+  /// In a party, that and who is in it, over the wait.
+  Widget? _partyJoining() {
+    if (!_canParty) return null;
+    return ListenableBuilder(
+      listenable: PartySession.instance,
+      builder: (context, _) {
+        final room = PartySession.instance.room;
+        return room == null
+            ? const SizedBox.shrink()
+            : Padding(
+                padding: const EdgeInsets.only(bottom: 18),
+                child: PartyJoining(room: room),
+              );
+      },
+    );
+  }
+
   /// The one view up whenever there is no picture: getting links, checking
   /// them, opening one - and the dead end when none of them played.
   ///
@@ -5790,6 +6070,7 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
           (hasCurrent ? sourceRowLabel(sources[current]) : null),
       status: _startupStatus(l10n, sources: sources),
       detail: _torrentDetail(l10n),
+      party: _partyJoining(),
       reason: failed ? null : _failReason,
       attempt: hasCurrent ? (index: current + 1, total: sources.length) : null,
       rows: <StartupRow>[

@@ -8,7 +8,13 @@ import 'sync_scan.dart';
 /// The phone's camera, reading another device's sync QR. Closes with the
 /// [SyncScan] it found.
 class SyncScanScreen extends StatefulWidget {
-  const SyncScanScreen({super.key});
+  const SyncScanScreen({this.parse, this.hint, this.wrong, super.key});
+
+  /// Reads another kind of code than sync's: what it closes with, or null for
+  /// a code that isn't one.
+  final Object? Function(String? raw)? parse;
+  final String? hint;
+  final String? wrong;
 
   @override
   State<SyncScanScreen> createState() => _SyncScanScreenState();
@@ -30,7 +36,7 @@ class _SyncScanScreenState extends State<SyncScanScreen> {
   void _found(BarcodeCapture capture) {
     if (_done || !mounted) return;
     for (final b in capture.barcodes) {
-      final scan = SyncScan.parse(b.rawValue);
+      final scan = (widget.parse ?? SyncScan.parse)(b.rawValue);
       if (scan == null) continue;
       _done = true;
       Navigator.of(context).pop(scan);
@@ -61,7 +67,9 @@ class _SyncScanScreenState extends State<SyncScanScreen> {
             ),
             overlayBuilder: (context, constraints) => _Frame(
               side: (constraints.biggest.shortestSide * 0.68).clamp(160, 320),
-              text: _other ? l10n.syncScanWrong : l10n.syncScanHint,
+              text: _other
+                  ? widget.wrong ?? l10n.syncScanWrong
+                  : widget.hint ?? l10n.syncScanHint,
             ),
           ),
         ],

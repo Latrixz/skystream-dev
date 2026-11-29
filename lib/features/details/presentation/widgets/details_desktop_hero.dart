@@ -217,7 +217,7 @@ class DetailsDesktopHero extends ConsumerWidget {
                       // Constrained width so they don't stretch across
                       // the full hero area — looks better on wide screens.
                       ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 400),
+                        constraints: const BoxConstraints(maxWidth: 480),
                         // Nothing to play yet: CloudStream hides Play there too.
                         child: displayItem.comingSoon
                             ? const ComingSoonLabel()

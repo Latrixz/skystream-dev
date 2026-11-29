@@ -42,6 +42,7 @@ import 'package:skystream/core/extensions/base_provider.dart';
 import 'package:skystream/core/router/app_router.dart';
 
 import 'delegates/home_search_delegate.dart';
+import '../../party/party_home_button.dart';
 import '../../profiles/profile_avatar.dart';
 import '../../profiles/profiles.dart';
 import '../../profiles/profiles_screen.dart';
@@ -190,6 +191,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     }
 
     // Mobile layout: existing AppBar + FAB
+    final width = MediaQuery.sizeOf(context).width;
+    final narrow = width < 460;
     return FocusTraversalGroup(
       policy: HomeRowTraversalPolicy(),
       child: Scaffold(
@@ -228,12 +231,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               );
             },
           ),
-          title: Text(l10n.appTitle),
+          // Four buttons and a picture leave little on a phone: the name gives
+          // way, and on the smallest goes.
+          titleSpacing: narrow ? 12 : null,
+          title: width < 340
+              ? null
+              : FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(l10n.appTitle),
+                ),
           actions: [
             // 1. Search Action Button. Nearly solid, as the pill beside it: a poster
             // fills the hero behind them, light or dark.
             Padding(
-              padding: const EdgeInsets.only(right: LayoutConstants.spacingSm),
+              padding: EdgeInsets.only(right: narrow ? 8 : LayoutConstants.spacingSm),
               child: CardsWrapper(
                 focusNode: _firstActionFocusNode,
                 onTap: () => unawaited(showHomeSearch(context)),
@@ -257,8 +269,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 final activeProvider = ref.watch(activeProviderProvider);
                 final isDebug = activeProvider?.isDebug ?? false;
                 return Padding(
-                  padding: const EdgeInsets.only(
-                    right: LayoutConstants.spacingSm,
+                  padding: EdgeInsets.only(
+                    right: narrow ? 8 : LayoutConstants.spacingSm,
                   ),
                   child: CardsWrapper(
                     onTap: () => _showProviderSelector(context, ref),
@@ -283,7 +295,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                           // A long source name gives way to the profile
                           // picture beside it on a narrow phone.
                           ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 110),
+                            constraints: BoxConstraints(
+                              maxWidth: narrow ? 56 : 110,
+                            ),
                             child: Text(
                               activeProvider?.name ?? l10n.none,
                               maxLines: 1,
@@ -324,9 +338,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               },
             ),
 
-            // 3. Who's watching: a phone has no sidebar to carry the picture.
+            // 3. Watch party: join one, or see the one this is in.
             Padding(
-              padding: const EdgeInsets.only(right: LayoutConstants.spacingMd),
+              padding: EdgeInsets.only(right: narrow ? 8 : LayoutConstants.spacingSm),
+              child: PartyHomeButton(
+                background: Theme.of(context).colorScheme.surface.withValues(
+                  alpha: 0.78,
+                ),
+              ),
+            ),
+
+            // 4. Who's watching: a phone has no sidebar to carry the picture.
+            Padding(
+              padding: EdgeInsets.only(right: narrow ? 12 : LayoutConstants.spacingMd),
               child: ValueListenableBuilder<int>(
                 valueListenable: Profiles.changed,
                 builder: (context, _, _) => Tooltip(

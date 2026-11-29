@@ -5,6 +5,8 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:background_downloader/background_downloader.dart';
 import 'package:collection/collection.dart';
 
+import '../../../party/party_dialog.dart';
+import '../../../party/party_session.dart';
 import '../downloaded_file_provider.dart';
 
 import 'package:skystream/core/domain/entity/multimedia_item.dart';
@@ -133,11 +135,16 @@ class DetailsActionButtons extends HookConsumerWidget {
     // and find Play. Unless the person already moved somewhere on the page meanwhile.
     final focusAtOpen = useMemoized(() => FocusManager.instance.primaryFocus);
     final playable =
-        details != null && details!.episodes != null && details!.episodes!.isNotEmpty;
+        details != null &&
+        details!.episodes != null &&
+        details!.episodes!.isNotEmpty;
     useEffect(() {
       if (!playable) return null;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!context.mounted || playFocusNode.hasFocus || !playFocusNode.canRequestFocus) return;
+        if (!context.mounted ||
+            playFocusNode.hasFocus ||
+            !playFocusNode.canRequestFocus)
+          return;
         final now = FocusManager.instance.primaryFocus;
         if (now == null || now == focusAtOpen || now is FocusScopeNode) {
           playFocusNode.requestFocus();
@@ -209,26 +216,29 @@ class DetailsActionButtons extends HookConsumerWidget {
           : null,
       child: Padding(
         padding: btnPadding,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: isLaunching
-              ? [
-                  const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: isLaunching
+                ? [
+                    const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: LayoutConstants.spacingXs),
-                  Text(AppLocalizations.of(context)!.resolving),
-                ]
-              : [
-                  const Icon(Icons.play_arrow_rounded),
-                  const SizedBox(width: LayoutConstants.spacingXs),
-                  Text(playLabel),
-                ],
+                    const SizedBox(width: LayoutConstants.spacingXs),
+                    Text(AppLocalizations.of(context)!.resolving),
+                  ]
+                : [
+                    const Icon(Icons.play_arrow_rounded),
+                    const SizedBox(width: LayoutConstants.spacingXs),
+                    Text(playLabel),
+                  ],
+          ),
         ),
       ),
     );
@@ -293,13 +303,16 @@ class DetailsActionButtons extends HookConsumerWidget {
             },
             child: Padding(
               padding: btnPadding,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.download_done_sharp, color: Colors.green),
-                  const SizedBox(width: LayoutConstants.spacingXs),
-                  Text(AppLocalizations.of(context)!.downloaded),
-                ],
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.download_done_sharp, color: Colors.green),
+                    const SizedBox(width: LayoutConstants.spacingXs),
+                    Text(AppLocalizations.of(context)!.downloaded),
+                  ],
+                ),
               ),
             ),
           )
@@ -323,41 +336,47 @@ class DetailsActionButtons extends HookConsumerWidget {
                   },
             child: Padding(
               padding: btnPadding,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: isDownloading
-                    ? [
-                        SizedBox(
-                          width: 20,
-                          height: 20,
-                          child:
-                              downloadProgressData?.status == TaskStatus.paused
-                              ? Icon(
-                                  Icons.pause_rounded,
-                                  size: 18,
-                                  color: Theme.of(context).colorScheme.primary,
-                                )
-                              : CircularProgressIndicator(
-                                  value: downloadProgress > 0
-                                      ? downloadProgress
-                                      : null,
-                                  strokeWidth: 2,
-                                ),
-                        ),
-                        const SizedBox(width: LayoutConstants.spacingXs),
-                        Text(
-                          downloadProgressData?.status == TaskStatus.paused
-                              ? AppLocalizations.of(context)!.paused
-                              : downloadProgress > 0
-                              ? '${(downloadProgress * 100).toInt()}%'
-                              : AppLocalizations.of(context)!.starting,
-                        ),
-                      ]
-                    : [
-                        const Icon(Icons.download_rounded),
-                        const SizedBox(width: LayoutConstants.spacingXs),
-                        Text(AppLocalizations.of(context)!.download),
-                      ],
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: isDownloading
+                      ? [
+                          SizedBox(
+                            width: 20,
+                            height: 20,
+                            child:
+                                downloadProgressData?.status ==
+                                    TaskStatus.paused
+                                ? Icon(
+                                    Icons.pause_rounded,
+                                    size: 18,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .primary,
+                                  )
+                                : CircularProgressIndicator(
+                                    value: downloadProgress > 0
+                                        ? downloadProgress
+                                        : null,
+                                    strokeWidth: 2,
+                                  ),
+                          ),
+                          const SizedBox(width: LayoutConstants.spacingXs),
+                          Text(
+                            downloadProgressData?.status == TaskStatus.paused
+                                ? AppLocalizations.of(context)!.paused
+                                : downloadProgress > 0
+                                ? '${(downloadProgress * 100).toInt()}%'
+                                : AppLocalizations.of(context)!.starting,
+                          ),
+                        ]
+                      : [
+                          const Icon(Icons.download_rounded),
+                          const SizedBox(width: LayoutConstants.spacingXs),
+                          Text(AppLocalizations.of(context)!.download),
+                        ],
+                ),
               ),
             ),
           );
@@ -407,14 +426,29 @@ class DetailsActionButtons extends HookConsumerWidget {
       );
     }
 
-    final actionRow = showDownload
+    // A party can gather here before anything plays; Watch then starts it.
+    final showParty = PartySession.canShare(details ?? item);
+
+    final actionRow = showDownload || showParty
         ? IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(child: playBtn),
-                const SizedBox(width: LayoutConstants.spacingSm),
-                Expanded(child: downloadBtn),
+                if (showDownload) ...[
+                  const SizedBox(width: LayoutConstants.spacingSm),
+                  Expanded(child: downloadBtn),
+                ],
+                if (showParty) ...[
+                  // A focused Play grows, on this side by up to 13.
+                  SizedBox(
+                    width: showDownload
+                        ? LayoutConstants.spacingSm
+                        : LayoutConstants.spacingLg,
+                  ),
+                  // As wide as the row is tall: a circle.
+                  const SizedBox(width: 52, child: _PartyButton()),
+                ],
               ],
             ),
           )
@@ -423,6 +457,36 @@ class DetailsActionButtons extends HookConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [progressWidget, actionRow],
+    );
+  }
+}
+
+class _PartyButton extends StatelessWidget {
+  const _PartyButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return ListenableBuilder(
+      listenable: PartySession.instance,
+      builder: (context, _) => Tooltip(
+        message: l10n.party,
+        child: CustomButton(
+          isPrimary: false,
+          isOutlined: true,
+          onPressed: () => showPartyDialog(context),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Icon(
+              Icons.groups_rounded,
+              semanticLabel: l10n.party,
+              color: PartySession.instance.active
+                  ? Theme.of(context).colorScheme.primary
+                  : null,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

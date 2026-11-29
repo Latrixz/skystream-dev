@@ -18,7 +18,10 @@ class UpdateChecking extends UpdateState {}
 
 class UpdateAvailable extends UpdateState {
   final GithubRelease release;
-  UpdateAvailable(this.release);
+  UpdateAvailable(this.release, {this.asked = false});
+
+  /// Found because someone asked: offered though it was put off before.
+  final bool asked;
 }
 
 class UpdateDownloading extends UpdateState {
@@ -46,18 +49,19 @@ class UpdateController extends _$UpdateController {
     return UpdateInitial();
   }
 
-  Future<void> checkForUpdates() async {
+  /// [asked] when someone pressed the button, rather than at launch.
+  Future<void> checkForUpdates({bool asked = false}) async {
     if (kDebugMode) debugPrint('[UpdateController] Starting update check...');
     state = UpdateChecking();
     try {
-      final release = await _service.checkForUpdate();
+      final release = await _service.checkForUpdate(orThrow: asked);
       // Removed ref.mounted guard to prevent silent exits; keepAlive ensures state safety.
 
       if (release != null) {
         if (kDebugMode) {
           debugPrint('[UpdateController] Update AVAILABLE: ${release.tagName}');
         }
-        state = UpdateAvailable(release);
+        state = UpdateAvailable(release, asked: asked);
       } else {
         if (kDebugMode) {
           debugPrint('[UpdateController] No update found (status: Initial)');

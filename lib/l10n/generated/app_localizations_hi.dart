@@ -2794,4 +2794,257 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get downloadProtected =>
       'यह वीडियो कॉपी-सुरक्षित है, इसलिए सहेजा नहीं जा सकता। कोई अन्य स्रोत आज़माएँ।';
+
+  @override
+  String get party => 'वॉच पार्टी';
+
+  @override
+  String get partySubtitle => 'दूसरों के साथ एक साथ देखें, सब अपने डिवाइस पर';
+
+  @override
+  String partyActive(String code) {
+    return 'पार्टी में: $code';
+  }
+
+  @override
+  String get partyIntro =>
+      'दूसरों के साथ एक साथ देखें। हर डिवाइस अपने स्रोत से चलाता है; केवल प्ले, पॉज़ और समय साझा होते हैं।';
+
+  @override
+  String get partyStart => 'वॉच पार्टी शुरू करें';
+
+  @override
+  String get partyCode => 'पार्टी कोड';
+
+  @override
+  String get partyCodeNote =>
+      'दूसरे इसे स्कैन करें, या सेटिंग्स > वॉच पार्टी में कोड डालें।';
+
+  @override
+  String get partyConnecting => 'जुड़ रहा है…';
+
+  @override
+  String get partyReconnecting => 'पार्टी से दोबारा जुड़ रहा है…';
+
+  @override
+  String get partyEveryone => 'सभी प्लेबैक नियंत्रित कर सकते हैं';
+
+  @override
+  String get partyHostOnly => 'प्लेबैक होस्ट नियंत्रित करता है।';
+
+  @override
+  String get partyLeave => 'पार्टी छोड़ें';
+
+  @override
+  String get partyYou => 'आप';
+
+  @override
+  String get partyHost => 'होस्ट';
+
+  @override
+  String get partyLoading => 'लोड हो रहा है…';
+
+  @override
+  String partyWaiting(String names) {
+    return '$names का इंतज़ार…';
+  }
+
+  @override
+  String partyFinding(String title) {
+    return '$title खुल रहा है…';
+  }
+
+  @override
+  String partyNotFound(String title, String source) {
+    return '$title आपके स्रोतों पर नहीं मिला। साथ देखने के लिए $source इंस्टॉल करें।';
+  }
+
+  @override
+  String get partyUnknown => 'यह कोड नहीं मिला। जाँचकर फिर कोशिश करें।';
+
+  @override
+  String get partyFull => 'यह पार्टी भर चुकी है।';
+
+  @override
+  String get partyOver => 'पार्टी ख़त्म हो गई।';
+
+  @override
+  String get partyReplaced => 'यह डिवाइस कहीं और से पार्टी में जुड़ गया।';
+
+  @override
+  String get partyOffline =>
+      'वॉच पार्टी सर्वर तक नहीं पहुँच सके। फिर कोशिश करें।';
+
+  @override
+  String get partyScanHint => 'कैमरे को वॉच पार्टी के QR कोड की ओर रखें।';
+
+  @override
+  String get partyScanWrong => 'यह वॉच पार्टी का कोड नहीं है।';
+
+  @override
+  String get partyPressWatch => 'सबके आने पर चलाएँ दबाएँ।';
+
+  @override
+  String get partyNotStarted => 'होस्ट के शुरू करने का इंतज़ार।';
+
+  @override
+  String get partyAway => 'दूर हैं';
+
+  @override
+  String get partySlow => 'धीमा कनेक्शन - साथ आ रहे हैं';
+
+  @override
+  String get partyStillWatching => 'अब भी देख रहे हैं?';
+
+  @override
+  String get partyStillWatchingBody =>
+      'पार्टी जारी रखने के लिए कोई भी बटन दबाएँ या टैप करें।';
+
+  @override
+  String get partyAsleep =>
+      'पार्टी रुकी है। कोई बटन दबाएँ या टैप करें, फिर चलाएँ।';
+
+  @override
+  String partyRejoin(String code) {
+    return 'आप वॉच पार्टी $code में थे। फिर जुड़ें?';
+  }
+
+  @override
+  String get partyRejoinYes => 'फिर जुड़ें';
+
+  @override
+  String get partyChat => 'चैट';
+
+  @override
+  String get partyChatHint => 'कुछ कहें';
+
+  @override
+  String get partySend => 'भेजें';
+
+  @override
+  String get partyMute => 'इनके संदेश छिपाएँ';
+
+  @override
+  String get partyUnmute => 'इनके संदेश दिखाएँ';
+
+  @override
+  String get partyBullets => 'वीडियो पर संदेश';
+
+  @override
+  String get partyBulletsBody => 'केवल इस डिवाइस पर';
+
+  @override
+  String get partyBulletsShow => 'वीडियो पर दिखाएँ';
+
+  @override
+  String get partyBulletsSize => 'टेक्स्ट का आकार';
+
+  @override
+  String get partyBulletsSpeed => 'गति';
+
+  @override
+  String get partyBulletsOpacity => 'दृश्यता';
+
+  @override
+  String get partySmall => 'छोटा';
+
+  @override
+  String get partyMedium => 'मध्यम';
+
+  @override
+  String get partyLarge => 'बड़ा';
+
+  @override
+  String get partySlowSpeed => 'धीमी';
+
+  @override
+  String get partyFastSpeed => 'तेज़';
+
+  @override
+  String get partyPhraseHaha => 'हाहा';
+
+  @override
+  String get partyPhraseWow => 'वाह!';
+
+  @override
+  String get partyPhrasePause => 'ज़रा रोकें';
+
+  @override
+  String get partyPhraseBrb => 'अभी आया';
+
+  @override
+  String get partyPhraseBack => 'वापस आ गया';
+
+  @override
+  String get partyPhraseGood => 'बहुत बढ़िया';
+
+  @override
+  String get partyPhraseNo => 'नहींऽऽ';
+
+  @override
+  String get partyPhraseLove => 'मज़ा आ गया';
+
+  @override
+  String get partyMatching => 'होस्ट वाला वीडियो ढूंढा जा रहा है...';
+
+  @override
+  String get partyOtherCutShort =>
+      'आपका वीडियो अलग संस्करण है, इसलिए आगे या पीछे हो सकता है। पार्टी विंडो में इसे ठीक करें।';
+
+  @override
+  String partyOtherCut(String mine, String theirs) {
+    return 'आपका वीडियो अलग संस्करण है ($mine, होस्ट का $theirs), इसलिए एक ही समय पर अलग दृश्य हो सकता है। मेल होने तक अपना वीडियो खिसकाएं:';
+  }
+
+  @override
+  String get checkForUpdates => 'अपडेट जांचें';
+
+  @override
+  String get checkForUpdatesSubtitle => 'SkyStream Dev का नया संस्करण देखें';
+
+  @override
+  String get checkingForUpdates => 'जांच हो रही है...';
+
+  @override
+  String get upToDate => 'आपका ऐप अप-टू-डेट है';
+
+  @override
+  String get updateCheckFailed =>
+      'अपडेट की जांच नहीं हो सकी। बाद में फिर कोशिश करें।';
+
+  @override
+  String get partyChatEmpty => 'अभी कोई संदेश नहीं। नमस्ते कहें!';
+
+  @override
+  String partyWatching(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count देख रहे हैं',
+      one: '1 देख रहा है',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyJoining => 'वॉच पार्टी से जुड़ रहे हैं';
+
+  @override
+  String get partyStarting => 'वॉच पार्टी शुरू हो रही है';
+
+  @override
+  String partyWith(String names) {
+    return '$names के साथ';
+  }
+
+  @override
+  String partyWithMore(String names, int more) {
+    return '$names और $more अन्य के साथ';
+  }
+
+  @override
+  String get partyJustYou => 'अभी सिर्फ़ आप';
+
+  @override
+  String get partyCopy => 'कोड कॉपी करें';
 }

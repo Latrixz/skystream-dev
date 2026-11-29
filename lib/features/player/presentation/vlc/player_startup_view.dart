@@ -60,6 +60,7 @@ class PlayerStartupView extends StatefulWidget {
     this.sourceName,
     this.status,
     this.detail,
+    this.party,
     this.reason,
     this.attempt,
     this.rows = const <StartupRow>[],
@@ -92,6 +93,9 @@ class PlayerStartupView extends StatefulWidget {
   /// One line under [status]: a torrent's peers, speed and what is loaded
   /// while it is prepared. Null to leave it out.
   final String? detail;
+
+  /// Whom this is being watched with, above everything else.
+  final Widget? party;
 
   /// Why the link before this one was given up on. Quieter than [status].
   final String? reason;
@@ -282,6 +286,7 @@ class _PlayerStartupViewState extends State<PlayerStartupView> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              ?widget.party,
               if (logo != null && logo.isNotEmpty && logoHeight > 0) ...[
                 _Logo(url: logo, height: logoHeight),
                 const SizedBox(height: 20),

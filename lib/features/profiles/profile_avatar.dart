@@ -5,7 +5,7 @@ import 'profiles.dart';
 /// How many built-in profile pictures there are (assets/avatars/). A profile
 /// stores (and syncs) only the picture's number, so a number must keep meaning
 /// the same picture: new ones are added at the end.
-const int profileAvatarCount = 40;
+const int profileAvatarCount = 64;
 
 /// The first pictures were flat drawings (.png); the 3D set (.webp) follows.
 const int _flatAvatarCount = 16;

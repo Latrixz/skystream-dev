@@ -2776,4 +2776,258 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get downloadProtected =>
       'This video is copy protected, so it can\'t be saved. Try another source.';
+
+  @override
+  String get party => 'Watch party';
+
+  @override
+  String get partySubtitle =>
+      'Watch in step with others, each on their own device';
+
+  @override
+  String partyActive(String code) {
+    return 'In a party: $code';
+  }
+
+  @override
+  String get partyIntro =>
+      'Watch in step with others. Each device plays from its own source; only play, pause and position are shared.';
+
+  @override
+  String get partyStart => 'Start a watch party';
+
+  @override
+  String get partyCode => 'Party code';
+
+  @override
+  String get partyCodeNote =>
+      'Others scan this, or enter the code in Settings > Watch party.';
+
+  @override
+  String get partyConnecting => 'Connecting…';
+
+  @override
+  String get partyReconnecting => 'Reconnecting to the party…';
+
+  @override
+  String get partyEveryone => 'Everyone can control playback';
+
+  @override
+  String get partyHostOnly => 'The host controls playback.';
+
+  @override
+  String get partyLeave => 'Leave party';
+
+  @override
+  String get partyYou => 'you';
+
+  @override
+  String get partyHost => 'Host';
+
+  @override
+  String get partyLoading => 'Loading…';
+
+  @override
+  String partyWaiting(String names) {
+    return 'Waiting for $names…';
+  }
+
+  @override
+  String partyFinding(String title) {
+    return 'Opening $title…';
+  }
+
+  @override
+  String partyNotFound(String title, String source) {
+    return '$title wasn\'t found on your sources. Install $source to watch along.';
+  }
+
+  @override
+  String get partyUnknown => 'That code wasn\'t found. Check it and try again.';
+
+  @override
+  String get partyFull => 'That party is full.';
+
+  @override
+  String get partyOver => 'The party is over.';
+
+  @override
+  String get partyReplaced => 'This device joined the party elsewhere.';
+
+  @override
+  String get partyOffline =>
+      'Couldn\'t reach the watch party server. Try again.';
+
+  @override
+  String get partyScanHint => 'Point the camera at the watch party\'s QR code.';
+
+  @override
+  String get partyScanWrong => 'That isn\'t a watch party code.';
+
+  @override
+  String get partyPressWatch => 'Press Play when everyone is here.';
+
+  @override
+  String get partyNotStarted => 'Waiting for the host to start.';
+
+  @override
+  String get partyAway => 'Away';
+
+  @override
+  String get partySlow => 'Slow connection - catching up';
+
+  @override
+  String get partyStillWatching => 'Still watching?';
+
+  @override
+  String get partyStillWatchingBody =>
+      'Press any key or tap to keep the party going.';
+
+  @override
+  String get partyAsleep =>
+      'The party is paused. Press any key or tap, then Play.';
+
+  @override
+  String partyRejoin(String code) {
+    return 'You were in watch party $code. Rejoin it?';
+  }
+
+  @override
+  String get partyRejoinYes => 'Rejoin';
+
+  @override
+  String get partyChat => 'Chat';
+
+  @override
+  String get partyChatHint => 'Say something';
+
+  @override
+  String get partySend => 'Send';
+
+  @override
+  String get partyMute => 'Hide their messages';
+
+  @override
+  String get partyUnmute => 'Show their messages';
+
+  @override
+  String get partyBullets => 'Messages over the video';
+
+  @override
+  String get partyBulletsBody => 'Only on this device';
+
+  @override
+  String get partyBulletsShow => 'Show over the video';
+
+  @override
+  String get partyBulletsSize => 'Text size';
+
+  @override
+  String get partyBulletsSpeed => 'Speed';
+
+  @override
+  String get partyBulletsOpacity => 'Visibility';
+
+  @override
+  String get partySmall => 'Small';
+
+  @override
+  String get partyMedium => 'Medium';
+
+  @override
+  String get partyLarge => 'Large';
+
+  @override
+  String get partySlowSpeed => 'Slow';
+
+  @override
+  String get partyFastSpeed => 'Fast';
+
+  @override
+  String get partyPhraseHaha => 'Haha';
+
+  @override
+  String get partyPhraseWow => 'Wow!';
+
+  @override
+  String get partyPhrasePause => 'Pause please';
+
+  @override
+  String get partyPhraseBrb => 'Brb';
+
+  @override
+  String get partyPhraseBack => 'I\'m back';
+
+  @override
+  String get partyPhraseGood => 'So good';
+
+  @override
+  String get partyPhraseNo => 'Nooo';
+
+  @override
+  String get partyPhraseLove => 'I love this';
+
+  @override
+  String get partyMatching => 'Finding the same video as the host...';
+
+  @override
+  String get partyOtherCutShort =>
+      'Your video is a different version, so it may be ahead or behind. Adjust it in the party window.';
+
+  @override
+  String partyOtherCut(String mine, String theirs) {
+    return 'Your video is a different version ($mine, the host\'s is $theirs), so the same time may not be the same picture. Move yours until they match:';
+  }
+
+  @override
+  String get checkForUpdates => 'Check for updates';
+
+  @override
+  String get checkForUpdatesSubtitle => 'Look for a newer SkyStream Dev';
+
+  @override
+  String get checkingForUpdates => 'Checking...';
+
+  @override
+  String get upToDate => 'You\'re up to date';
+
+  @override
+  String get updateCheckFailed =>
+      'Couldn\'t check for updates. Try again later.';
+
+  @override
+  String get partyChatEmpty => 'No messages yet. Say hi!';
+
+  @override
+  String partyWatching(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count watching',
+      one: '1 watching',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partyJoining => 'Joining the watch party';
+
+  @override
+  String get partyStarting => 'Starting the watch party';
+
+  @override
+  String partyWith(String names) {
+    return 'with $names';
+  }
+
+  @override
+  String partyWithMore(String names, int more) {
+    return 'with $names and $more more';
+  }
+
+  @override
+  String get partyJustYou => 'Just you so far';
+
+  @override
+  String get partyCopy => 'Copy the code';
 }

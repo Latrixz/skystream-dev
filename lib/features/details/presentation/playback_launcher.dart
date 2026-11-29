@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../party/party_session.dart';
 import '../../../core/domain/entity/multimedia_item.dart';
 import '../../../core/logger/app_logger.dart';
 import '../../../core/router/app_router.dart';
@@ -72,7 +73,8 @@ class PlaybackLauncher {
 
     final String finalUrl = AppUtils.normalizeUrl(localFile?.path ?? url);
 
-    if (settings.preferredPlayer != null) {
+    // A party keeps only the app's own player in step.
+    if (settings.preferredPlayer != null && !PartySession.instance.active) {
       if (baseItem.url.isNotEmpty) {
         _ref
             .read(detailsControllerProvider(baseItem.url).notifier)
@@ -125,7 +127,7 @@ class PlaybackLauncher {
     if (!context.mounted) return;
 
     final playerId = settings.preferredPlayer;
-    if (playerId == null) {
+    if (playerId == null || PartySession.instance.active) {
       await _openInternal(
         context,
         item,
@@ -153,6 +155,15 @@ class PlaybackLauncher {
   ///
   /// Every fallback in this class ends here, so a stream list resolved once is
   /// not thrown away when the external hand-off is the thing that failed.
+  /// Opens the app's own player whatever player is preferred: a watch party
+  /// can only keep that one in step.
+  Future<void> playInApp(
+    BuildContext context, {
+    required MultimediaItem item,
+    required String videoUrl,
+    Episode? episode,
+  }) => _openInternal(context, item, videoUrl, episode: episode);
+
   Future<void> _openInternal(
     BuildContext context,
     MultimediaItem item,

@@ -9,6 +9,8 @@ import 'shared/perf/lite_graphics.dart';
 import 'features/player/presentation/player_debug_flags.dart'
     show kPlayerRepaintRainbow;
 
+import 'package:flutter/gestures.dart'
+    show GestureBinding, PointerDownEvent, PointerSignalEvent;
 import 'package:flutter/rendering.dart' show debugRepaintRainbowEnabled;
 import 'package:flutter/services.dart'; // LogicalKeyboardKey, KeyDownEvent
 import 'package:flutter/foundation.dart'; // For kReleaseMode
@@ -56,6 +58,11 @@ import 'core/network/clearance/clearance.dart';
 import 'core/network/clearance/clearance_bridge.dart';
 import 'core/network/clearance/clearance_images.dart';
 import 'features/sync/cloud_sync.dart';
+import 'features/party/party_client.dart';
+import 'features/party/party_debug.dart';
+import 'features/party/party_dialog.dart';
+import 'features/party/party_opener.dart';
+import 'features/party/party_session.dart';
 import 'features/profiles/profiles.dart';
 import 'features/profiles/profiles_screen.dart';
 import 'core/config/tmdb_config.dart';
@@ -328,9 +335,38 @@ class _MyAppState extends ConsumerState<MyApp> {
         _onLink,
         onError: (Object e) => talker.warning('[Links] $e'),
       );
+      PartySession.instance.opener = (media) => openPartyMedia(ref, media);
+      GestureBinding.instance.pointerRouter.addGlobalRoute(_partyTouched);
+      HardwareKeyboard.instance.addHandler(_partyKey);
+      _offerPartyRejoin();
       _checkAppUpdates();
       unawaited(_checkExtensionsUpdates());
     });
+  }
+
+  void _partyTouched(PointerEvent event) {
+    if (event is PointerDownEvent || event is PointerSignalEvent) {
+      PartySession.instance.touched();
+    }
+  }
+
+  bool _partyKey(KeyEvent event) {
+    if (event is KeyDownEvent) PartySession.instance.touched();
+    return false;
+  }
+
+  void _offerPartyRejoin() {
+    if (!mounted) return;
+    final debugJoin = partyDebugJoin;
+    if (debugJoin != null) {
+      PartySession.instance.enter(
+        PartyClient(code: debugJoin, name: 'Debug ${pid % 1000}'),
+      );
+      return;
+    }
+    unawaited(
+      offerPartyRejoin(() => mounted ? rootNavigatorKey.currentContext : null),
+    );
   }
 
   void _onLink(String link) {
@@ -373,6 +409,8 @@ class _MyAppState extends ConsumerState<MyApp> {
 
   @override
   void dispose() {
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(_partyTouched);
+    HardwareKeyboard.instance.removeHandler(_partyKey);
     FocusManager.instance.removeEarlyKeyEventHandler(_handleEarlyKeyEvent);
     unawaited(_cloudStreamNews?.cancel());
     unawaited(_cloudStreamNotices?.cancel());

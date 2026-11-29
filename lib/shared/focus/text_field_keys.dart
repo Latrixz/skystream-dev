@@ -29,7 +29,8 @@ KeyEventResult remoteTextFieldKeys(FocusNode node, KeyEvent event) {
   if (deferToSoftKeyboard(node)) return KeyEventResult.ignored;
 
   final key = event.logicalKey;
-  if (key == LogicalKeyboardKey.arrowDown || key == LogicalKeyboardKey.arrowUp) {
+  if (key == LogicalKeyboardKey.arrowDown ||
+      key == LogicalKeyboardKey.arrowUp) {
     node.focusInDirection(
       key == LogicalKeyboardKey.arrowDown
           ? TraversalDirection.down
@@ -86,3 +87,20 @@ KeyEventResult reopenTextFieldKeyboard(FocusNode node, KeyEvent event) {
 /// field inside either always sees none.
 bool _keyboardUp(BuildContext context) =>
     (View.maybeOf(context)?.viewInsets.bottom ?? 0) > 0;
+
+/// [remoteTextFieldKeys] for a field with a button on its right: the right
+/// arrow at the end of [controller]'s text goes to it.
+FocusOnKeyEventCallback remoteTextFieldKeysFor(
+  TextEditingController controller,
+) => (node, event) {
+  final at = controller.selection;
+  if ((event is KeyDownEvent || event is KeyRepeatEvent) &&
+      event.logicalKey == LogicalKeyboardKey.arrowRight &&
+      at.isCollapsed &&
+      (at.baseOffset < 0 || at.baseOffset >= controller.text.length) &&
+      !deferToSoftKeyboard(node)) {
+    node.focusInDirection(TraversalDirection.right);
+    return KeyEventResult.handled;
+  }
+  return remoteTextFieldKeys(node, event);
+};
