@@ -56,6 +56,7 @@ import '../../domain/playback_recovery.dart';
 import '../../domain/qoe_log.dart';
 import '../../domain/recovery_policy.dart';
 import '../../domain/source_check.dart';
+import '../../../../core/services/hls/hls_download.dart';
 import '../../domain/side_car_subtitles.dart';
 import '../../domain/skip_segments.dart';
 import '../../domain/source_row_status.dart';
@@ -1784,6 +1785,9 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
               ),
           languageOption: languageOption,
           liveDelayMs: liveDelayMs,
+          audioFile: mediaUri.isScheme('file')
+              ? savedAudioOf(mediaUri.toFilePath())
+              : null,
         ),
         // So the controller places a live HLS window itself: libVLC counts
         // its time from the join, and its window from the playlist it last

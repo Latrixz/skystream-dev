@@ -2515,9 +2515,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get syncStart => 'सिंक शुरू करें';
 
   @override
-  String get syncJoinTitle => 'कोड से जुड़ें';
-
-  @override
   String get syncCodeHint => 'सिंक कोड';
 
   @override
@@ -2527,11 +2524,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get syncUnknownCode => 'यह कोड नहीं मिला। जाँचकर फिर कोशिश करें।';
 
   @override
-  String get syncPairTitle => 'पिन से जोड़ें';
-
-  @override
   String get syncPairBody =>
-      'टीवी पर आसान। यहाँ पिन दिखाएँ, फिर पहले से सिंक हो रहे डिवाइस पर सेटिंग्स > सिंक > डिवाइस जोड़ें खोलकर उसे डालें।';
+      'टीवी पर आसान: यहाँ पिन दिखाएँ, फिर पहले से सिंक हो रहे डिवाइस पर उसे स्कैन करें या डालें।';
 
   @override
   String get syncShowPin => 'पिन दिखाएँ';
@@ -2540,11 +2534,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get syncPinExpired => 'पिन की समय-सीमा ख़त्म हो गई। नया पिन दिखाएँ।';
 
   @override
-  String get syncYourCode => 'आपका सिंक कोड';
-
-  @override
   String get syncCodeNote =>
-      'जिसके पास यह कोड है, वह आपका कंटिन्यू वॉचिंग और बुकमार्क देख सकता है। कोड कॉपी करने के लिए फ़ोन से QR स्कैन करें।';
+      'इसे अपने तक रखें: जिसके पास यह कोड है, वह आपका कंटिन्यू वॉचिंग और बुकमार्क देख सकता है।';
 
   @override
   String get syncNow => 'अभी सिंक करें';
@@ -2721,4 +2712,86 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get skyStreamDevLegalese =>
       'SkyStream Dev, SkyStream का बदला हुआ वर्शन है, जिसे CS Asian ने नवंबर 2026 से उसी लाइसेंस के तहत बदला है। इसका सोर्स कोड github.com/Latrixz/skystream-dev पर है।';
+
+  @override
+  String get syncScan => 'QR कोड स्कैन करें';
+
+  @override
+  String get syncScanBody =>
+      'पहले से सिंक हो रहे डिवाइस पर सेटिंग्स > सिंक खोलें, फिर उस पर दिख रहा QR कोड स्कैन करें।';
+
+  @override
+  String get syncScanPinBody =>
+      'अगर दूसरा डिवाइस पिन दिखा रहा है, तो उसका QR कोड स्कैन करें या पिन डालें।';
+
+  @override
+  String get syncScanHint =>
+      'कैमरे को दूसरे डिवाइस के सिंक पेज के QR कोड की ओर रखें।';
+
+  @override
+  String get syncScanWrong => 'यह SkyStream का सिंक कोड नहीं है।';
+
+  @override
+  String get syncScanDenied =>
+      'स्कैन करने के लिए SkyStream को कैमरा चाहिए। सिस्टम सेटिंग्स में अनुमति दें या कोड टाइप करें।';
+
+  @override
+  String get syncScanNoCamera =>
+      'कैमरा उपलब्ध नहीं है। इसके बजाय कोड या पिन टाइप करें।';
+
+  @override
+  String get syncScanOpenSettings => 'सेटिंग्स खोलें';
+
+  @override
+  String get syncScanSame => 'यह यही सिंक है। यह डिवाइस पहले से इसमें है।';
+
+  @override
+  String get syncScanOther =>
+      'यह डिवाइस पहले से किसी और सिंक में है। पहले यहाँ सिंक बंद करें, फिर दोबारा स्कैन करें।';
+
+  @override
+  String get syncScanPinFirst =>
+      'वह डिवाइस अभी सिंक नहीं हो रहा। पहले यहाँ सिंक शुरू करें, फिर उसका पिन दोबारा स्कैन करें।';
+
+  @override
+  String get syncOr => 'या';
+
+  @override
+  String get syncFirstTitle => 'पहला डिवाइस';
+
+  @override
+  String get syncFirstBody =>
+      'अभी कहीं सिंक नहीं हो रहा? यहाँ शुरू करें, फिर अपने बाकी डिवाइस जोड़ें।';
+
+  @override
+  String get syncAnotherTitle => 'अपने बाकी डिवाइस से जुड़ें';
+
+  @override
+  String get syncPinBody =>
+      'पहले से सिंक हो रहे डिवाइस पर सेटिंग्स > सिंक खोलकर इसे स्कैन करें, या डिवाइस जोड़ें में पिन डालें।';
+
+  @override
+  String get syncStatusTitle => 'यह डिवाइस';
+
+  @override
+  String get syncShowQrBody =>
+      'दूसरे डिवाइस पर सेटिंग्स > सिंक खोलकर इसे स्कैन करें, या कोड टाइप करें।';
+
+  @override
+  String get downloadStreamOnly => 'केवल स्ट्रीमिंग - डाउनलोड नहीं हो सकता';
+
+  @override
+  String get downloadStreamOnlyBody =>
+      'यह स्रोत केवल स्ट्रीम करता है: इसका वीडियो फ़ाइल के बजाय कई छोटे टुकड़ों में आता है। कोई अन्य स्रोत आज़माएँ।';
+
+  @override
+  String get downloadNoAnswer =>
+      'इस स्रोत ने डाउनलोड के लिए फ़ाइल नहीं दी, या अभी जवाब नहीं दे रहा। कोई अन्य स्रोत आज़माएँ।';
+
+  @override
+  String get downloadLive => 'यह लाइव प्रसारण है, जिसे सहेजा नहीं जा सकता।';
+
+  @override
+  String get downloadProtected =>
+      'यह वीडियो कॉपी-सुरक्षित है, इसलिए सहेजा नहीं जा सकता। कोई अन्य स्रोत आज़माएँ।';
 }

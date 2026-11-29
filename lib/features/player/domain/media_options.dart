@@ -6,6 +6,8 @@
 /// doesn't carry them, so only a media option makes Android follow the app.
 library;
 
+import 'dart:io' show File;
+
 import 'package:flutter/foundation.dart';
 
 import 'network_buffer.dart';
@@ -86,7 +88,8 @@ List<String> playerInstanceOptions(TargetPlatform platform) =>
 ///   `highest` replaces the player's `predictive` for this media;
 /// - [softwareDecode]: see [softwareDecodeFor];
 /// - [languageOption]: the audio language setting, when it speaks for this
-///   media.
+///   media;
+/// - [audioFile]: a saved stream's sound, kept in a file of its own.
 List<String> playbackMediaOptions({
   required bool live,
   required BufferPlan plan,
@@ -95,6 +98,7 @@ List<String> playbackMediaOptions({
   bool softwareDecode = false,
   String? languageOption,
   int liveDelayMs = kLiveDelayMs,
+  File? audioFile,
 }) => <String>[
   ':network-caching=${live ? kLiveCachingMs : kVodCachingMs}',
   if (live) ':adaptive-livedelay=$liveDelayMs',
@@ -104,5 +108,6 @@ List<String> playbackMediaOptions({
   if (renditionCap != null) ':adaptive-maxheight=$renditionCap',
   if (qualityPicked) ':adaptive-logic=highest',
   if (softwareDecode) ':codec=all',
+  if (audioFile != null) ':input-slave=${audioFile.uri}',
   ?languageOption,
 ];

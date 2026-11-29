@@ -9,6 +9,8 @@ import 'package:skystream/core/domain/entity/multimedia_item.dart';
 import 'package:skystream/core/logger/app_logger.dart';
 import 'package:skystream/core/router/app_router.dart';
 import 'package:skystream/core/services/download_service.dart';
+import 'package:skystream/core/services/hls/hls_download.dart';
+import 'package:skystream/core/services/hls/hls_playlist.dart';
 import 'package:skystream/core/services/notification_service.dart';
 import 'package:skystream/features/details/presentation/download_launcher.dart';
 import 'package:skystream/l10n/generated/app_localizations.dart';
@@ -166,6 +168,67 @@ void main() {
     await drainToasts(tester);
   });
 
+  /// Opens the picked link, up to whichever dialog it ends on.
+  Future<void> verify(WidgetTester tester, String url) async {
+    unawaited(
+      container
+          .read(downloadLauncherProvider)
+          .verifyAndDownload(
+            tester.element(find.byType(Scaffold)),
+            StreamResult(url: url, source: 'S'),
+            _item,
+            _item.url,
+          ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+
+  // A playlist with a Content-Length passed the size check, and its few KB of
+  // text were saved as the video.
+  testWidgets('a stream is offered in its qualities and saved as one', (
+    WidgetTester tester,
+  ) async {
+    for (final (url, mime) in [
+      ('https://cdn.example/a/master.m3u8?t=1', 'video/mp4'),
+      ('https://cdn.example/playlist/9', 'application/vnd.apple.mpegurl'),
+    ]) {
+      await pumpLauncher(tester);
+      container.read(downloadServiceProvider);
+      downloads.mimeType = mime;
+      await verify(tester, url);
+      expect(find.textContaining('1080p'), findsOneWidget, reason: url);
+      await tester.tap(find.textContaining('720p'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(downloads.startCalls, 1);
+      expect(downloads.startedHeight, 720);
+      expect(downloads.startedName, 'A Movie.ts');
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('what cannot be saved says why', (WidgetTester tester) async {
+    for (final (url, mime, refusal, says) in [
+      ('https://c.example/l.m3u8', '', HlsRefusal.live, 'live broadcast'),
+      ('https://c.example/p.m3u8', '', HlsRefusal.protected, 'copy protected'),
+      ('https://c.example/d', 'application/dash+xml', null, 'only streams'),
+      ('https://c.example/w', 'text/html; charset=UTF-8', null, "didn't offer"),
+    ]) {
+      await pumpLauncher(tester);
+      container.read(downloadServiceProvider);
+      downloads
+        ..mimeType = mime
+        ..refusal = refusal;
+      await verify(tester, url);
+      expect(find.textContaining('Download Now'), findsNothing, reason: url);
+      expect(find.textContaining(says), findsOneWidget, reason: url);
+      expect(downloads.startCalls, 0);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
   testWidgets('the source picker opens over the app\'s bottom bar from a tab', (
     WidgetTester tester,
   ) async {
@@ -274,12 +337,37 @@ class _StubDownloadService extends DownloadService {
   final Object? failure;
   final bool enqueueSucceeds;
   int startCalls = 0;
+  String mimeType = 'video/mp4';
+  HlsRefusal? refusal;
+  int? startedHeight;
+  String? startedName;
+
+  @override
+  Future<List<int>> streamHeights(
+    String url, {
+    Map<String, String>? headers,
+  }) async {
+    if (refusal case final r?) throw HlsRefused(r);
+    return const [1080, 720];
+  }
+
+  @override
+  Future<HlsPlan> streamPlan(
+    String url, {
+    Map<String, String>? headers,
+    int? maxHeight,
+  }) async => HlsPlan(
+    video: HlsMedia([
+      HlsSegment(uri: Uri.parse('$url/1'), duration: 6, sequence: 0),
+    ]),
+    height: maxHeight!,
+  );
 
   @override
   Future<DownloadMetadata?> getMetadata(
     String url, {
     Map<String, String>? headers,
-  }) async => DownloadMetadata(size: 734003200, mimeType: 'video/mp4');
+  }) async => DownloadMetadata(size: 734003200, mimeType: mimeType);
 
   @override
   Future<String> getDownloadPath(
@@ -297,8 +385,12 @@ class _StubDownloadService extends DownloadService {
     Episode? episode,
     String? trackingUrl,
     Map<String, String>? headers,
+    int? maxHeight,
+    List<SubtitleFile>? subtitles,
   }) async {
     startCalls++;
+    startedHeight = maxHeight;
+    startedName = filename;
     if (failure != null) throw failure!;
     return enqueueSucceeds;
   }

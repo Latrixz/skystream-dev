@@ -2512,9 +2512,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get syncStart => 'Start syncing';
 
   @override
-  String get syncJoinTitle => 'Join with a code';
-
-  @override
   String get syncCodeHint => 'Sync code';
 
   @override
@@ -2525,11 +2522,8 @@ class AppLocalizationsSv extends AppLocalizations {
       'That code wasn\'t found. Check it and try again.';
 
   @override
-  String get syncPairTitle => 'Pair with a PIN';
-
-  @override
   String get syncPairBody =>
-      'Easier on a TV. Show a PIN here, then on a device that\'s already syncing open Settings > Sync > Add a device and enter it.';
+      'Easier on a TV: show a PIN here, then scan or enter it on a device that\'s already syncing.';
 
   @override
   String get syncShowPin => 'Show a PIN';
@@ -2538,11 +2532,8 @@ class AppLocalizationsSv extends AppLocalizations {
   String get syncPinExpired => 'The PIN expired. Show a new one.';
 
   @override
-  String get syncYourCode => 'Your sync code';
-
-  @override
   String get syncCodeNote =>
-      'Anyone with this code sees your Continue Watching and bookmarks. Scan the QR with a phone to copy the code.';
+      'Keep it to yourself: anyone with this code sees your Continue Watching and bookmarks.';
 
   @override
   String get syncNow => 'Sync now';
@@ -2717,4 +2708,86 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get skyStreamDevLegalese =>
       'SkyStream Dev is a modified version of SkyStream, changed by CS Asian since November 2026 under the same licence. Its source code is at github.com/Latrixz/skystream-dev.';
+
+  @override
+  String get syncScan => 'Scan a QR code';
+
+  @override
+  String get syncScanBody =>
+      'On a device that\'s already syncing, open Settings > Sync, then scan the QR code it shows.';
+
+  @override
+  String get syncScanPinBody =>
+      'If the other device shows a PIN, scan its QR code or type the PIN.';
+
+  @override
+  String get syncScanHint =>
+      'Point the camera at the QR code on the other device\'s Sync page.';
+
+  @override
+  String get syncScanWrong => 'That isn\'t a SkyStream sync code.';
+
+  @override
+  String get syncScanDenied =>
+      'SkyStream needs the camera to scan. Allow it in the system settings, or type the code instead.';
+
+  @override
+  String get syncScanNoCamera =>
+      'The camera isn\'t available. Type the code or the PIN instead.';
+
+  @override
+  String get syncScanOpenSettings => 'Open settings';
+
+  @override
+  String get syncScanSame => 'That\'s this sync. This device is already in it.';
+
+  @override
+  String get syncScanOther =>
+      'This device is already in another sync. Stop syncing here first, then scan again.';
+
+  @override
+  String get syncScanPinFirst =>
+      'That device isn\'t syncing yet. Start syncing here first, then scan its PIN again.';
+
+  @override
+  String get syncOr => 'or';
+
+  @override
+  String get syncFirstTitle => 'First device';
+
+  @override
+  String get syncFirstBody =>
+      'Not syncing anywhere yet? Start here, then add your other devices.';
+
+  @override
+  String get syncAnotherTitle => 'Join your other devices';
+
+  @override
+  String get syncPinBody =>
+      'On a device that\'s already syncing, open Settings > Sync and scan this, or enter the PIN under Add a device.';
+
+  @override
+  String get syncStatusTitle => 'This device';
+
+  @override
+  String get syncShowQrBody =>
+      'On the other device, open Settings > Sync and scan this, or type the code.';
+
+  @override
+  String get downloadStreamOnly => 'Streaming only - can\'t be downloaded';
+
+  @override
+  String get downloadStreamOnlyBody =>
+      'This source only streams: its video comes in many small pieces, not as a file to save. Try another source.';
+
+  @override
+  String get downloadNoAnswer =>
+      'This source didn\'t offer a file to download, or isn\'t answering right now. Try another source.';
+
+  @override
+  String get downloadLive => 'This is a live broadcast, which can\'t be saved.';
+
+  @override
+  String get downloadProtected =>
+      'This video is copy protected, so it can\'t be saved. Try another source.';
 }

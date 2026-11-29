@@ -4398,12 +4398,6 @@ abstract class AppLocalizations {
   /// **'Start syncing'**
   String get syncStart;
 
-  /// No description provided for @syncJoinTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Join with a code'**
-  String get syncJoinTitle;
-
   /// No description provided for @syncCodeHint.
   ///
   /// In en, this message translates to:
@@ -4422,16 +4416,10 @@ abstract class AppLocalizations {
   /// **'That code wasn\'t found. Check it and try again.'**
   String get syncUnknownCode;
 
-  /// No description provided for @syncPairTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Pair with a PIN'**
-  String get syncPairTitle;
-
   /// No description provided for @syncPairBody.
   ///
   /// In en, this message translates to:
-  /// **'Easier on a TV. Show a PIN here, then on a device that\'s already syncing open Settings > Sync > Add a device and enter it.'**
+  /// **'Easier on a TV: show a PIN here, then scan or enter it on a device that\'s already syncing.'**
   String get syncPairBody;
 
   /// No description provided for @syncShowPin.
@@ -4446,16 +4434,10 @@ abstract class AppLocalizations {
   /// **'The PIN expired. Show a new one.'**
   String get syncPinExpired;
 
-  /// No description provided for @syncYourCode.
-  ///
-  /// In en, this message translates to:
-  /// **'Your sync code'**
-  String get syncYourCode;
-
   /// No description provided for @syncCodeNote.
   ///
   /// In en, this message translates to:
-  /// **'Anyone with this code sees your Continue Watching and bookmarks. Scan the QR with a phone to copy the code.'**
+  /// **'Keep it to yourself: anyone with this code sees your Continue Watching and bookmarks.'**
   String get syncCodeNote;
 
   /// No description provided for @syncNow.
@@ -4769,6 +4751,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'SkyStream Dev is a modified version of SkyStream, changed by CS Asian since November 2026 under the same licence. Its source code is at github.com/Latrixz/skystream-dev.'**
   String get skyStreamDevLegalese;
+
+  /// No description provided for @syncScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a QR code'**
+  String get syncScan;
+
+  /// No description provided for @syncScanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'On a device that\'s already syncing, open Settings > Sync, then scan the QR code it shows.'**
+  String get syncScanBody;
+
+  /// No description provided for @syncScanPinBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If the other device shows a PIN, scan its QR code or type the PIN.'**
+  String get syncScanPinBody;
+
+  /// No description provided for @syncScanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at the QR code on the other device\'s Sync page.'**
+  String get syncScanHint;
+
+  /// No description provided for @syncScanWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'That isn\'t a SkyStream sync code.'**
+  String get syncScanWrong;
+
+  /// No description provided for @syncScanDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'SkyStream needs the camera to scan. Allow it in the system settings, or type the code instead.'**
+  String get syncScanDenied;
+
+  /// No description provided for @syncScanNoCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera isn\'t available. Type the code or the PIN instead.'**
+  String get syncScanNoCamera;
+
+  /// No description provided for @syncScanOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get syncScanOpenSettings;
+
+  /// No description provided for @syncScanSame.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s this sync. This device is already in it.'**
+  String get syncScanSame;
+
+  /// No description provided for @syncScanOther.
+  ///
+  /// In en, this message translates to:
+  /// **'This device is already in another sync. Stop syncing here first, then scan again.'**
+  String get syncScanOther;
+
+  /// No description provided for @syncScanPinFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'That device isn\'t syncing yet. Start syncing here first, then scan its PIN again.'**
+  String get syncScanPinFirst;
+
+  /// No description provided for @syncOr.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get syncOr;
+
+  /// No description provided for @syncFirstTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'First device'**
+  String get syncFirstTitle;
+
+  /// No description provided for @syncFirstBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Not syncing anywhere yet? Start here, then add your other devices.'**
+  String get syncFirstBody;
+
+  /// No description provided for @syncAnotherTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join your other devices'**
+  String get syncAnotherTitle;
+
+  /// No description provided for @syncPinBody.
+  ///
+  /// In en, this message translates to:
+  /// **'On a device that\'s already syncing, open Settings > Sync and scan this, or enter the PIN under Add a device.'**
+  String get syncPinBody;
+
+  /// No description provided for @syncStatusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get syncStatusTitle;
+
+  /// No description provided for @syncShowQrBody.
+  ///
+  /// In en, this message translates to:
+  /// **'On the other device, open Settings > Sync and scan this, or type the code.'**
+  String get syncShowQrBody;
+
+  /// No description provided for @downloadStreamOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Streaming only - can\'t be downloaded'**
+  String get downloadStreamOnly;
+
+  /// No description provided for @downloadStreamOnlyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This source only streams: its video comes in many small pieces, not as a file to save. Try another source.'**
+  String get downloadStreamOnlyBody;
+
+  /// No description provided for @downloadNoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'This source didn\'t offer a file to download, or isn\'t answering right now. Try another source.'**
+  String get downloadNoAnswer;
+
+  /// No description provided for @downloadLive.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a live broadcast, which can\'t be saved.'**
+  String get downloadLive;
+
+  /// No description provided for @downloadProtected.
+  ///
+  /// In en, this message translates to:
+  /// **'This video is copy protected, so it can\'t be saved. Try another source.'**
+  String get downloadProtected;
 }
 
 class _AppLocalizationsDelegate

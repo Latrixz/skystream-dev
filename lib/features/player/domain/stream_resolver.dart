@@ -33,6 +33,7 @@ import '../../../core/storage/history_repository.dart';
 import '../../../core/network/http_defaults.dart';
 import '../../../core/network/clearance/clearance.dart';
 import '../../../core/network/probe_answer.dart';
+import '../../../core/services/hls/hls_download.dart';
 import '../../../core/utils/app_utils.dart';
 import '../../../core/utils/stream_quality_sorter.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -392,7 +393,28 @@ StreamResult? _directStream(MultimediaItem item, String videoUrl) {
     source: isTorrent ? 'Torrent' : 'Video',
     providerName: item.provider ?? 'Local',
     headers: const {},
+    subtitles: isTorrent ? null : _savedSubtitles(videoUrl),
   );
+}
+
+/// The subtitle files a download kept beside its video.
+List<SubtitleFile>? _savedSubtitles(String videoUrl) {
+  if (!AppUtils.isLocalFile(videoUrl)) return null;
+  try {
+    final path = videoUrl.startsWith('file:')
+        ? Uri.parse(videoUrl).toFilePath()
+        : videoUrl;
+    return [
+      for (final (file, label) in savedSubtitlesOf(path))
+        SubtitleFile(
+          url: file.uri.toString(),
+          // Numbered to keep the source's order.
+          label: label.replaceFirst(RegExp(r'^\d+ '), ''),
+        ),
+    ];
+  } catch (_) {
+    return null;
+  }
 }
 
 /// The plugin [resolvePlayback] would ask for [item]'s streams, or null when
@@ -509,8 +531,20 @@ Future<List<StreamResult>> _byQuality(
     settings.qualityFilterMode,
     onFallback: onFallback,
   );
-  return sortStreamsByQuality(filtered, preference);
+  return ownLinksFirst(sortStreamsByQuality(filtered, preference));
 }
+
+/// How CS Asian's plugins name a link they found on another of their sources.
+const String _backupMark = '\u5907\u7528 ';
+
+/// [streams] with those from other sources after the source's own. They are
+/// matched by title and can be another show's; whatever their quality, they
+/// are for when the source's own don't play.
+@visibleForTesting
+List<StreamResult> ownLinksFirst(List<StreamResult> streams) => [
+  ...streams.where((s) => !s.source.startsWith(_backupMark)),
+  ...streams.where((s) => s.source.startsWith(_backupMark)),
+];
 
 /// The source the user last watched this title on, so switching episodes keeps
 /// the working provider instead of re-picking from scratch.

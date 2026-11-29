@@ -10,6 +10,8 @@ import '../../../core/extensions/extension_manager.dart';
 import '../../../core/extensions/base_provider.dart';
 import '../../../core/logger/app_logger.dart';
 import '../../../core/services/download_service.dart';
+import '../../../core/services/hls/hls_download.dart';
+import '../../../core/services/hls/hls_playlist.dart';
 import '../../../core/router/app_router.dart';
 import '../../../shared/widgets/loading_dialog.dart';
 import '../../../shared/widgets/custom_widgets.dart';
@@ -97,6 +99,11 @@ class DownloadLauncher {
     String resolveUrl,
   ) {
     final l10n = AppLocalizations.of(context)!;
+    // What can be saved first, each part in the source's own order.
+    final ordered = [
+      ...streams.whereNot((s) => DownloadMetadata.isDashUrl(s.url)),
+      ...streams.where((s) => DownloadMetadata.isDashUrl(s.url)),
+    ];
     showModalBottomSheet<void>(
       context: context,
       // Over the app's bottom bar, as its dialogs are: the app's navigator,
@@ -123,18 +130,27 @@ class DownloadLauncher {
               Flexible(
                 child: ListView.builder(
                   shrinkWrap: true,
-                  itemCount: streams.length,
+                  itemCount: ordered.length,
                   itemBuilder: (context, index) {
-                    final stream = streams[index];
+                    final stream = ordered[index];
+                    final playlist = DownloadMetadata.isDashUrl(stream.url);
                     final label = stream.source != 'Auto'
                         ? stream.source
                         : 'Source ${index + 1}';
                     final host = Uri.tryParse(stream.url)?.host ?? '';
 
                     return ListTile(
-                      leading: const Icon(Icons.file_download_outlined),
+                      leading: Icon(
+                        playlist
+                            ? Icons.file_download_off_outlined
+                            : Icons.file_download_outlined,
+                      ),
                       title: Text(label),
-                      subtitle: host.isNotEmpty ? Text(host) : null,
+                      subtitle: playlist
+                          ? Text(l10n.downloadStreamOnly)
+                          : host.isNotEmpty
+                          ? Text(host)
+                          : null,
                       onTap: () {
                         Navigator.pop(ctx);
                         verifyAndDownload(context, stream, item, resolveUrl);
@@ -169,6 +185,17 @@ class DownloadLauncher {
     // 1. Show verification dialog
     // Use root navigator context if current context is unmounted
     final navContext = rootNavigatorKey.currentContext ?? context;
+
+    if (DownloadMetadata.isDashUrl(stream.url)) {
+      _showErrorDialog(
+        navContext,
+        l10n.downloadStreamOnlyBody,
+        stream,
+        item,
+        resolveUrl,
+      );
+      return;
+    }
 
     bool isCanceled = false;
     unawaited(
@@ -209,9 +236,38 @@ class DownloadLauncher {
       ),
     );
 
-    final metadata = await downloadService
-        .getMetadata(stream.url, headers: stream.headers)
-        .timeout(const Duration(seconds: 15), onTimeout: () => null);
+    var metadata = DownloadMetadata.isPlaylistUrl(stream.url)
+        ? null
+        : await downloadService
+              .getMetadata(stream.url, headers: stream.headers)
+              .timeout(const Duration(seconds: 15), onTimeout: () => null);
+
+    // A stream: the qualities it comes in, and what each would take.
+    List<(int?, HlsPlan)>? choices;
+    String? refusal;
+    if (metadata?.isDash ?? false) {
+      refusal = l10n.downloadStreamOnlyBody;
+    } else if (metadata == null || metadata.isPlaylist) {
+      if (DownloadMetadata.isPlaylistUrl(stream.url) ||
+          (metadata?.isPlaylist ?? false)) {
+        try {
+          choices = await _streamChoices(stream)
+              .timeout(const Duration(seconds: 25));
+        } on HlsRefused catch (e) {
+          refusal = switch (e.reason) {
+            HlsRefusal.live => l10n.downloadLive,
+            HlsRefusal.protected => l10n.downloadProtected,
+            HlsRefusal.unreadable => l10n.downloadNoAnswer,
+          };
+        } catch (e, st) {
+          talker.warning('DownloadLauncher: reading the stream failed', e, st);
+          refusal = l10n.downloadNoAnswer;
+        }
+      }
+    }
+    if (choices != null) {
+      metadata = DownloadMetadata(size: choices.first.$2.estimatedSize);
+    }
 
     if (!navContext.mounted) return;
     if (!isCanceled) {
@@ -222,11 +278,11 @@ class DownloadLauncher {
 
     final finalContext = rootNavigatorKey.currentContext ?? navContext;
 
-    if (metadata == null || metadata.size == null) {
+    if (refusal != null || (choices == null && !(metadata?.isFile ?? false))) {
       if (finalContext.mounted) {
         _showErrorDialog(
           finalContext,
-          'This source doesn\'t support direct downloading or is currently unavailable. Please try another source.',
+          refusal ?? l10n.downloadNoAnswer,
           stream,
           item,
           resolveUrl,
@@ -250,7 +306,8 @@ class DownloadLauncher {
                 const SizedBox(height: 8),
                 Text(l10n.sourceWithParam(stream.source)),
                 const SizedBox(height: 8),
-                Text(l10n.sizeWithParam(metadata.sizeString)),
+                if (choices == null)
+                  Text(l10n.sizeWithParam(metadata!.sizeString)),
                 const SizedBox(height: 16),
                 Text(l10n.fileSaveLocationNotification),
               ],
@@ -260,24 +317,58 @@ class DownloadLauncher {
                 onPressed: () => Navigator.pop(ctx),
                 child: Text(l10n.cancel),
               ),
-              ElevatedButton(
-                onPressed: () async {
-                  Navigator.pop(ctx);
-                  await _startConfirmedDownload(
-                    l10n: l10n,
-                    stream: stream,
-                    item: item,
-                    resolveUrl: resolveUrl,
-                    metadata: metadata,
-                  );
-                },
-                child: Text(l10n.downloadNow),
-              ),
+              // A stream in several qualities: one button each, best first.
+              for (final (height, plan) in choices ?? [(null, null)])
+                ElevatedButton(
+                  onPressed: () async {
+                    Navigator.pop(ctx);
+                    await _startConfirmedDownload(
+                      l10n: l10n,
+                      stream: stream,
+                      item: item,
+                      resolveUrl: resolveUrl,
+                      metadata: metadata!,
+                      plan: plan,
+                      maxHeight: height,
+                    );
+                  },
+                  child: Text(
+                    plan == null
+                        ? l10n.downloadNow
+                        : [
+                            l10n.downloadNow,
+                            if (plan.height > 0) '${plan.height}p',
+                            if (plan.estimatedSize case final size?)
+                              '~${DownloadMetadata(size: size).sizeString}',
+                          ].join(' · '),
+                  ),
+                ),
             ],
           ),
         ),
       );
     }
+  }
+
+  /// The qualities worth offering, best first, with what each would save.
+  Future<List<(int?, HlsPlan)>> _streamChoices(StreamResult stream) async {
+    final service = _ref.read(downloadServiceProvider);
+    final heights = await service.streamHeights(
+      stream.url,
+      headers: stream.headers,
+    );
+    final wanted = heights.length > 1 ? heights.take(4).toList() : <int?>[null];
+    return [
+      for (final h in wanted)
+        (
+          h,
+          await service.streamPlan(
+            stream.url,
+            headers: stream.headers,
+            maxHeight: h,
+          ),
+        ),
+    ];
   }
 
   /// Runs the actual start after the confirm dialog has already popped.
@@ -293,6 +384,8 @@ class DownloadLauncher {
     required MultimediaItem item,
     required String resolveUrl,
     required DownloadMetadata metadata,
+    HlsPlan? plan,
+    int? maxHeight,
   }) async {
     final downloadService = _ref.read(downloadServiceProvider);
     try {
@@ -305,7 +398,9 @@ class DownloadLauncher {
         episode: episodeData,
       );
 
-      final extension = _getFileExtension(stream.url, metadata.mimeType);
+      final extension =
+          plan?.extension ??
+          _getFileExtension(stream.url, metadata.mimeType);
       String filename;
       if (episodeData != null &&
           item.contentType != MultimediaContentType.movie) {
@@ -333,6 +428,8 @@ class DownloadLauncher {
         episode: episodeData,
         trackingUrl: resolveUrl,
         headers: stream.headers,
+        maxHeight: maxHeight,
+        subtitles: stream.subtitles,
       );
 
       if (!started) {

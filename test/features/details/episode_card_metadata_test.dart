@@ -163,6 +163,15 @@ void main() {
     airedAt: DateTime.now().toUtc().add(const Duration(days: 2)),
   );
 
+  testWidgets('offers no download until it is out', (tester) async {
+    await _pumpCards(tester, [
+      aired,
+      upcoming(),
+      Episode(name: 'Episode 3 - Coming soon', url: 'e3', episode: 3),
+    ]);
+    expect(find.byIcon(Icons.file_download_outlined), findsOneWidget);
+  });
+
   testWidgets(
     'an episode not out yet says when it airs, and still plays, as in '
     'CloudStream',

@@ -256,6 +256,145 @@ void main() {
       expect(_text(talker), isNot(contains('startDownload failed')));
     });
   });
+
+  group('a stream', () {
+    late HttpServer server;
+    late String url;
+    late List<String> asked;
+
+    /// The server answers no piece from this one on until told to.
+    int? holdFrom;
+
+    setUp(() async {
+      HttpOverrides.global = null;
+      asked = [];
+      holdFrom = null;
+      server = await HttpServer.bind('127.0.0.1', 0);
+      url = 'http://127.0.0.1:${server.port}/v/index.m3u8';
+      server.listen((req) async {
+        final name = req.uri.pathSegments.last;
+        asked.add(name);
+        final n = int.tryParse(name.split('.').first);
+        if (n == null) {
+          req.response.headers.contentType = ContentType(
+            'application',
+            'vnd.apple.mpegurl',
+          );
+          req.response.write('#EXTM3U\n');
+          for (var i = 0; i < 12; i++) {
+            req.response.write('#EXTINF:4,\n$i.ts\n');
+          }
+          req.response.write('#EXT-X-ENDLIST');
+        } else {
+          while (holdFrom != null && n >= holdFrom!) {
+            await Future<void>.delayed(const Duration(milliseconds: 20));
+          }
+          req.response.add([0x47, ...List.filled(187, n)]);
+        }
+        await req.response.close().catchError((_) {});
+      });
+    });
+    tearDown(() async {
+      holdFrom = null;
+      await server.close(force: true);
+      await FileDownloader().database.deleteAllRecords();
+    });
+
+    Future<bool> save() => service.startDownload(
+      url: url,
+      filename: 'a.mp4',
+      directory: p.join(tempDir.path, 'out'),
+      item: MultimediaItem(
+        title: 'A Movie',
+        url: 'https://example.com/a',
+        posterUrl: '',
+      ),
+      trackingUrl: 'the-title',
+    );
+    File file() => File(p.join(tempDir.path, 'out', 'a.ts'));
+    Future<TaskRecord> record() async =>
+        (await FileDownloader().database.allRecords()).single;
+    Future<void> until(bool Function() done) async {
+      for (var i = 0; i < 250 && !done(); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+      expect(done(), isTrue, reason: 'asked $asked\n${_text(talker)}');
+    }
+
+    final whole = [
+      for (var i = 0; i < 12; i++) ...[0x47, ...List.filled(187, i)],
+    ];
+
+    test('is saved as a video, and listed as any download', () async {
+      await service.init();
+      final seen = <TaskStatus>[];
+      final sub = service.updates.listen((u) {
+        if (u is TaskStatusUpdate) seen.add(u.status);
+      });
+      expect(await save(), isTrue);
+      expect(container.read(activeDownloadsProvider), contains('the-title'));
+      await until(() => seen.contains(TaskStatus.complete));
+      expect(file().readAsBytesSync(), whole);
+      expect((await record()).status, TaskStatus.complete);
+      expect(container.read(activeDownloadsProvider), isEmpty);
+      // Never handed to the downloader, which would save the playlist's text.
+      expect(nativeCalls, isNot(contains('enqueue')));
+      await sub.cancel();
+    });
+
+    test('pauses, and goes on with what it has', () async {
+      await service.init();
+      holdFrom = 6;
+      await save();
+      final part = File(p.join(tempDir.path, 'out', 'a.part.video'));
+      await until(() => part.existsSync() && part.lengthSync() == 188 * 6);
+      // Running, but stored as paused: a stored running task is restarted by
+      // the downloader itself after the app was killed.
+      expect((await record()).status, TaskStatus.paused);
+      final id = (await record()).taskId;
+      await service.pauseDownload(id);
+      expect(
+        container.read(downloadProgressProvider)['the-title']!.status,
+        TaskStatus.paused,
+      );
+      holdFrom = null;
+      asked.clear();
+      await service.resumeDownload(id);
+      await until(() => file().existsSync());
+      expect(asked, isNot(contains('0.ts')));
+      expect(file().readAsBytesSync(), whole);
+    });
+
+    test('tapped again while paused goes on with the fresh link', () async {
+      await service.init();
+      holdFrom = 6;
+      await save();
+      final part = File(p.join(tempDir.path, 'out', 'a.part.video'));
+      await until(() => part.existsSync() && part.lengthSync() == 188 * 6);
+      await service.pauseDownload((await record()).taskId);
+      holdFrom = null;
+      asked.clear();
+      url = '$url?fresh=1';
+      expect(await save(), isTrue);
+      await until(() => file().existsSync());
+      expect(asked, isNot(contains('0.ts')));
+      expect((await record()).task.url, endsWith('fresh=1'));
+    });
+
+    test('canceled leaves nothing behind', () async {
+      await service.init();
+      holdFrom = 6;
+      await save();
+      final part = File(p.join(tempDir.path, 'out', 'a.part.video'));
+      await until(() => part.existsSync() && part.lengthSync() == 188 * 6);
+      final task = (await record()).task;
+      // The Downloads list gives the address, not the title's.
+      await service.cancelDownload(task.taskId, task.url);
+      expect(Directory(p.join(tempDir.path, 'out')).listSync(), isEmpty);
+      expect(await FileDownloader().database.allRecords(), isEmpty);
+      expect(container.read(activeDownloadsProvider), isEmpty);
+    });
+  });
 }
 
 String _text(Talker logger) =>

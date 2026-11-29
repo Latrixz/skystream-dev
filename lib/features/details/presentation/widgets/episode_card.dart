@@ -49,6 +49,15 @@ String? episodeMetaLine(
   return parts.isEmpty ? null : parts.join(' · ');
 }
 
+/// Whether [episode] isn't out yet: it airs later, or its source, which knows
+/// no time, named it "Coming soon".
+@visibleForTesting
+bool episodeNotOut(Episode episode, {DateTime? now}) {
+  final aired = episode.airedAt ?? DateTime.tryParse(episode.airDate ?? '');
+  if (aired != null) return aired.isAfter(now ?? DateTime.now());
+  return episode.name.trim().toLowerCase().endsWith('coming soon');
+}
+
 class EpisodeCard extends HookConsumerWidget {
   final Episode episode;
   final MultimediaItem parentItem;
@@ -64,11 +73,11 @@ class EpisodeCard extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final aired = episode.airedAt ?? DateTime.tryParse(episode.airDate ?? '');
-    // Not out yet: the card says when it airs and shows a schedule icon in
-    // place of its play icon, as CloudStream's does. A tap still plays: the
-    // date can be the broadcast's while the site already has the episode.
-    final upcoming = aired != null && aired.isAfter(DateTime.now());
+    // Not out yet: the card says when it airs, shows a schedule icon in place
+    // of its play icon, as CloudStream's does, and offers no download. A tap
+    // still plays: the date can be the broadcast's while the site already has
+    // the episode.
+    final upcoming = episodeNotOut(episode);
     final meta = episodeMetaLine(
       l10n,
       episode,
@@ -176,7 +185,11 @@ class EpisodeCard extends HookConsumerWidget {
       normalCardColor,
     );
 
+    // One saved, or on its way, can still be managed.
+    final canDownload = !upcoming || downloadedFile != null || isDownloading;
+
     void triggerDownload() {
+      if (!canDownload) return;
       if (downloadedFile != null) {
         DownloadManagementDialog.show(
           context,
@@ -418,7 +431,7 @@ class EpisodeCard extends HookConsumerWidget {
                           : theme.colorScheme.onSurfaceVariant,
                       size: 30,
                     )
-                  else
+                  else if (canDownload)
                     _buildActionButtons(
                       context,
                       ref,

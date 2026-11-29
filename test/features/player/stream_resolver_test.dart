@@ -1084,4 +1084,18 @@ void main() {
       );
     });
   });
+
+  // "Good Boy" (Thai, 2026) opened a 1080p backup of "Good Boy" (Korean, 2025)
+  // ahead of its own 720p link.
+  test("a source's own links come before its backups, whatever the quality", () {
+    const backup = StreamResult(
+      url: 'b',
+      source: '\u5907\u7528 4KHDHub CS \u00b7 1080p',
+      quality: 1080,
+    );
+    const own = StreamResult(url: 'o', source: 'KissCloud 720p', quality: 720);
+    const other = StreamResult(url: 'p', source: 'Vidmoly 360p', quality: 360);
+    expect(ownLinksFirst([backup, own, other]), [own, other, backup]);
+    expect(ownLinksFirst([backup]), [backup]);
+  });
 }

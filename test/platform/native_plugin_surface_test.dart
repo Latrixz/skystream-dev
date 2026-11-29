@@ -83,6 +83,11 @@ const Map<String, Set<String>> _expected = <String, Set<String>>{
     'integration_test',
     'jni',
     'jni_flutter',
+    // Read before adding, per this file's rule. Registration sets up one method
+    // and one event channel and the camera-permission hook; no camera or
+    // barcode model opens until the sync QR scanner (features/sync/
+    // sync_scan_screen.dart) is shown, which is phones and tablets only.
+    'mobile_scanner',
     'open_file_android',
     'package_info_plus',
     'permission_handler_android',
@@ -120,6 +125,7 @@ const Map<String, Set<String>> _expected = <String, Set<String>>{
     'flutter_secure_storage_darwin',
     'flutter_torrent_server',
     'integration_test',
+    'mobile_scanner',
     'open_file_ios',
     'package_info_plus',
     'permission_handler_apple',
@@ -147,6 +153,7 @@ const Map<String, Set<String>> _expected = <String, Set<String>>{
     'file_picker_darwin',
     'flutter_js_ng',
     'flutter_secure_storage_darwin',
+    'mobile_scanner',
     'open_file_mac',
     'package_info_plus',
     'screen_retriever_macos',

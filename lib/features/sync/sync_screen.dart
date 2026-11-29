@@ -1,22 +1,29 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../../core/providers/device_info_provider.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../shared/focus/text_field_keys.dart';
+import '../settings/presentation/widgets/settings_widgets.dart';
 import 'cloud_sync.dart';
+import 'sync_scan.dart';
+import 'sync_scan_screen.dart';
 
-/// Settings > Sync: start or join a sync, pair a TV by PIN, see the code.
-class SyncScreen extends StatefulWidget {
+/// Settings > Sync: start or join a sync (by scanning, PIN or code), add other
+/// devices and see them.
+class SyncScreen extends ConsumerStatefulWidget {
   const SyncScreen({super.key});
 
   @override
-  State<SyncScreen> createState() => _SyncScreenState();
+  ConsumerState<SyncScreen> createState() => _SyncScreenState();
 }
 
-class _SyncScreenState extends State<SyncScreen> {
+class _SyncScreenState extends ConsumerState<SyncScreen> {
   final _sync = CloudSync.instance;
   final _codeField = TextEditingController();
   final _pinField = TextEditingController();
@@ -147,231 +154,411 @@ class _SyncScreenState extends State<SyncScreen> {
     }
   });
 
+  /// Phones and tablets have a camera to point at the other screen.
+  bool get _canScan {
+    if (defaultTargetPlatform != TargetPlatform.android &&
+        defaultTargetPlatform != TargetPlatform.iOS) {
+      return false;
+    }
+    final device = ref.watch(deviceProfileProvider).value;
+    return device != null && !device.isTv;
+  }
+
+  Future<void> _scan(AppLocalizations l10n) async {
+    final scan = await Navigator.of(context).push<SyncScan>(
+      MaterialPageRoute<SyncScan>(builder: (_) => const SyncScanScreen()),
+    );
+    if (scan == null || !mounted) return;
+    await _run(() async {
+      final code = scan.code;
+      if (code == null) {
+        if (!_sync.enabled) {
+          _message = l10n.syncScanPinFirst;
+          return;
+        }
+        final ok = await _sync.approvePin(scan.pin!);
+        _message = ok ? l10n.syncDeviceAdded : l10n.syncPinNotFound;
+        if (ok) Future<void>.delayed(const Duration(seconds: 8), _loadDevices);
+      } else if (!_sync.enabled) {
+        if (!await _sync.join(code)) _message = l10n.syncUnknownCode;
+      } else {
+        _message = code == _sync.code ? l10n.syncScanSame : l10n.syncScanOther;
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
     final code = _sync.code;
-    final last = _sync.lastSync;
     final children = <Widget>[
-      Text(l10n.syncIntro, style: theme.textTheme.bodyLarge),
-      const SizedBox(height: 20),
-      if (code == null) ...[
-        FilledButton(
-          autofocus: true,
-          onPressed: _busy ? null : () => _run(_sync.create),
-          child: Text(l10n.syncStart),
-        ),
-        const SizedBox(height: 28),
-        Text(l10n.syncJoinTitle, style: theme.textTheme.titleMedium),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(
-              child: TextField(
-                controller: _codeField,
-                focusNode: _codeFocus,
-                textCapitalization: TextCapitalization.characters,
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9-]')),
-                ],
-                decoration: InputDecoration(
-                  hintText: l10n.syncCodeHint,
-                  border: const OutlineInputBorder(),
-                ),
-                onSubmitted: (_) => _join(l10n),
-              ),
-            ),
-            const SizedBox(width: 12),
-            FilledButton.tonal(
-              onPressed: _busy ? null : () => _join(l10n),
-              child: Text(l10n.syncJoin),
-            ),
-          ],
-        ),
-        const SizedBox(height: 28),
-        Text(l10n.syncPairTitle, style: theme.textTheme.titleMedium),
-        const SizedBox(height: 8),
-        Text(l10n.syncPairBody),
-        const SizedBox(height: 12),
-        if (_pin != null)
-          SelectableText(
-            '${_pin!.substring(0, 3)} ${_pin!.substring(3)}',
-            style: theme.textTheme.displayMedium?.copyWith(letterSpacing: 6),
-          )
-        else
-          Align(
-            alignment: Alignment.centerLeft,
-            child: OutlinedButton(
-              onPressed: _busy ? null : () => _showPin(l10n),
-              child: Text(l10n.syncShowPin),
-            ),
-          ),
-      ] else ...[
-        Text(l10n.syncYourCode, style: theme.textTheme.titleMedium),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 24,
-          runSpacing: 16,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Container(
-              color: Colors.white,
-              padding: const EdgeInsets.all(8),
-              child: QrImageView(
-                data: '${CloudSync.server}/join#${CloudSync.pretty(code)}',
-                size: 160,
-              ),
-            ),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SelectableText(
-                        CloudSync.pretty(code),
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontFamily: 'monospace',
-                          letterSpacing: 1.5,
-                        ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.copy_rounded),
-                        onPressed: () => Clipboard.setData(
-                          ClipboardData(text: CloudSync.pretty(code)),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Text(l10n.syncCodeNote, style: theme.textTheme.bodySmall),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Text(
-          l10n.syncOnSubtitle(
-            last == null
-                ? l10n.syncNotYet
-                : TimeOfDay.fromDateTime(last).format(context),
-          ),
-        ),
-        if (_sync.lastError != null)
-          Text(
-            l10n.syncFailed(_sync.lastError!),
-            style: TextStyle(color: theme.colorScheme.error),
-          ),
-        const SizedBox(height: 12),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: FilledButton(
-            autofocus: true,
-            onPressed: _busy
-                ? null
-                : () => _run(() async {
-                    await _sync.sync();
-                    await _loadDevices();
-                  }),
-            child: Text(l10n.syncNow),
-          ),
-        ),
-        const SizedBox(height: 28),
-        Text(l10n.syncDevicesTitle, style: theme.textTheme.titleMedium),
-        const SizedBox(height: 4),
-        Text(l10n.syncDevicesNote, style: theme.textTheme.bodySmall),
-        const SizedBox(height: 8),
-        for (final d in _devices ?? const <SyncDevice>[])
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(
-              d.name.startsWith('Android TV')
-                  ? Icons.tv_rounded
-                  : d.name.startsWith('Android') || d.name.startsWith('iPhone')
-                  ? Icons.smartphone_rounded
-                  : Icons.computer_rounded,
-            ),
-            title: Text(d.name),
-            subtitle: Text(
-              d.isThis
-                  ? '${l10n.syncThisDevice} · ${_when(d.lastSeen)}'
-                  : _when(d.lastSeen),
-            ),
-            trailing: d.isThis
-                ? null
-                : IconButton(
-                    tooltip: l10n.syncForget,
-                    icon: const Icon(Icons.close_rounded),
-                    onPressed: () async {
-                      await _sync.forgetDevice(d.id);
-                      await _loadDevices();
-                    },
-                  ),
-          ),
-        const SizedBox(height: 28),
-        Text(l10n.syncAddDevice, style: theme.textTheme.titleMedium),
-        const SizedBox(height: 8),
-        Text(l10n.syncAddDeviceBody),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            SizedBox(
-              width: 180,
-              child: TextField(
-                controller: _pinField,
-                focusNode: _pinFocus,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                maxLength: 6,
-                decoration: InputDecoration(
-                  hintText: l10n.syncPinHint,
-                  counterText: '',
-                  border: const OutlineInputBorder(),
-                ),
-                onSubmitted: (_) => _addDevice(l10n),
-              ),
-            ),
-            const SizedBox(width: 12),
-            FilledButton.tonal(
-              onPressed: _busy ? null : () => _addDevice(l10n),
-              child: Text(l10n.syncAdd),
-            ),
-          ],
-        ),
-        const SizedBox(height: 28),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton(
-            onPressed: _busy ? null : () => _run(_sync.stop),
-            child: Text(l10n.syncStop),
-          ),
-        ),
-      ],
-      if (_message != null) ...[
-        const SizedBox(height: 16),
-        Text(_message!, style: theme.textTheme.bodyLarge),
-      ],
-      if (_busy) ...[
-        const SizedBox(height: 16),
-        const LinearProgressIndicator(),
-      ],
+      if (code == null) ..._off(l10n) else ..._on(l10n, code),
     ];
-
     return Scaffold(
       appBar: AppBar(title: Text(l10n.sync)),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 720),
           child: ListView(
-            padding: const EdgeInsets.all(24),
-            children: children,
+            padding: EdgeInsets.only(
+              top: 8,
+              bottom: 24 + MediaQuery.paddingOf(context).bottom,
+            ),
+            children: [
+              if (_busy) const LinearProgressIndicator(),
+              if (_message != null) _notice(_message!),
+              ...children,
+            ],
           ),
         ),
       ),
     );
   }
+
+  /// Results sit at the top, where they are seen whatever was pressed.
+  Widget _notice(String text) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: colors.secondaryContainer,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Text(text, style: TextStyle(color: colors.onSecondaryContainer)),
+    );
+  }
+
+  Widget _group(String title, List<Widget> children) => Padding(
+    padding: const EdgeInsets.only(bottom: 20),
+    child: SettingsGroup(
+      title: title,
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _or(AppLocalizations l10n) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 16),
+    child: Row(
+      children: [
+        const Expanded(child: Divider()),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Text(
+            l10n.syncOr,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ),
+        const Expanded(child: Divider()),
+      ],
+    ),
+  );
+
+  Widget _qr(String data) => Container(
+    padding: const EdgeInsets.all(10),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+    ),
+    child: QrImageView(data: data, size: 150, padding: EdgeInsets.zero),
+  );
+
+  /// A QR beside its text, or above it on a phone.
+  Widget _withQr(String data, List<Widget> Function(bool wide) text) =>
+      LayoutBuilder(
+        builder: (context, box) {
+          final wide = box.maxWidth >= 480;
+          final side = Column(
+            crossAxisAlignment: wide
+                ? CrossAxisAlignment.start
+                : CrossAxisAlignment.center,
+            children: text(wide),
+          );
+          if (wide) {
+            return Row(
+              children: [
+                _qr(data),
+                const SizedBox(width: 20),
+                Expanded(child: side),
+              ],
+            );
+          }
+          return Column(
+            children: [_qr(data), const SizedBox(height: 16), side],
+          );
+        },
+      );
+
+  Widget _scanButton(AppLocalizations l10n) => FilledButton.icon(
+    onPressed: _busy ? null : () => _scan(l10n),
+    icon: const Icon(Icons.qr_code_scanner_rounded),
+    label: Text(l10n.syncScan),
+  );
+
+  Widget _fieldRow(
+    TextEditingController controller,
+    FocusNode focus, {
+    required String hint,
+    required String button,
+    required VoidCallback onSubmit,
+    required bool pin,
+  }) => Row(
+    children: [
+      Expanded(
+        child: TextField(
+          controller: controller,
+          focusNode: focus,
+          keyboardType: pin ? TextInputType.number : null,
+          textCapitalization: TextCapitalization.characters,
+          inputFormatters: [
+            pin
+                ? FilteringTextInputFormatter.digitsOnly
+                : FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9-]')),
+          ],
+          maxLength: pin ? 6 : null,
+          decoration: InputDecoration(
+            hintText: hint,
+            counterText: '',
+            isDense: true,
+            border: const OutlineInputBorder(),
+          ),
+          onSubmitted: (_) => onSubmit(),
+        ),
+      ),
+      const SizedBox(width: 12),
+      FilledButton.tonal(
+        onPressed: _busy ? null : onSubmit,
+        child: Text(button),
+      ),
+    ],
+  );
+
+  List<Widget> _off(AppLocalizations l10n) {
+    final text = Theme.of(context).textTheme;
+    final scan = _canScan;
+    final pin = _pin;
+    return [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+        child: Text(l10n.syncIntro, style: text.bodyLarge),
+      ),
+      _group(l10n.syncFirstTitle, [
+        Text(l10n.syncFirstBody),
+        const SizedBox(height: 12),
+        FilledButton(
+          autofocus: true,
+          onPressed: _busy ? null : () => _run(_sync.create),
+          child: Text(l10n.syncStart),
+        ),
+      ]),
+      _group(l10n.syncAnotherTitle, [
+        if (scan) ...[
+          Text(l10n.syncScanBody),
+          const SizedBox(height: 12),
+          _scanButton(l10n),
+          _or(l10n),
+        ],
+        if (pin != null)
+          _withQr(
+            SyncScan.pinLink(pin),
+            (wide) => [
+              SelectableText(
+                '${pin.substring(0, 3)} ${pin.substring(3)}',
+                style: text.displaySmall?.copyWith(letterSpacing: 4),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.syncPinBody,
+                textAlign: wide ? TextAlign.start : TextAlign.center,
+              ),
+            ],
+          )
+        else ...[
+          Text(l10n.syncPairBody),
+          const SizedBox(height: 12),
+          OutlinedButton(
+            onPressed: _busy ? null : () => _showPin(l10n),
+            child: Text(l10n.syncShowPin),
+          ),
+        ],
+        _or(l10n),
+        _fieldRow(
+          _codeField,
+          _codeFocus,
+          hint: l10n.syncCodeHint,
+          button: l10n.syncJoin,
+          onSubmit: () => _join(l10n),
+          pin: false,
+        ),
+      ]),
+    ];
+  }
+
+  List<Widget> _on(AppLocalizations l10n, String code) {
+    final theme = Theme.of(context);
+    final last = _sync.lastSync;
+    final error = _sync.lastError;
+    final devices = _devices ?? const <SyncDevice>[];
+    return [
+      _group(l10n.syncStatusTitle, [
+        LayoutBuilder(
+          builder: (context, box) {
+            final status = Row(
+              children: [
+                Icon(
+                  error == null
+                      ? Icons.cloud_done_rounded
+                      : Icons.cloud_off_rounded,
+                  color: error == null
+                      ? theme.colorScheme.primary
+                      : theme.colorScheme.error,
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Text(
+                    error != null
+                        ? l10n.syncFailed(error)
+                        : l10n.syncOnSubtitle(
+                            last == null
+                                ? l10n.syncNotYet
+                                : TimeOfDay.fromDateTime(last).format(context),
+                          ),
+                  ),
+                ),
+              ],
+            );
+            final button = FilledButton.tonal(
+              autofocus: true,
+              onPressed: _busy
+                  ? null
+                  : () => _run(() async {
+                      await _sync.sync();
+                      await _loadDevices();
+                    }),
+              child: Text(l10n.syncNow),
+            );
+            if (box.maxWidth < 480) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [status, const SizedBox(height: 12), button],
+              );
+            }
+            return Row(
+              children: [
+                Expanded(child: status),
+                const SizedBox(width: 12),
+                button,
+              ],
+            );
+          },
+        ),
+      ]),
+      _group(l10n.syncAddDevice, [
+        _withQr(
+          SyncScan.codeLink(code),
+          (wide) => [
+            Text(
+              l10n.syncShowQrBody,
+              textAlign: wide ? TextAlign.start : TextAlign.center,
+            ),
+            const SizedBox(height: 12),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: SelectableText(
+                      CloudSync.pretty(code),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontFamily: 'monospace',
+                        letterSpacing: 1,
+                      ),
+                    ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: MaterialLocalizations.of(context).copyButtonLabel,
+                  icon: const Icon(Icons.copy_rounded, size: 20),
+                  onPressed: () => Clipboard.setData(
+                    ClipboardData(text: CloudSync.pretty(code)),
+                  ),
+                ),
+              ],
+            ),
+            Text(
+              l10n.syncCodeNote,
+              textAlign: wide ? TextAlign.start : TextAlign.center,
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
+        ),
+        _or(l10n),
+        if (_canScan) ...[
+          Text(l10n.syncScanPinBody),
+          const SizedBox(height: 12),
+          _scanButton(l10n),
+          const SizedBox(height: 12),
+        ] else ...[
+          Text(l10n.syncAddDeviceBody),
+          const SizedBox(height: 12),
+        ],
+        _fieldRow(
+          _pinField,
+          _pinFocus,
+          hint: l10n.syncPinHint,
+          button: l10n.syncAdd,
+          onSubmit: () => _addDevice(l10n),
+          pin: true,
+        ),
+      ]),
+      _group(l10n.syncDevicesTitle, [
+        Text(l10n.syncDevicesNote, style: theme.textTheme.bodySmall),
+        for (final d in devices) _device(l10n, d),
+      ]),
+      Center(
+        child: TextButton(
+          style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
+          onPressed: _busy ? null : () => _run(_sync.stop),
+          child: Text(l10n.syncStop),
+        ),
+      ),
+    ];
+  }
+
+  Widget _device(AppLocalizations l10n, SyncDevice d) => ListTile(
+    contentPadding: EdgeInsets.zero,
+    leading: Icon(
+      d.name.startsWith('Android TV')
+          ? Icons.tv_rounded
+          : d.name.startsWith('Android') || d.name.startsWith('iPhone')
+          ? Icons.smartphone_rounded
+          : Icons.computer_rounded,
+    ),
+    title: Text(d.name),
+    subtitle: Text(
+      d.isThis
+          ? '${l10n.syncThisDevice} · ${_when(d.lastSeen)}'
+          : _when(d.lastSeen),
+    ),
+    trailing: d.isThis
+        ? null
+        : IconButton(
+            tooltip: l10n.syncForget,
+            icon: const Icon(Icons.close_rounded),
+            onPressed: () async {
+              await _sync.forgetDevice(d.id);
+              _devicesAt = null;
+              await _loadDevices();
+            },
+          ),
+  );
 }

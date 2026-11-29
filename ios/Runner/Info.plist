@@ -95,6 +95,8 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>To scan the sync QR code on your other device.</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

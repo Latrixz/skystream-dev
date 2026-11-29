@@ -2530,9 +2530,6 @@ class AppLocalizationsKn extends AppLocalizations {
   String get syncStart => 'ಸಿಂಕ್ ಪ್ರಾರಂಭಿಸಿ';
 
   @override
-  String get syncJoinTitle => 'ಕೋಡ್‌ನೊಂದಿಗೆ ಸೇರಿ';
-
-  @override
   String get syncCodeHint => 'ಸಿಂಕ್ ಕೋಡ್';
 
   @override
@@ -2542,11 +2539,8 @@ class AppLocalizationsKn extends AppLocalizations {
   String get syncUnknownCode => 'ಈ ಕೋಡ್ ಸಿಗಲಿಲ್ಲ. ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 
   @override
-  String get syncPairTitle => 'ಪಿನ್‌ನೊಂದಿಗೆ ಜೋಡಿಸಿ';
-
-  @override
   String get syncPairBody =>
-      'ಟಿವಿಯಲ್ಲಿ ಸುಲಭ. ಇಲ್ಲಿ ಪಿನ್ ತೋರಿಸಿ, ನಂತರ ಈಗಾಗಲೇ ಸಿಂಕ್ ಆಗುತ್ತಿರುವ ಸಾಧನದಲ್ಲಿ ಸೆಟ್ಟಿಂಗ್‌ಗಳು > ಸಿಂಕ್ > ಸಾಧನ ಸೇರಿಸಿ ತೆರೆದು ಅದನ್ನು ನಮೂದಿಸಿ.';
+      'ಟಿವಿಯಲ್ಲಿ ಸುಲಭ: ಇಲ್ಲಿ ಪಿನ್ ತೋರಿಸಿ, ನಂತರ ಈಗಾಗಲೇ ಸಿಂಕ್ ಆಗುತ್ತಿರುವ ಸಾಧನದಲ್ಲಿ ಅದನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ಅಥವಾ ನಮೂದಿಸಿ.';
 
   @override
   String get syncShowPin => 'ಪಿನ್ ತೋರಿಸಿ';
@@ -2555,11 +2549,8 @@ class AppLocalizationsKn extends AppLocalizations {
   String get syncPinExpired => 'ಪಿನ್ ಅವಧಿ ಮುಗಿದಿದೆ. ಹೊಸದನ್ನು ತೋರಿಸಿ.';
 
   @override
-  String get syncYourCode => 'ನಿಮ್ಮ ಸಿಂಕ್ ಕೋಡ್';
-
-  @override
   String get syncCodeNote =>
-      'ಈ ಕೋಡ್ ಇರುವ ಯಾರಾದರೂ ನಿಮ್ಮ ಮುಂದುವರಿಸಿ ವೀಕ್ಷಣೆ ಮತ್ತು ಬುಕ್‌ಮಾರ್ಕ್‌ಗಳನ್ನು ನೋಡಬಹುದು. ಕೋಡ್ ನಕಲಿಸಲು ಫೋನ್‌ನಿಂದ QR ಸ್ಕ್ಯಾನ್ ಮಾಡಿ.';
+      'ಇದನ್ನು ನಿಮ್ಮಲ್ಲೇ ಇಟ್ಟುಕೊಳ್ಳಿ: ಈ ಕೋಡ್ ಇರುವ ಯಾರಾದರೂ ನಿಮ್ಮ ಮುಂದುವರಿಸಿ ವೀಕ್ಷಣೆ ಮತ್ತು ಬುಕ್‌ಮಾರ್ಕ್‌ಗಳನ್ನು ನೋಡಬಹುದು.';
 
   @override
   String get syncNow => 'ಈಗ ಸಿಂಕ್ ಮಾಡಿ';
@@ -2736,4 +2727,86 @@ class AppLocalizationsKn extends AppLocalizations {
   @override
   String get skyStreamDevLegalese =>
       'SkyStream Dev ಎಂಬುದು SkyStream ನ ಮಾರ್ಪಡಿಸಿದ ಆವೃತ್ತಿ; CS Asian ಇದನ್ನು ನವೆಂಬರ್ 2026 ರಿಂದ ಅದೇ ಪರವಾನಗಿಯಡಿ ಬದಲಾಯಿಸಿದೆ. ಇದರ ಮೂಲ ಕೋಡ್ github.com/Latrixz/skystream-dev ನಲ್ಲಿದೆ.';
+
+  @override
+  String get syncScan => 'QR ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ';
+
+  @override
+  String get syncScanBody =>
+      'ಈಗಾಗಲೇ ಸಿಂಕ್ ಆಗುತ್ತಿರುವ ಸಾಧನದಲ್ಲಿ ಸೆಟ್ಟಿಂಗ್‌ಗಳು > ಸಿಂಕ್ ತೆರೆದು, ಅದು ತೋರಿಸುವ QR ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ.';
+
+  @override
+  String get syncScanPinBody =>
+      'ಇನ್ನೊಂದು ಸಾಧನ ಪಿನ್ ತೋರಿಸುತ್ತಿದ್ದರೆ, ಅದರ QR ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ಅಥವಾ ಪಿನ್ ನಮೂದಿಸಿ.';
+
+  @override
+  String get syncScanHint =>
+      'ಇನ್ನೊಂದು ಸಾಧನದ ಸಿಂಕ್ ಪುಟದಲ್ಲಿರುವ QR ಕೋಡ್‌ನತ್ತ ಕ್ಯಾಮೆರಾ ಹಿಡಿಯಿರಿ.';
+
+  @override
+  String get syncScanWrong => 'ಇದು SkyStream ಸಿಂಕ್ ಕೋಡ್ ಅಲ್ಲ.';
+
+  @override
+  String get syncScanDenied =>
+      'ಸ್ಕ್ಯಾನ್ ಮಾಡಲು SkyStream ಗೆ ಕ್ಯಾಮೆರಾ ಬೇಕು. ಸಿಸ್ಟಮ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಅನುಮತಿಸಿ ಅಥವಾ ಕೋಡ್ ಟೈಪ್ ಮಾಡಿ.';
+
+  @override
+  String get syncScanNoCamera =>
+      'ಕ್ಯಾಮೆರಾ ಲಭ್ಯವಿಲ್ಲ. ಬದಲಿಗೆ ಕೋಡ್ ಅಥವಾ ಪಿನ್ ಟೈಪ್ ಮಾಡಿ.';
+
+  @override
+  String get syncScanOpenSettings => 'ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ';
+
+  @override
+  String get syncScanSame => 'ಇದು ಇದೇ ಸಿಂಕ್. ಈ ಸಾಧನ ಈಗಾಗಲೇ ಇದರಲ್ಲಿದೆ.';
+
+  @override
+  String get syncScanOther =>
+      'ಈ ಸಾಧನ ಈಗಾಗಲೇ ಬೇರೆ ಸಿಂಕ್‌ನಲ್ಲಿದೆ. ಮೊದಲು ಇಲ್ಲಿ ಸಿಂಕ್ ನಿಲ್ಲಿಸಿ, ನಂತರ ಮತ್ತೆ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ.';
+
+  @override
+  String get syncScanPinFirst =>
+      'ಆ ಸಾಧನ ಇನ್ನೂ ಸಿಂಕ್ ಆಗುತ್ತಿಲ್ಲ. ಮೊದಲು ಇಲ್ಲಿ ಸಿಂಕ್ ಪ್ರಾರಂಭಿಸಿ, ನಂತರ ಅದರ ಪಿನ್ ಮತ್ತೆ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ.';
+
+  @override
+  String get syncOr => 'ಅಥವಾ';
+
+  @override
+  String get syncFirstTitle => 'ಮೊದಲ ಸಾಧನ';
+
+  @override
+  String get syncFirstBody =>
+      'ಇನ್ನೂ ಎಲ್ಲೂ ಸಿಂಕ್ ಆಗುತ್ತಿಲ್ಲವೇ? ಇಲ್ಲಿ ಪ್ರಾರಂಭಿಸಿ, ನಂತರ ನಿಮ್ಮ ಇತರ ಸಾಧನಗಳನ್ನು ಸೇರಿಸಿ.';
+
+  @override
+  String get syncAnotherTitle => 'ನಿಮ್ಮ ಇತರ ಸಾಧನಗಳಿಗೆ ಸೇರಿ';
+
+  @override
+  String get syncPinBody =>
+      'ಈಗಾಗಲೇ ಸಿಂಕ್ ಆಗುತ್ತಿರುವ ಸಾಧನದಲ್ಲಿ ಸೆಟ್ಟಿಂಗ್‌ಗಳು > ಸಿಂಕ್ ತೆರೆದು ಇದನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ, ಅಥವಾ ಸಾಧನ ಸೇರಿಸಿ ಅಡಿಯಲ್ಲಿ ಪಿನ್ ನಮೂದಿಸಿ.';
+
+  @override
+  String get syncStatusTitle => 'ಈ ಸಾಧನ';
+
+  @override
+  String get syncShowQrBody =>
+      'ಇನ್ನೊಂದು ಸಾಧನದಲ್ಲಿ ಸೆಟ್ಟಿಂಗ್‌ಗಳು > ಸಿಂಕ್ ತೆರೆದು ಇದನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ, ಅಥವಾ ಕೋಡ್ ಟೈಪ್ ಮಾಡಿ.';
+
+  @override
+  String get downloadStreamOnly => 'ಸ್ಟ್ರೀಮಿಂಗ್ ಮಾತ್ರ - ಡೌನ್‌ಲೋಡ್ ಆಗುವುದಿಲ್ಲ';
+
+  @override
+  String get downloadStreamOnlyBody =>
+      'ಈ ಮೂಲ ಸ್ಟ್ರೀಮ್ ಮಾತ್ರ ಮಾಡುತ್ತದೆ: ಇದರ ವೀಡಿಯೊ ಫೈಲ್ ಆಗಿ ಅಲ್ಲ, ಅನೇಕ ಸಣ್ಣ ತುಣುಕುಗಳಲ್ಲಿ ಬರುತ್ತದೆ. ಮತ್ತೊಂದು ಮೂಲ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get downloadNoAnswer =>
+      'ಈ ಮೂಲ ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಫೈಲ್ ನೀಡಲಿಲ್ಲ, ಅಥವಾ ಈಗ ಪ್ರತಿಕ್ರಿಯಿಸುತ್ತಿಲ್ಲ. ಮತ್ತೊಂದು ಮೂಲ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get downloadLive => 'ಇದು ನೇರ ಪ್ರಸಾರ, ಉಳಿಸಲು ಆಗುವುದಿಲ್ಲ.';
+
+  @override
+  String get downloadProtected =>
+      'ಈ ವೀಡಿಯೊ ನಕಲು-ರಕ್ಷಿತವಾಗಿದೆ, ಉಳಿಸಲು ಆಗುವುದಿಲ್ಲ. ಮತ್ತೊಂದು ಮೂಲ ಪ್ರಯತ್ನಿಸಿ.';
 }

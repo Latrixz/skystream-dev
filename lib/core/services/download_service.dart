@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:background_downloader/background_downloader.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show Icons;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
@@ -19,6 +20,10 @@ import '../storage/storage_service.dart';
 import '../network/dio_client_provider.dart';
 import '../utils/file_size_formatter.dart';
 import 'download_continued_processing_service.dart';
+import 'hls/hls_download.dart';
+import 'hls/hls_playlist.dart';
+import 'hls/hls_queue.dart';
+import 'notification_service.dart';
 
 part 'download_service.g.dart';
 
@@ -120,6 +125,9 @@ class DownloadService {
   final Dio _dio;
   final Set<String> _cancellingUrls = {};
   late final DownloadContinuedProcessingService _continuedProcessing;
+
+  /// Saves streams, whose video is many small pieces; see [HlsQueue].
+  late final HlsQueue _hls;
   final _updatesController = StreamController<TaskUpdate>.broadcast();
   StreamSubscription<TaskUpdate>? _updatesSubscription;
   bool _isInitialized = false;
@@ -129,11 +137,52 @@ class DownloadService {
     _continuedProcessing = DownloadContinuedProcessingService(
       onSystemCancel: _cancelFromSystemUI,
     );
+    _hls = HlsQueue(
+      dio: _dio,
+      onUpdate: _sharedEvents.add,
+      maxConcurrent: () =>
+          _ref.read(storageServiceProvider).getDownloadConcurrency(),
+      onProblem: (task, error) => _ref
+          .read(notificationServiceProvider)
+          .showError(
+            error is HlsRefused
+                ? "This stream can't be saved."
+                : 'Stopped by a problem with the source'
+                      '${_reason(error)}. What was saved is '
+                      'kept: resume it in Downloads, or download the title '
+                      'again to go on with a fresh link.',
+            title: task.displayName,
+            icon: Icons.file_download_off_outlined,
+          ),
+    );
   }
+
+  /// What a server answered, for telling one problem from another.
+  static String _reason(Object error) => switch (error) {
+    DioException(response: final r?) => ' (error ${r.statusCode})',
+    DioException() || TimeoutException() => ' (no answer)',
+    HlsBusy() => ' (it is limiting downloads)',
+    FormatException() => ' (not a video piece)',
+    FileSystemException() => ' (could not write the file)',
+    _ => '',
+  };
+
+  /// The heights a stream offers, best first; throws [HlsRefused] when it
+  /// can't be saved.
+  Future<List<int>> streamHeights(String url, {Map<String, String>? headers}) =>
+      _hls.heights(url, headers);
+
+  /// What saving a stream would take.
+  Future<HlsPlan> streamPlan(
+    String url, {
+    Map<String, String>? headers,
+    int? maxHeight,
+  }) => _hls.plan(url, headers, maxHeight: maxHeight);
 
   Stream<TaskUpdate> get updates => _updatesController.stream;
 
   void dispose() {
+    _hls.stopAll();
     _updatesSubscription?.cancel();
     unawaited(_continuedProcessing.dispose());
     _updatesController.close();
@@ -443,7 +492,23 @@ class DownloadService {
   }) async {
     _cancellingUrls.add(trackingUrl);
     try {
-      await FileDownloader().cancelTasksWithIds([taskId]);
+      final record = await FileDownloader().database.recordForId(taskId);
+      if (record != null && HlsQueue.owns(record.task)) {
+        await _hls.cancel(record.task);
+        // The Downloads list names a task by its address instead.
+        final tracked = record.task.metaData;
+        _ref.read(activeDownloadsProvider.notifier).remove(tracked);
+        _ref.read(downloadProgressProvider.notifier).remove(tracked);
+      } else {
+        await FileDownloader().cancelTasksWithIds([taskId]);
+        if (record != null) {
+          // Subtitles saved for a video that is not coming.
+          final path = await record.task.filePath();
+          if (!await File(path).exists()) {
+            await deleteBeside(path, finished: true);
+          }
+        }
+      }
       _ref.read(activeDownloadsProvider.notifier).remove(trackingUrl);
       _ref.read(downloadProgressProvider.notifier).remove(trackingUrl);
       if (notifyContinuedProcessing) {
@@ -466,6 +531,10 @@ class DownloadService {
   }
 
   Future<void> pauseDownload(String taskId) async {
+    if (await _hls.pause(taskId)) {
+      await _continuedProcessing.stop(taskId: taskId);
+      return;
+    }
     final task = await FileDownloader().taskForId(taskId);
     if (task is DownloadTask) {
       await FileDownloader().pause(task);
@@ -474,6 +543,19 @@ class DownloadService {
   }
 
   Future<void> resumeDownload(String taskId) async {
+    final stored = await FileDownloader().database.recordForId(taskId);
+    final ours = stored?.task;
+    if (ours is DownloadTask && HlsQueue.owns(ours)) {
+      if (stored!.status == TaskStatus.complete) return;
+      await _hls.start(ours);
+      await _continuedProcessing.start(
+        taskId: taskId,
+        displayName: ours.displayName,
+        progress: stored.progress.clamp(0, 1),
+        totalBytes: stored.expectedFileSize,
+      );
+      return;
+    }
     final task = await FileDownloader().taskForId(taskId);
     if (task is DownloadTask) {
       final records = await FileDownloader().database.allRecords();
@@ -496,7 +578,8 @@ class DownloadService {
     for (final record in records) {
       if (record.task is DownloadTask &&
           (record.status == TaskStatus.running ||
-              record.status == TaskStatus.enqueued)) {
+              record.status == TaskStatus.enqueued ||
+              _hls.isActive(record.task.taskId))) {
         await pauseDownload(record.task.taskId);
       }
     }
@@ -587,8 +670,21 @@ class DownloadService {
     Episode? episode,
     String? trackingUrl,
     Map<String, String>? headers,
+    int? maxHeight,
+    List<SubtitleFile>? subtitles,
   }) async {
     try {
+      // The source sheets hand over any link, named as a video.
+      HlsPlan? plan;
+      var isStream = DownloadMetadata.isPlaylistUrl(url);
+      if (!isStream && !DownloadMetadata.isVideoUrl(url)) {
+        isStream =
+            (await getMetadata(url, headers: headers))?.isPlaylist ?? false;
+      }
+      if (isStream) {
+        plan = await streamPlan(url, headers: headers, maxHeight: maxHeight);
+        filename = p.setExtension(filename, plan.extension);
+      }
       if (kDebugMode) {
         debugPrint('[DownloadService] startDownload called');
         debugPrint('[DownloadService] - URL: $url');
@@ -637,7 +733,7 @@ class DownloadService {
 
       // Prevention: Check if task is ALREADY running (using database for robustness)
       final records = await FileDownloader().database.allRecords();
-      final existingRecord = records.firstWhereOrNull(
+      var existingRecord = records.firstWhereOrNull(
         (r) =>
             (r.status == TaskStatus.enqueued ||
                 r.status == TaskStatus.running ||
@@ -652,6 +748,28 @@ class DownloadService {
             '[DownloadService] Task already exists in database with status: ${existingRecord.status}',
           );
         }
+
+        // A stream's links run out, so one tapped again goes on with the fresh
+        // link from where the old one stopped.
+        if (HlsQueue.owns(existingRecord.task)) {
+          final old = existingRecord.task;
+          if (_hls.isActive(old.taskId)) return true;
+          if (old.filename == filename && plan != null) {
+            final task = (old as DownloadTask).copyWith(
+              url: url,
+              headers: headers ?? {},
+              group: HlsQueue.groupFor(maxHeight),
+            );
+            await _hls.start(task);
+            return true;
+          }
+          // Another file altogether: the old one goes, and this one starts.
+          await cancelDownload(old.taskId, old.metaData);
+          existingRecord = null;
+        }
+      }
+
+      if (existingRecord != null) {
 
         // If it was paused, resume it!
         if (existingRecord.status == TaskStatus.paused) {
@@ -702,7 +820,20 @@ class DownloadService {
           .read(storageServiceProvider)
           .getDownloadChunks()
           .clamp(1, 8);
-      final DownloadTask task = chunks > 1
+      final DownloadTask task = plan != null
+          ? DownloadTask(
+              url: url,
+              filename: filename,
+              displayName: filename,
+              baseDirectory: baseDir,
+              directory: taskDirectory,
+              headers: headers ?? {},
+              group: HlsQueue.groupFor(maxHeight),
+              updates: Updates.statusAndProgress,
+              allowPause: true,
+              metaData: trackingUrl ?? url,
+            )
+          : chunks > 1
           ? ParallelDownloadTask(
               url: url,
               filename: filename,
@@ -746,7 +877,15 @@ class DownloadService {
         await dir.create(recursive: true);
       }
 
-      final success = await FileDownloader().enqueue(task);
+      // Ahead of a stream, which starts at once, and reports at once.
+      if (plan != null) {
+        await _ref
+            .read(storageServiceProvider)
+            .saveDownloadMetadata(task.taskId, item, episode: episode);
+        await _hls.start(task);
+      }
+      unawaited(_saveSubtitles(p.join(fullDirPath, filename), subtitles));
+      final success = plan != null || await FileDownloader().enqueue(task);
       if (kDebugMode) debugPrint('[DownloadService] Enqueue result: $success');
 
       if (success) {
@@ -774,6 +913,41 @@ class DownloadService {
         stackTrace,
       );
       rethrow;
+    }
+  }
+
+  /// Keeps the source's subtitle files beside the video, where the player
+  /// looks for them. Best effort: the video is what was asked for.
+  Future<void> _saveSubtitles(
+    String videoPath,
+    List<SubtitleFile>? subtitles,
+  ) async {
+    final stem = p.withoutExtension(videoPath);
+    var n = 0;
+    for (final sub in (subtitles ?? const <SubtitleFile>[]).take(30)) {
+      try {
+        final uri = Uri.parse(sub.url);
+        if (!uri.scheme.startsWith('http')) continue;
+        final r = await _dio
+            .getUri<List<int>>(
+              uri,
+              options: Options(responseType: ResponseType.bytes),
+            )
+            .timeout(const Duration(seconds: 20));
+        final bytes = r.data ?? const <int>[];
+        // A playlist of subtitles is no subtitle file.
+        if (bytes.isEmpty || looksLikePlaylist(String.fromCharCodes(bytes.take(64)))) {
+          continue;
+        }
+        final ext = RegExp(
+          r'\.(srt|vtt|ass|ssa)\b',
+        ).firstMatch(sub.url.toLowerCase())?[1];
+        final label = sub.label.replaceAll(RegExp(r'[\\/:*?"<>|]'), ' ').trim();
+        n++;
+        await File(
+          '$stem.sub.${n.toString().padLeft(2, '0')} $label.${ext ?? 'srt'}',
+        ).writeAsBytes(bytes);
+      } catch (_) {}
     }
   }
 
@@ -865,7 +1039,7 @@ class DownloadService {
     }
 
     // Check common extensions
-    final extensions = ['.mp4', '.mkv', '.webm', '.avi'];
+    final extensions = ['.mp4', '.mkv', '.webm', '.avi', '.ts'];
     for (final ext in extensions) {
       final file = File(p.join(directoryPath, '$baseName$ext'));
       if (await file.exists()) {
@@ -900,6 +1074,7 @@ class DownloadService {
       if (await file.exists()) {
         final parentDir = file.parent;
         await file.delete();
+        await deleteBeside(file.path, finished: true);
         // Recursively cleanup empty parent folders
         await _deleteEmptyParentDirectories(parentDir);
         return true;
@@ -968,6 +1143,41 @@ class DownloadMetadata {
   final String? mimeType;
 
   DownloadMetadata({this.size, this.mimeType});
+
+  /// The answer is a playlist of many small pieces (HLS), not a video file:
+  /// saved as it is, it would be a few KB of text under a video's name.
+  bool get isPlaylist => mimeType?.toLowerCase().contains('mpegurl') ?? false;
+
+  /// The other kind of playlist, which the app can't save.
+  bool get isDash => mimeType?.toLowerCase().contains('dash+xml') ?? false;
+
+  /// A whole video to save as it is.
+  bool get isFile => size != null && !isPlaylist && !isDash && !isWebPage;
+
+  /// A web page, such as an error page, where a video was expected.
+  bool get isWebPage => mimeType?.toLowerCase().contains('text/html') ?? false;
+
+  /// Whether [url] names a video file.
+  static bool isVideoUrl(String url) {
+    final path = Uri.tryParse(url)?.path.toLowerCase() ?? '';
+    return const [
+      '.mp4',
+      '.mkv',
+      '.webm',
+      '.avi',
+      '.mov',
+      '.m4v',
+    ].any(path.endsWith);
+  }
+
+  /// Whether [url] names a playlist.
+  static bool isPlaylistUrl(String url) {
+    final path = Uri.tryParse(url)?.path.toLowerCase() ?? '';
+    return path.endsWith('.m3u8');
+  }
+
+  static bool isDashUrl(String url) =>
+      Uri.tryParse(url)?.path.toLowerCase().endsWith('.mpd') ?? false;
 
   String get sizeString {
     if (size == null) return "Unknown size";

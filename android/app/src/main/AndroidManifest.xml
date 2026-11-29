@@ -24,6 +24,12 @@
          required for the app to be installable on Android TV / Fire TV
          (audit B3). -->
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <!-- The sync QR scanner (mobile_scanner) brings the CAMERA permission, which
+         would otherwise make a camera required: TVs have none. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
 
     <application
         android:label="SkyStream Dev"
