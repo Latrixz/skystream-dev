@@ -118,6 +118,7 @@ class PartyMember {
     this.ready = false,
     this.away = false,
     this.slow = false,
+    this.watching = true,
   });
 
   final String id;
@@ -130,6 +131,9 @@ class PartyMember {
 
   /// Stalled so often that the rest no longer wait.
   final bool slow;
+
+  /// At the player.
+  final bool watching;
 }
 
 /// Which video of a title a player has: sources hold the same episode in
@@ -176,6 +180,7 @@ class PartyRoom {
     required this.you,
     this.host,
     this.everyone = false,
+    this.hostIdle = false,
     this.media,
     this.cut,
     this.m = 0,
@@ -192,6 +197,9 @@ class PartyRoom {
 
   /// Whether guests may control playback too.
   final bool everyone;
+
+  /// The host isn't at the video: until they are, anyone may control it.
+  final bool hostIdle;
   final PartyMedia? media;
 
   /// The host's version of [media], once it plays.
@@ -210,7 +218,7 @@ class PartyRoom {
   final List<PartyMember> members;
 
   bool get isHost => you == host;
-  bool get mayControl => isHost || everyone;
+  bool get mayControl => isHost || everyone || hostIdle;
   bool get running => playing && waiting.isEmpty;
 
   PartyMember? get me => members.where((p) => p.id == you).firstOrNull;
@@ -228,6 +236,7 @@ class PartyRoom {
     you: you,
     host: host,
     everyone: everyone,
+    hostIdle: hostIdle,
     media: media,
     cut: cut,
     m: m,
@@ -247,6 +256,7 @@ class PartyRoom {
       you: you,
       host: j['host'] as String?,
       everyone: j['everyone'] == true,
+      hostIdle: j['hostIdle'] == true,
       media: PartyMedia.fromJson(j['media']),
       cut: PartyCut.fromJson(j['cut']),
       m: (j['m'] as num?)?.toInt() ?? 0,
@@ -266,6 +276,7 @@ class PartyRoom {
               ready: p['ready'] == true,
               away: p['away'] == true,
               slow: p['slow'] == true,
+              watching: p['watching'] != false,
             ),
       ],
     );

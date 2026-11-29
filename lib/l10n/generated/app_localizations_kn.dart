@@ -3125,4 +3125,12 @@ class AppLocalizationsKn extends AppLocalizations {
   @override
   String get partyCannot =>
       'ಇದನ್ನು ಒಟ್ಟಿಗೆ ವೀಕ್ಷಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ: ಲೈವ್ ಸ್ಟ್ರೀಮ್‌ಗಳು, ಟೊರೆಂಟ್‌ಗಳು, Stremio ಶೀರ್ಷಿಕೆಗಳು ಮತ್ತು ಈ ಸಾಧನದ ಫೈಲ್‌ಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳಲಾಗುವುದಿಲ್ಲ.';
+
+  @override
+  String get partyNotWatching => 'ಈಗ ವೀಕ್ಷಿಸುತ್ತಿಲ್ಲ';
+
+  @override
+  String partyHostLeft(String name) {
+    return '$name ವೀಡಿಯೊದಿಂದ ಹೊರಟರು. ಅವರು ಹಿಂತಿರುಗುವವರೆಗೆ ಯಾರಾದರೂ ನಿಯಂತ್ರಿಸಬಹುದು.';
+  }
 }

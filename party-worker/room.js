@@ -84,6 +84,7 @@ export function view(room, now) {
     seq: room.seq,
     host: room.host,
     everyone: room.everyone,
+    hostIdle: hostIdle(room),
     media: room.media,
     cut: room.cut ?? null,
     m: room.m,
@@ -93,7 +94,7 @@ export function view(room, now) {
     waiting: Object.keys(room.waiting),
     members: Object.entries(room.members)
       .filter(([, p]) => p.online)
-      .map(([id, p]) => ({ id, name: p.name, avatar: p.avatar, ready: p.ready, away: isAway(p), slow: p.slow === true })),
+      .map(([id, p]) => ({ id, name: p.name, avatar: p.avatar, ready: p.ready, away: isAway(p), slow: p.slow === true, watching: p.watching !== false })),
   };
 }
 
@@ -147,7 +148,13 @@ export function leave(room, id, now, { gone = false } = {}) {
   due(room, now);
 }
 
-const mayControl = (room, id) => room.host === id || room.everyone;
+// Nobody at the controls: the host isn't there, or not at the video.
+export function hostIdle(room) {
+  const host = room.members[room.host];
+  return room.media !== null && (!host?.online || host.watching === false || isAway(host));
+}
+
+const mayControl = (room, id) => room.host === id || room.everyone || hostIdle(room);
 
 /**
  * Takes one message. Returns what to do: { room: true } to send everyone the
@@ -185,7 +192,7 @@ export function take(room, id, msg, now) {
         // The one who changed it may have it running already.
         p.ready = mid === id && msg.ready === true;
         // Nobody waits for someone who isn't there to watch.
-        if (!p.ready && !isAway(p)) room.waiting[mid] = now;
+        if (!p.ready && !isAway(p) && p.watching !== false) room.waiting[mid] = now;
       }
       room.seq++;
       return { room: true };
@@ -232,6 +239,18 @@ export function take(room, id, msg, now) {
       settle(room, now);
       me.away = msg.on;
       if (msg.on) {
+        delete room.waiting[id];
+        me.ready = false;
+      }
+      room.seq++;
+      return { room: true };
+    }
+    case 'watching': {
+      // Left the player, or came back to it. What plays goes on for the rest.
+      if (typeof msg.on !== 'boolean' || (me.watching !== false) === msg.on) return {};
+      settle(room, now);
+      me.watching = msg.on;
+      if (!msg.on) {
         delete room.waiting[id];
         me.ready = false;
       }

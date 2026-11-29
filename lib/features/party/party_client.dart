@@ -282,6 +282,7 @@ class PartyClient {
   void sendReady() => _say({'t': 'ready', 'm': room.value?.m ?? 0});
   void sendWait() => _say({'t': 'wait', 'm': room.value?.m ?? 0});
   void sendAway(bool away) => _say({'t': 'away', 'on': away});
+  void sendWatching(bool watching) => _say({'t': 'watching', 'on': watching});
   void sendEveryone(bool everyone) =>
       _say({'t': 'control', 'everyone': everyone});
   void sendChat(String text) => _say({'t': 'chat', 'x': text});

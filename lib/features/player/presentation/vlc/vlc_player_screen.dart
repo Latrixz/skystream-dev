@@ -5580,6 +5580,8 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
   void _handBack() {
     if (_handedBack) return;
     _handedBack = true;
+    // Before the engine stops: its last word is a pause, and not the viewer's.
+    PartySession.instance.detach(this);
     // A window left full screen after the video closes traps the user in a
     // chrome-less shell. Not gated on _isFullscreen: that only tracks the
     // toggles we issued, and is wrong whenever the OS window control was used

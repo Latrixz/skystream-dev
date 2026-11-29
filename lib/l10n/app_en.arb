@@ -2115,5 +2115,8 @@
   "settingsReset": "Reset",
   "settingsTrackers": "Trackers",
   "settingsMetadata": "Metadata & skip times",
-  "partyCannot": "This can't be watched together: live streams, torrents, Stremio titles and files on this device can't be shared."
+  "partyCannot": "This can't be watched together: live streams, torrents, Stremio titles and files on this device can't be shared.",
+  "partyNotWatching": "Not watching right now",
+  "partyHostLeft": "{name} left the video. Anyone can control it until they are back.",
+  "@partyHostLeft": {"placeholders": {"name": {"type": "String"}}}
 }

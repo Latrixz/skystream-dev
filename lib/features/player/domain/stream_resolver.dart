@@ -562,6 +562,8 @@ Future<List<StreamResult>> _byQuality(
 /// How CS Asian's plugins name a link they found on another of their sources.
 const String _backupMark = '\u5907\u7528 ';
 
+bool _isBackup(StreamResult stream) => stream.source.startsWith(_backupMark);
+
 /// What [stream] is called, whichever source it was found through.
 String streamLabel(StreamResult stream) =>
     (stream.source.startsWith(_backupMark)
@@ -574,8 +576,8 @@ String streamLabel(StreamResult stream) =>
 /// are for when the source's own don't play.
 @visibleForTesting
 List<StreamResult> ownLinksFirst(List<StreamResult> streams) => [
-  ...streams.where((s) => !s.source.startsWith(_backupMark)),
-  ...streams.where((s) => s.source.startsWith(_backupMark)),
+  ...streams.where((s) => !_isBackup(s)),
+  ...streams.where(_isBackup),
 ];
 
 /// The source the user last watched this title on, so switching episodes keeps
@@ -600,7 +602,11 @@ int _savedStreamIndex(
 
     if (lastUrl != null) {
       final found = streams.indexWhere((s) => s.url == lastUrl);
-      if (found != -1) return found;
+      // Last time's backup doesn't go before the source's own links.
+      if (found != -1 &&
+          (!_isBackup(streams[found]) || streams.every(_isBackup))) {
+        return found;
+      }
     }
   } catch (e) {
     if (kDebugMode) debugPrint('resolvePlayback: saved stream lookup: $e');

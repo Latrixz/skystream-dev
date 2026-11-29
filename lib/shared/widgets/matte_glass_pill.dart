@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 /// Softly diffused glass with fine matte grain and crisp foreground content.
@@ -45,8 +46,24 @@ class MatteGlassPill extends StatelessWidget {
     inner: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
   );
 
+  /// Whether what is behind can be blurred. Not on Windows and Linux: there the
+  /// graphics of many PCs lose the filter, and the buttons on it with it.
+  static bool get _blurs => switch (defaultTargetPlatform) {
+    TargetPlatform.windows || TargetPlatform.linux => false,
+    _ => true,
+  };
+
   @override
   Widget build(BuildContext context) {
+    if (!_blurs) {
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: Color.alphaBlend(surfaceColor, const Color(0x8C101319)),
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Padding(padding: const EdgeInsets.all(3), child: child),
+      );
+    }
     return ClipRRect(
       borderRadius: BorderRadius.circular(999),
       // Grouped: under a [BackdropGroup], pills side by side share one read

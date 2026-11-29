@@ -5447,6 +5447,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This can\'t be watched together: live streams, torrents, Stremio titles and files on this device can\'t be shared.'**
   String get partyCannot;
+
+  /// No description provided for @partyNotWatching.
+  ///
+  /// In en, this message translates to:
+  /// **'Not watching right now'**
+  String get partyNotWatching;
+
+  /// No description provided for @partyHostLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} left the video. Anyone can control it until they are back.'**
+  String partyHostLeft(String name);
 }
 
 class _AppLocalizationsDelegate

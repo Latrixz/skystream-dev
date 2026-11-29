@@ -450,7 +450,7 @@ class _PartyPanelState extends ConsumerState<PartyPanel> {
             value: room.everyone,
             onChanged: _session.setEveryone,
           )
-        else if (!room.everyone)
+        else if (!room.mayControl)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Text(
@@ -633,6 +633,7 @@ class _PartyPanelState extends ConsumerState<PartyPanel> {
     final waiting = room.waiting.contains(member.id);
     final status = switch (member) {
       _ when member.away => l10n.partyAway,
+      _ when room.media != null && !member.watching => l10n.partyNotWatching,
       _ when room.media != null && waiting => l10n.partyLoading,
       _ when member.slow => l10n.partySlow,
       _ when room.media != null && !member.ready => l10n.partyLoading,
@@ -740,6 +741,10 @@ class _PartyOverlayState extends State<PartyOverlay> {
   bool _cutTold = false;
   Timer? _cutNotice;
 
+  /// That the host left the video, for a while once they have.
+  bool _idleTold = false;
+  Timer? _idleNotice;
+
   @override
   void initState() {
     super.initState();
@@ -751,6 +756,7 @@ class _PartyOverlayState extends State<PartyOverlay> {
   void dispose() {
     _session.removeListener(_changed);
     _cutNotice?.cancel();
+    _idleNotice?.cancel();
     unawaited(_reactions?.cancel());
     super.dispose();
   }
@@ -780,6 +786,17 @@ class _PartyOverlayState extends State<PartyOverlay> {
 
   void _changed() {
     _listen();
+    final room = _session.room;
+    if (room == null || room.isHost || !room.hostIdle) {
+      _idleTold = false;
+      _idleNotice?.cancel();
+      _idleNotice = null;
+    } else if (!_idleTold) {
+      _idleTold = true;
+      _idleNotice = Timer(const Duration(seconds: 8), () {
+        if (mounted) setState(() => _idleNotice = null);
+      });
+    }
     if (_session.otherCut == null) {
       _cutTold = false;
       _cutNotice?.cancel();
@@ -793,11 +810,19 @@ class _PartyOverlayState extends State<PartyOverlay> {
     if (mounted) setState(() {});
   }
 
+  String _hostName(AppLocalizations l10n) =>
+      _session.room?.members
+          .where((m) => m.id == _session.room!.host)
+          .firstOrNull
+          ?.name ??
+      l10n.partyHost;
+
   String? _status(AppLocalizations l10n) {
     if (!_session.active) return null;
     if (_session.link == PartyLink.lost) return l10n.partyReconnecting;
     if (_session.matching) return l10n.partyMatching;
     if (_cutNotice != null) return l10n.partyOtherCutShort;
+    if (_idleNotice != null) return l10n.partyHostLeft(_hostName(l10n));
     final room = _session.room;
     if (room == null || !room.playing || room.waiting.isEmpty) return null;
     final names = [

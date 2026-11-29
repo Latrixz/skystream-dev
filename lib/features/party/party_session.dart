@@ -112,6 +112,9 @@ class PartySession extends ChangeNotifier {
   bool _waitTold = false;
   bool _awayTold = false;
 
+  /// Said to be away from the player.
+  bool _leftTold = false;
+
   /// Episodes the host has let follow each other without a sign of life.
   int _untouched = 0;
 
@@ -164,7 +167,7 @@ class PartySession extends ChangeNotifier {
   static const Duration tick = Duration(milliseconds: 500);
 
   /// How long a stall lasts before the others wait for it.
-  static const Duration patience = Duration(milliseconds: 1200);
+  static const Duration patience = Duration(seconds: 4);
 
   /// How many episodes in a row nobody touches before the host is asked, and
   /// how long they have to answer.
@@ -254,6 +257,8 @@ class PartySession extends ChangeNotifier {
     _follow = PartyFollow();
     _position.forget();
     _playerChanged();
+    if (active && _leftTold) _client!.sendWatching(true);
+    _leftTold = false;
   }
 
   /// From inside a screen's building and going: told once that is over.
@@ -263,16 +268,12 @@ class PartySession extends ChangeNotifier {
     if (_player != player) return;
     _player = null;
     _playerChanged();
-    // Away from the player the room isn't held for this device, nor when it
-    // comes back: it catches up as a joiner does. The room takes going away
-    // for that, and it is here again at once.
-    if (active && (_room?.me?.ready ?? false)) {
-      _client!
-        ..sendAway(true)
-        ..sendAway(false);
+    // What plays goes on for the rest, and they don't wait: whoever comes back
+    // catches up as a joiner does.
+    if (active) {
+      _client!.sendWatching(false);
+      _leftTold = true;
       _awayTold = false;
-    } else if (active && (_room?.waiting.contains(_room!.you) ?? false)) {
-      _client!.sendReady();
     }
   }
 
@@ -536,6 +537,9 @@ class PartySession extends ChangeNotifier {
     unawaited(play ? player.partyPlay() : player.partyPause());
   }
 
+  /// When the clock was last set by this, the host's player.
+  DateTime? _clockAt;
+
   int _commands = 0;
 
   /// Does what a debug file says, as if the viewer had.
@@ -683,6 +687,25 @@ class PartySession extends ChangeNotifier {
         'seeking ${local.seeking} ended ${local.ended} x${local.speed} '
         'ready $ready drift ${(local.position - target).toStringAsFixed(2)}',
       );
+    }
+    // The host's player is what the party goes by: the clock is set by it, and
+    // not it by the clock, or each hiccup would end in a jump.
+    if (room.isHost &&
+        ready &&
+        room.running &&
+        local.playing &&
+        !local.loading &&
+        !local.seeking &&
+        !local.ended &&
+        (local.position - target).abs() > PartyFollow.off &&
+        (local.position - target).abs() <= PartyFollow.longest) {
+      final told = _clockAt;
+      if (told == null || now.difference(told) >= const Duration(seconds: 3)) {
+        _clockAt = now;
+        _say(local.position, true);
+      }
+      if (local.speed != 1) unawaited(player.partySpeed(1));
+      return;
     }
     final step = _follow.step(
       local,

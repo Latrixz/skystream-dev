@@ -204,10 +204,10 @@ void main() {
 
       // One stalls: the others stand with it, then all go on.
       final before = pa.position;
-      pc.stall(const Duration(seconds: 5));
-      await until(() => !pa.local.playing && !pb.local.playing, 'all wait', 5);
+      pc.stall(const Duration(seconds: 9));
+      await until(() => !pa.local.playing && !pb.local.playing, 'all wait', 7);
       await until(() => pa.local.playing && pb.local.playing, 'all go on', 10);
-      expect(pa.position - before, lessThan(5));
+      expect(pa.position - before, lessThan(9));
       await until(together, 'in step after a stall', 40);
 
       // The host's next episode.
@@ -236,7 +236,11 @@ void main() {
 
       // The host leaves: someone else is host, and it plays on.
       a.leave();
-      await until(() => b.room?.isHost ?? false, 'the host hands over', 5);
+      await until(
+        () => (b.room?.isHost ?? false) || (c.room?.isHost ?? false),
+        'the host hands over',
+        5,
+      );
       await until(() => pb.position > 5, 'it plays on');
       b.leave();
       c.leave();

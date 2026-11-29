@@ -57,7 +57,7 @@ class CloudSync {
   AppLifecycleListener? _lifecycle;
   bool _running = false;
   bool _again = false;
-  http.Client _client = http.Client();
+  http.Client _client = RetryOnceClient();
 
   String? get code => _meta?.get('code') as String?;
   bool get enabled => code != null;
@@ -425,7 +425,7 @@ class CloudSync {
       await _meta!.put('lastSync', DateTime.now().millisecondsSinceEpoch);
       lastError = null;
     } catch (e) {
-      lastError = e.toString();
+      lastError = syncErrorText(e);
     } finally {
       _running = false;
       status.value++;
@@ -656,6 +656,53 @@ class CloudSync {
     );
     return r.statusCode == 200;
   }
+}
+
+/// What went wrong, without the exception's wrapping and the address.
+String syncErrorText(Object e) {
+  final text = e.toString();
+  if (e is TimeoutException) return 'no answer from the server';
+  if (text.contains('Failed host lookup')) {
+    return "the server's address wasn't found (DNS)";
+  }
+  if (e is http.ClientException) {
+    return e.message
+        .replaceFirst('SocketException: ', '')
+        .split(', address')
+        .first;
+  }
+  return text;
+}
+
+/// Tries again, on a new connection, when one fails: a device that slept, or
+/// changed network, has dead ones it doesn't know of.
+class RetryOnceClient extends http.BaseClient {
+  RetryOnceClient([http.Client Function()? make])
+    : _make = make ?? http.Client.new;
+
+  static const Duration patience = Duration(seconds: 15);
+
+  final http.Client Function() _make;
+  http.Client? _inner;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    if (request is! http.Request) return (_inner ??= _make()).send(request);
+    final again = http.Request(request.method, request.url)
+      ..headers.addAll(request.headers)
+      ..bodyBytes = request.bodyBytes
+      ..followRedirects = request.followRedirects;
+    try {
+      return await (_inner ??= _make()).send(request).timeout(patience);
+    } on Exception {
+      _inner?.close();
+      final fresh = _inner = _make();
+      return await fresh.send(again).timeout(patience);
+    }
+  }
+
+  @override
+  void close() => _inner?.close();
 }
 
 class SyncDevice {

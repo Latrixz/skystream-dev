@@ -3121,6 +3121,14 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get partyCannot =>
       'This can\'t be watched together: live streams, torrents, Stremio titles and files on this device can\'t be shared.';
+
+  @override
+  String get partyNotWatching => 'Not watching right now';
+
+  @override
+  String partyHostLeft(String name) {
+    return '$name left the video. Anyone can control it until they are back.';
+  }
 }
 
 /// The translations for Arabic (`ar_apc`).

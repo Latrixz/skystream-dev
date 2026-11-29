@@ -49,6 +49,8 @@ class _Client extends PartyClient {
   void sendWait() => sent.add('wait');
   @override
   void sendAway(bool away) => sent.add('away $away');
+  @override
+  void sendWatching(bool on) => sent.add('watching $on');
   List<String> take() {
     final out = [...sent];
     sent.clear();
@@ -299,6 +301,23 @@ void main() {
       expect(p.read(at(901.5), ms(2500)), 901.5);
     });
 
+    test('late reports, and ones that go back a little, change nothing', () {
+      final p = PartyPosition()..read(at(10), ms(0));
+      expect(p.read(at(10.6), ms(1000)), closeTo(11, 0.01));
+      expect(p.read(at(11.57), ms(1500)), closeTo(11.57, 0.1));
+      expect(p.read(at(11.54), ms(2000)), closeTo(12, 0.1));
+      expect(p.read(at(12.6), ms(2500)), closeTo(12.6, 0.1));
+    });
+
+    test('a player that stays behind is behind', () {
+      final p = PartyPosition()..read(at(10), ms(0));
+      double? said;
+      for (var t = 500; t <= 6000; t += 500) {
+        said = p.read(at(9.2 + t / 1000), ms(t));
+      }
+      expect(said, closeTo(15.2, 0.05));
+    });
+
     test('is where it says while paused', () {
       final p = PartyPosition()..read(at(10), ms(0));
       expect(p.read(at(10.4, playing: false), ms(5000)), 10.4);
@@ -315,6 +334,7 @@ void main() {
     void room({
       String host = 'me',
       bool everyone = false,
+      bool hostIdle = false,
       bool playing = true,
       double position = 0,
       Set<String> waiting = const {},
@@ -327,6 +347,7 @@ void main() {
         you: 'me',
         host: host,
         everyone: everyone,
+        hostIdle: hostIdle,
         media: media,
         cut: cut,
         m: m,
@@ -397,6 +418,40 @@ void main() {
       expect(player.take(), isEmpty);
     });
 
+    test('the host sets the clock rather than jumping to it', () {
+      player.position = 100;
+      room(position: 100);
+      session.playingChanged(true);
+      pass(500);
+      client.take();
+      player.take();
+      // A hiccup: the picture stood for four seconds.
+      player.position -= 4;
+      pass(500);
+      pass(500);
+      pass(500);
+      pass(500);
+      expect(player.take(), isEmpty, reason: 'it plays on undisturbed');
+      expect(
+        client.take().where((m) => m.startsWith('state true 9')),
+        hasLength(1),
+      );
+    });
+
+    test('a guest ahead waits where it is, then goes on', () {
+      player.position = 106;
+      room(host: 'you', position: 100);
+      expect(player.take(), ['pause']);
+      for (var i = 0; i < 10; i++) {
+        pass(500);
+      }
+      expect(player.take(), isEmpty, reason: 'nothing is loaded again');
+      pass(500);
+      pass(500);
+      expect(player.take(), ['play']);
+      expect(client.take().where((m) => m.startsWith('state')), isEmpty);
+    });
+
     const own = PartyCut(stream: 'KissCloud', length: 2750);
     const other = PartyCut(stream: 'Kisskh', length: 2681);
 
@@ -464,10 +519,7 @@ void main() {
       session.opener = (media) async => opened.add(media.key);
       room(host: 'you');
       session.detach(player);
-      expect(client.take(), [
-        'away true',
-        'away false',
-      ], reason: 'holds no one');
+      expect(client.take(), ['watching false'], reason: 'holds no one');
       pass(1000);
       expect(opened, isEmpty, reason: 'left on purpose');
       expect(session.hasPlayer, isFalse);
@@ -497,6 +549,27 @@ void main() {
       pass(500);
       expect(client.take(), isEmpty);
       expect(player.take(), ['play']);
+    });
+
+    test('a guest may while the host is not at the video', () {
+      room(host: 'you', hostIdle: true);
+      session.playingChanged(true);
+      player.playing = false;
+      session.playingChanged(false);
+      expect(client.take(), ['state false 0.0']);
+    });
+
+    test('leaving the player pauses nobody', () {
+      room();
+      session.playingChanged(true);
+      client.take();
+      session.detach(player);
+      // As the engine stops.
+      player.playing = false;
+      session.playingChanged(false);
+      expect(client.take(), ['watching false']);
+      session.attach(player);
+      expect(client.take(), ['watching true']);
     });
 
     test('a guest may, when everyone may', () {
@@ -541,7 +614,8 @@ void main() {
       expect(client.take(), isEmpty);
       player.loading = true;
       pass(500);
-      expect(client.take(), isEmpty);
+      pass(3000);
+      expect(client.take(), isEmpty, reason: 'a short one is made up');
       pass(1500);
       expect(client.take(), ['wait']);
       room(waiting: {'me'}, position: 1);
@@ -597,14 +671,14 @@ void main() {
       room();
       client.take();
       session.detach(player);
-      client.take();
       session.attach(player..media = _ep2);
+      client.take();
       session.step();
       expect(client.take(), ['media ${_ep2.key} true']);
       room(host: 'you', media: _ep2, m: 2);
       session.detach(player);
-      client.take();
       session.attach(player..media = _ep1);
+      client.take();
       session.step();
       expect(client.take(), isEmpty);
     });

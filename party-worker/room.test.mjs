@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { chatText, CHATS_IN, CHATS_WITHIN_MS, due, EMPTY_MS, GONE_MS, heard, HOLD_MS, KEEP_CHATS, MAX_CHAT, HOLDS_WITHIN_MS, HOST_AWAY_MS, join, leave, lost, MAX_MEMBERS, newRoom, nextDue, over, positionAt, SILENT_MS, take, view } from './room.js';
+import { chatText, CHATS_IN, CHATS_WITHIN_MS, due, EMPTY_MS, hostIdle, GONE_MS, heard, HOLD_MS, KEEP_CHATS, MAX_CHAT, HOLDS_WITHIN_MS, HOST_AWAY_MS, join, leave, lost, MAX_MEMBERS, newRoom, nextDue, over, positionAt, SILENT_MS, take, view } from './room.js';
 
 const media = (key) => ({ key, title: 'Show' });
 function party() {
@@ -250,4 +250,44 @@ test('someone who left the player and came back holds no one', () => {
   assert.deepEqual(take(r, 'guest', { t: 'wait', m: 1 }, 2000), {});
   assert.deepEqual(view(r, 2000).waiting, []);
   assert.deepEqual(view(r, 2000).members.map((m) => m.away), [false, false]);
+});
+
+test('when the host leaves the video it goes on, and anyone may control it', () => {
+  const r = party();
+  take(r, 'guest', { t: 'ready', m: 1 }, 0);
+  assert.deepEqual(take(r, 'guest', { t: 'state', m: 1, playing: false, pos: 5 }, 1000), { back: true });
+  take(r, 'host', { t: 'watching', on: false }, 2000);
+  assert.equal(hostIdle(r), true);
+  assert.equal(r.playing, true);
+  assert.equal(positionAt(r, 4000), 14);
+  assert.equal(view(r, 4000).hostIdle, true);
+  assert.deepEqual(view(r, 4000).members.map((m) => m.watching), [false, true]);
+  assert.deepEqual(take(r, 'guest', { t: 'state', m: 1, playing: false, pos: 14 }, 4000), { room: true });
+  take(r, 'host', { t: 'watching', on: true }, 5000);
+  assert.equal(hostIdle(r), false);
+  assert.deepEqual(take(r, 'guest', { t: 'state', m: 1, playing: true, pos: 14 }, 6000), { back: true });
+  // Nor when its connection is gone, until someone else is the host.
+  leave(r, 'host', 7000);
+  assert.equal(hostIdle(r), true);
+  heard(r, 'guest', 60_000);
+  due(r, 7000 + HOST_AWAY_MS);
+  assert.equal(r.host, 'guest');
+  assert.equal(hostIdle(r), false);
+});
+
+test('before anything plays a host elsewhere is no reason to take over', () => {
+  const r = newRoom('K', 0);
+  join(r, 'host', { hostKey: 'K' }, 0);
+  join(r, 'guest', {}, 0);
+  take(r, 'host', { t: 'watching', on: false }, 0);
+  assert.equal(hostIdle(r), false);
+  assert.deepEqual(take(r, 'guest', { t: 'media', media: media('a') }, 0), { back: true });
+});
+
+test('new media does not wait for someone who is not at the video', () => {
+  const r = party();
+  take(r, 'guest', { t: 'watching', on: false }, 0);
+  take(r, 'host', { t: 'media', media: media('b'), ready: true }, 1000);
+  assert.deepEqual(view(r, 1000).waiting, []);
+  assert.equal(positionAt(r, 3000), 2);
 });

@@ -3110,4 +3110,12 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get partyCannot =>
       'इसे साथ में नहीं देखा जा सकता: लाइव स्ट्रीम, टोरेंट, Stremio शीर्षक और इस डिवाइस की फ़ाइलें साझा नहीं की जा सकतीं।';
+
+  @override
+  String get partyNotWatching => 'अभी नहीं देख रहे';
+
+  @override
+  String partyHostLeft(String name) {
+    return '$name ने वीडियो छोड़ दिया। उनके लौटने तक कोई भी इसे नियंत्रित कर सकता है।';
+  }
 }

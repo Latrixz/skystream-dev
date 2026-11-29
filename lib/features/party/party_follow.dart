@@ -60,48 +60,70 @@ class PartyStep {
   String toString() => 'PartyStep(play: $play, seek: $seekTo, speed: $speed)';
 }
 
-/// Where a player is between its reports, which come once a second and now
-/// and then say nonsense for a moment (VLC after a change of speed: 1594 s in
-/// the 152nd).
+/// Where a player is between its reports, which come about once a second, are
+/// up to a second old, at times go back a little, and now and then say nonsense
+/// for a moment (VLC after a change of speed: 1594 s in the 152nd).
 class PartyPosition {
+  double? _at;
+  DateTime? _when;
   double? _said;
-  DateTime? _saidAt;
   int _odd = 0;
+  DateTime? _behindSince;
+
+  /// Older than this isn't a late report but a player that is behind.
+  static const double _late = 1.2;
 
   /// The position now, from what the player last reported, or null while what
   /// it says can't be believed.
   double? read(PartyLocal local, DateTime now) {
-    final said = _said;
-    final at = _saidAt;
-    if (!local.playing || local.loading || said == null || at == null) {
-      _note(local.position, now);
-      _saidAt = now;
-      return local.position;
+    final said = local.position;
+    final at = _at;
+    final when = _when;
+    if (!local.playing || local.loading || at == null || when == null) {
+      return _take(said, now);
     }
-    final since = now.difference(at).inMilliseconds / 1000;
-    if (local.position == said) {
+    final ran = now.difference(when).inMilliseconds / 1000;
+    final expected = at + ran * local.speed;
+    if (said == _said) {
       // Not heard since: played on, for as long as that is likely.
-      return said + since.clamp(0, 1.5) * local.speed;
+      return ran <= 1.5 ? expected : at + 1.5 * local.speed;
     }
-    final expected = said + since * local.speed;
     // Believed once it keeps saying so: a seek, or a real stop.
-    if ((local.position - expected).abs() > 3 && ++_odd < 3) return null;
-    _note(local.position, now);
-    return local.position;
+    if ((said - expected).abs() > 3 && ++_odd < 3) return null;
+    final behind = expected - said;
+    if (behind > 0 && behind <= _late) {
+      // A report as old as that says nothing new; one after another for long
+      // enough says it plays behind.
+      final since = _behindSince ??= now;
+      if (behind < 0.35 || now.difference(since) < const Duration(seconds: 3)) {
+        _odd = 0;
+        _said = said;
+        if (behind < 0.35) _behindSince = null;
+        // Anchored anew, so that silence from here on is still noticed.
+        _at = expected;
+        _when = now;
+        return expected;
+      }
+    }
+    return _take(said, now);
   }
 
-  void _note(double position, DateTime now) {
+  double _take(double position, DateTime now) {
     _odd = 0;
-    if (_said == position) return;
+    _behindSince = null;
     _said = position;
-    _saidAt = now;
+    _at = position;
+    _when = now;
+    return position;
   }
 
   /// A jump: what came before says nothing about what comes.
   void forget() {
+    _at = null;
+    _when = null;
     _said = null;
-    _saidAt = null;
     _odd = 0;
+    _behindSince = null;
   }
 }
 
@@ -121,11 +143,15 @@ class PartyFollow {
   static const double faster = 1.08;
   static const double slower = 0.92;
 
+  /// The most it waits for the rest when ahead; further off is jumped.
+  static const double longest = 12;
+
   /// Left alone after a jump, for the player to load there.
   static const Duration rest = Duration(seconds: 6);
 
   DateTime? _jumpedAt;
   bool _nudging = false;
+  bool _holding = false;
   int _offFor = 0;
 
   /// How long the last jump took to show pictures: the next aims that far
@@ -158,6 +184,7 @@ class PartyFollow {
     final resting = jumped != null && now.difference(jumped) < rest;
 
     if (!running) {
+      _holding = false;
       // Held: everyone stands on the same picture, to start together.
       final speed = _unnudge(local);
       if (drift.abs() > 1.5 && !resting) {
@@ -166,6 +193,15 @@ class PartyFollow {
       }
       return PartyStep(play: play, speed: speed);
     }
+    // Ahead: it waits where it is, with what it has loaded, for the rest.
+    if (_holding ? drift > close : (drift > far && drift <= longest)) {
+      _holding = true;
+      return PartyStep(
+        play: local.playing ? false : null,
+        speed: _unnudge(local),
+      );
+    }
+    _holding = false;
     if (drift.abs() > far && !resting) {
       _jump(now);
       return PartyStep(
@@ -188,6 +224,7 @@ class PartyFollow {
     _jumpedAt = now;
     _landing = true;
     _nudging = false;
+    _holding = false;
   }
 
   /// Back to normal speed, where this or the viewer left another.

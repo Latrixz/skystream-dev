@@ -108,6 +108,41 @@ Future<void> _settle() =>
     Future<void>.delayed(const Duration(milliseconds: 20));
 
 void main() {
+  test('a dead connection is tried again on a new one, once', () async {
+    var made = 0;
+    final client = RetryOnceClient(() {
+      made++;
+      return MockClient((req) async {
+        if (made == 1) throw http.ClientException('Connection reset by peer');
+        return http.Response(req.body, 200);
+      });
+    });
+    final r = await client.post(Uri.parse('https://x.test/'), body: 'kept');
+    expect((r.statusCode, r.body, made), (200, 'kept', 2));
+    var tries = 0;
+    final dead = RetryOnceClient(
+      () => MockClient((_) async {
+        tries++;
+        throw http.ClientException(
+          "SocketException: Failed host lookup: 'x.test' (OS Error: 7)",
+        );
+      }),
+    );
+    await expectLater(
+      dead.get(Uri.parse('https://x.test/')),
+      throwsA(isA<http.ClientException>()),
+    );
+    expect(tries, 2);
+    expect(
+      syncErrorText(
+        http.ClientException(
+          "SocketException: Failed host lookup: 'x.test' (OS Error: 7)",
+        ),
+      ),
+      contains('DNS'),
+    );
+  });
+
   late Directory dir;
   late _FakeServer server;
   late _Device phone, tv;
