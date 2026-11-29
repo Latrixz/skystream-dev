@@ -42,6 +42,7 @@ import '../../../../shared/widgets/check_line.dart';
 import '../../domain/episode_navigator.dart';
 import '../../../skip/data/skip_service.dart';
 import '../../domain/clear_key.dart';
+import '../../domain/hls_clean.dart';
 import '../../domain/hls_video_length.dart';
 import '../../domain/hls_quality.dart' show qualityLadderOf;
 import '../../domain/live_window.dart';
@@ -57,6 +58,8 @@ import '../../domain/qoe_log.dart';
 import '../../domain/recovery_policy.dart';
 import '../../domain/source_check.dart';
 import '../../../../core/services/hls/hls_download.dart';
+import '../../../../core/storage/app_temp_directory.dart';
+import '../../../../core/cloudstream/cloudstream_provider.dart';
 import '../../../../core/extensions/extension_manager.dart';
 import '../../../../core/extensions/provider_lookup.dart';
 import '../../../party/party_chat_panel.dart';
@@ -1065,6 +1068,13 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
       ),
     );
     _renditionCap = _adaptiveMaxHeight;
+    // The pages' pictures go while a video plays where memory is short; they
+    // are read back from the disk on the way out.
+    if (ref.read(deviceProfileProvider).asData?.value.isLowEnd ?? false) {
+      PaintingBinding.instance.imageCache
+        ..clear()
+        ..clearLiveImages();
+    }
 
     _controller = VlcPlayerController(
       autoPlay: true,
@@ -1769,10 +1779,12 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
     final liveDelayMs =
         _nextLiveDelayMs ?? PlayerDiagnostics.liveDelayMs ?? kLiveDelayMs;
     _nextLiveDelayMs = null;
+    final openUri = await _withoutDeadSubtitles(mediaUri, headers);
+    if (_disposed || generation != _generation) return;
     _qoe.engine();
     await _controller.setMedia(
       VlcMediaSource(
-        uri: mediaUri,
+        uri: openUri,
         httpHeaders: headers,
         startPosition: startAt,
         // Each media carries its own start threshold, buffer and decoder
@@ -5433,6 +5445,69 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
     final playlist = _fetchPlaylist(uri, headers);
     _openedPlaylist = (uri: uri, playlist: playlist);
     return playlist;
+  }
+
+  /// Playlists of this session written without their dead subtitles.
+  final Map<Uri, Uri> _cleaned = {};
+
+  /// [uri], or a copy of its playlist without subtitles that aren't there -
+  /// see hls_clean.dart. CloudStream sources' alone, whose addresses can be
+  /// read twice.
+  Future<Uri> _withoutDeadSubtitles(
+    Uri uri,
+    Map<String, String> headers,
+  ) async {
+    if (_isLive ||
+        !uri.isScheme('https') && !uri.isScheme('http') ||
+        !looksLikeHls(uri) ||
+        !CloudStreamProvider.isCloudStreamId(widget.item.provider)) {
+      return uri;
+    }
+    if (_cleaned[uri] case final known?) return known;
+    try {
+      final master = await _readOpenedPlaylist(
+        uri,
+        headers,
+      ).timeout(const Duration(seconds: 4), onTimeout: () => null);
+      if (master == null ||
+          !await hlsSubtitlesMissing(
+            uri,
+            master,
+            (subtitle) => _statusOf(subtitle, headers),
+          )) {
+        return _cleaned[uri] = uri;
+      }
+      final dir = Directory('${(await appTempDirectory()).path}/hls');
+      await dir.create(recursive: true);
+      final file = File('${dir.path}/${uri.toString().hashCode}.m3u8');
+      await file.writeAsString(withoutHlsSubtitles(uri, master));
+      talker.info('Playback: left out subtitles that are not there');
+      return _cleaned[uri] = file.uri;
+    } catch (_) {
+      return uri;
+    }
+  }
+
+  Future<int?> _statusOf(Uri uri, Map<String, String> headers) async {
+    final hangUp = CancelToken();
+    try {
+      final response = await _read(dioClientProvider).getUri<ResponseBody>(
+        uri,
+        cancelToken: hangUp,
+        options: Options(
+          headers: headers,
+          responseType: ResponseType.stream,
+          receiveTimeout: const Duration(seconds: 3),
+          sendTimeout: const Duration(seconds: 3),
+          validateStatus: (_) => true,
+        ),
+      );
+      return response.statusCode;
+    } catch (_) {
+      return null;
+    } finally {
+      hangUp.cancel();
+    }
   }
 
   /// One playlist, asked for with the headers libVLC was given for it.

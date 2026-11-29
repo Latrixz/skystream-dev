@@ -476,7 +476,8 @@ void main() {
     test('the top rung is for devices known to manage it', () {
       expect(cap(tier: DeviceTier.high, panel: 2160), 2160);
       expect(cap(tier: DeviceTier.standard, panel: 2160), 1080);
-      expect(cap(tier: DeviceTier.low, panel: 2160), 1080);
+      expect(cap(tier: DeviceTier.low, panel: 2160), 720);
+      expect(cap(tier: DeviceTier.low, panel: 1080), 720);
     });
 
     // Nothing Flutter can reach reports which MediaCodec profiles the SoC

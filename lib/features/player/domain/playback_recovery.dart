@@ -672,9 +672,9 @@ bool hardwareDecodeAvailable({
 /// failure guarded against — no hardware path for 4K HEVC, so avcodec takes
 /// it at three frames a second — is exactly a codec-profile question. RAM is
 /// the proxy available, so [DeviceTier.high] (6 GB or a desktop) is the only
-/// class handed the top rungs and everything else, including an unknown
-/// device, gets
-/// [kConservativeRenditionHeight].
+/// class handed the top rungs, an unknown device gets
+/// [kConservativeRenditionHeight], and one known to be short of memory
+/// [kMinRenditionHeight].
 ///
 /// [hardwareDecode] is what the silicon will actually do — see
 /// [hardwareDecodeAvailable] — and not the user's preference, which is the
@@ -688,10 +688,10 @@ int adaptiveMaxHeightFor({
 }) {
   var cap = switch (tier) {
     DeviceTier.high => kRenditionRungs.last,
-    // The same number for both on purpose: these tiers differ in how much
-    // they can hold, not in which codec profiles their silicon implements,
-    // and 4K is the only rung that turns on the latter.
-    DeviceTier.standard || DeviceTier.low => kConservativeRenditionHeight,
+    DeviceTier.standard => kConservativeRenditionHeight,
+    // Under 2 GB it is memory that runs out: a projector with 1.8 GB had the
+    // app killed over a 1080p stream. The Quality tab still offers 1080p.
+    DeviceTier.low => kMinRenditionHeight,
   };
   if (!hardwareDecode) {
     // Software decode on a device already short of memory is the one
