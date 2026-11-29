@@ -792,7 +792,7 @@
   "partyOffline": "वॉच पार्टी सर्वर तक नहीं पहुँच सके। फिर कोशिश करें।",
   "partyScanHint": "कैमरे को वॉच पार्टी के QR कोड की ओर रखें।",
   "partyScanWrong": "यह वॉच पार्टी का कोड नहीं है।",
-  "partyPressWatch": "सबके आने पर चलाएँ दबाएँ।",
+  "partyPressWatch": "कोड साझा करें, फिर तैयार होने पर शुरू करें।",
   "partyNotStarted": "होस्ट के शुरू करने का इंतज़ार।",
   "partyAway": "दूर हैं",
   "partySlow": "धीमा कनेक्शन - साथ आ रहे हैं",
@@ -840,5 +840,8 @@
   "partyWith": "{names} के साथ",
   "partyWithMore": "{names} और {more} अन्य के साथ",
   "partyJustYou": "अभी सिर्फ़ आप",
-  "partyCopy": "कोड कॉपी करें"
+  "partyCopy": "कोड कॉपी करें",
+  "partyStartWatching": "देखना शुरू करें",
+  "partyWatchNow": "देखें",
+  "partyYoursToStart": "शुरू करने के लिए कोई शीर्षक खोलें और चलाएं दबाएं"
 }

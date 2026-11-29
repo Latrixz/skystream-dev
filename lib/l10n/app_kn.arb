@@ -792,7 +792,7 @@
   "partyOffline": "ವಾಚ್ ಪಾರ್ಟಿ ಸರ್ವರ್ ತಲುಪಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
   "partyScanHint": "ವಾಚ್ ಪಾರ್ಟಿಯ QR ಕೋಡ್‌ನತ್ತ ಕ್ಯಾಮೆರಾ ಹಿಡಿಯಿರಿ.",
   "partyScanWrong": "ಇದು ವಾಚ್ ಪಾರ್ಟಿ ಕೋಡ್ ಅಲ್ಲ.",
-  "partyPressWatch": "ಎಲ್ಲರೂ ಬಂದಾಗ ಪ್ಲೇ ಒತ್ತಿ.",
+  "partyPressWatch": "ಕೋಡ್ ಹಂಚಿಕೊಳ್ಳಿ, ನಂತರ ಸಿದ್ಧವಾದಾಗ ಪ್ರಾರಂಭಿಸಿ.",
   "partyNotStarted": "ಹೋಸ್ಟ್ ಪ್ರಾರಂಭಿಸಲು ಕಾಯಲಾಗುತ್ತಿದೆ.",
   "partyAway": "ದೂರದಲ್ಲಿದ್ದಾರೆ",
   "partySlow": "ನಿಧಾನ ಸಂಪರ್ಕ - ಜೊತೆಗೂಡುತ್ತಿದ್ದಾರೆ",
@@ -840,5 +840,8 @@
   "partyWith": "{names} ಜೊತೆ",
   "partyWithMore": "{names} ಮತ್ತು ಇನ್ನೂ {more} ಜೊತೆ",
   "partyJustYou": "ಸದ್ಯಕ್ಕೆ ನೀವು ಮಾತ್ರ",
-  "partyCopy": "ಕೋಡ್ ನಕಲಿಸಿ"
+  "partyCopy": "ಕೋಡ್ ನಕಲಿಸಿ",
+  "partyStartWatching": "ವೀಕ್ಷಿಸಲು ಪ್ರಾರಂಭಿಸಿ",
+  "partyWatchNow": "ವೀಕ್ಷಿಸಿ",
+  "partyYoursToStart": "ಪ್ರಾರಂಭಿಸಲು ಶೀರ್ಷಿಕೆ ತೆರೆದು ಪ್ಲೇ ಒತ್ತಿ"
 }

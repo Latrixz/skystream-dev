@@ -459,6 +459,22 @@ void main() {
       expect((session.otherCut, session.shift), (null, 0));
     });
 
+    test('a guest who left the player can come back to it', () async {
+      final opened = <String>[];
+      session.opener = (media) async => opened.add(media.key);
+      room(host: 'you');
+      session.detach(player);
+      pass(1000);
+      expect(opened, isEmpty, reason: 'left on purpose');
+      expect(session.hasPlayer, isFalse);
+      session.reopen();
+      expect(opened, [_ep1.key]);
+      session.notFound(_ep1);
+      expect(session.missing, _ep1.key);
+      session.reopen();
+      expect((session.missing, opened.length), (null, 2));
+    });
+
     test('a moment of the last length is no other version', () {
       player.cut = own;
       room(host: 'you', cut: other);

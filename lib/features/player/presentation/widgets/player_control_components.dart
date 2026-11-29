@@ -23,7 +23,11 @@ class PlayerTopBar extends StatelessWidget {
     this.onBack,
     this.isTv = false,
     this.backFocusNode,
+    this.trailing = const <Widget>[],
   });
+
+  /// Buttons after the title.
+  final List<Widget> trailing;
 
   /// The bar's padding inside the top safe area, which is also what places its
   /// back button. [PlayerBackButtonSlot] reads the same numbers, so Back does
@@ -81,6 +85,7 @@ class PlayerTopBar extends StatelessWidget {
                   ],
                 ),
               ),
+              ...trailing,
             ],
           ),
         ),

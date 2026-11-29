@@ -2882,7 +2882,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get partyScanWrong => 'यह वॉच पार्टी का कोड नहीं है।';
 
   @override
-  String get partyPressWatch => 'सबके आने पर चलाएँ दबाएँ।';
+  String get partyPressWatch => 'कोड साझा करें, फिर तैयार होने पर शुरू करें।';
 
   @override
   String get partyNotStarted => 'होस्ट के शुरू करने का इंतज़ार।';
@@ -3047,4 +3047,14 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get partyCopy => 'कोड कॉपी करें';
+
+  @override
+  String get partyStartWatching => 'देखना शुरू करें';
+
+  @override
+  String get partyWatchNow => 'देखें';
+
+  @override
+  String get partyYoursToStart =>
+      'शुरू करने के लिए कोई शीर्षक खोलें और चलाएं दबाएं';
 }

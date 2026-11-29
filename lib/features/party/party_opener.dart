@@ -134,11 +134,18 @@ Future<void> openPartyMedia(WidgetRef ref, PartyMedia media) async {
   final context = rootNavigatorKey.currentContext;
   if (context == null) return;
   final l10n = AppLocalizations.of(context)!;
-  notices.showInfo(l10n.partyFinding(media.label), title: l10n.party);
-  final found = await findPartyMedia(media, manager.getAllProviders());
+  final session = PartySession.instance;
+  session.looking(media);
+  final PartyFind? found;
+  try {
+    found = await findPartyMedia(media, manager.getAllProviders());
+  } finally {
+    if (session.finding == media.key) session.looking(null);
+  }
   // Moved on, or left, meanwhile.
   if (PartySession.instance.room?.media?.key != media.key) return;
   if (found == null) {
+    session.notFound(media);
     notices.showError(
       l10n.partyNotFound(media.label, media.source),
       title: l10n.party,

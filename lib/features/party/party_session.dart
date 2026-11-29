@@ -70,6 +70,32 @@ class PartySession extends ChangeNotifier {
 
   PartyProblem? problem;
 
+  /// The key of the room's title being looked for on this device's sources, and
+  /// of one that none of them has.
+  String? finding;
+  String? missing;
+
+  bool get hasPlayer => _player != null;
+
+  void looking(PartyMedia? media) {
+    finding = media?.key;
+    if (media != null) missing = null;
+    notifyListeners();
+  }
+
+  void notFound(PartyMedia media) {
+    finding = null;
+    missing = media.key;
+    notifyListeners();
+  }
+
+  /// Back to what the room plays, after leaving its player or not finding it.
+  void reopen() {
+    _openedM = -1;
+    missing = null;
+    step();
+  }
+
   /// Opens the room's title when no player is up, or the one up can't.
   Future<void> Function(PartyMedia media)? opener;
 
@@ -165,6 +191,8 @@ class PartySession extends ChangeNotifier {
     _follow = PartyFollow();
     _forgetCut();
     lastStream = null;
+    finding = null;
+    missing = null;
     client.room.addListener(_roomChanged);
     client.link.addListener(_linkChanged);
     _alive = client.reactions.listen((_) => touched());
@@ -225,11 +253,16 @@ class PartySession extends ChangeNotifier {
     _loadingSince = null;
     _follow = PartyFollow();
     _position.forget();
+    _playerChanged();
   }
+
+  /// From inside a screen's building and going: told once that is over.
+  void _playerChanged() => scheduleMicrotask(notifyListeners);
 
   void detach(PartyPlayer player) {
     if (_player != player) return;
     _player = null;
+    _playerChanged();
     // Away from the player the room isn't held for this device.
     if (active && (_room?.waiting.contains(_room!.you) ?? false)) {
       _client!.sendReady();
@@ -529,6 +562,14 @@ class PartySession extends ChangeNotifier {
       client.sendAway(false);
     }
     if (media == null) {
+      if (kPartyDebug) {
+        final l = player?.local;
+        partyDebug(
+          'nothing on yet; host ${room.isHost} player ${player != null} '
+          'has ${player?.media?.key} loading ${l?.loading} '
+          'seeking ${l?.seeking} playing ${l?.playing} at ${l?.position}',
+        );
+      }
       if (room.isHost) offer();
       return;
     }

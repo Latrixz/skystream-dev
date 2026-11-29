@@ -447,7 +447,7 @@ class DetailsActionButtons extends HookConsumerWidget {
                         : LayoutConstants.spacingLg,
                   ),
                   // As wide as the row is tall: a circle.
-                  const SizedBox(width: 52, child: _PartyButton()),
+                  SizedBox(width: 52, child: _PartyButton(onPlay: playBtn.onPressed)),
                 ],
               ],
             ),
@@ -462,7 +462,9 @@ class DetailsActionButtons extends HookConsumerWidget {
 }
 
 class _PartyButton extends StatelessWidget {
-  const _PartyButton();
+  const _PartyButton({required this.onPlay});
+
+  final VoidCallback? onPlay;
 
   @override
   Widget build(BuildContext context) {
@@ -474,7 +476,7 @@ class _PartyButton extends StatelessWidget {
         child: CustomButton(
           isPrimary: false,
           isOutlined: true,
-          onPressed: () => showPartyDialog(context),
+          onPressed: () => showPartyDialog(context, onPlay: onPlay),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
             child: Icon(

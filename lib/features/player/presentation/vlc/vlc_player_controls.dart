@@ -1944,29 +1944,7 @@ class _VlcPlayerControlsState extends ConsumerState<VlcPlayerControls> {
             widget.locked!.value = true;
           },
         ),
-      if (widget.onParty case final onParty?)
-        ListenableBuilder(
-          listenable: PartySession.instance,
-          builder: (context, _) => PlayerIconButton(
-            icon: Icons.groups_rounded,
-            tooltip: l10n.party,
-            isTv: isTv,
-            highlight: PartySession.instance.active,
-            onPressed: onParty,
-          ),
-        ),
-      if (widget.onParty != null)
-        ListenableBuilder(
-          listenable: PartySession.instance,
-          builder: (context, _) => PartySession.instance.active
-              ? PlayerIconButton(
-                  icon: Icons.chat_bubble_rounded,
-                  tooltip: l10n.partyChat,
-                  isTv: isTv,
-                  onPressed: () => widget.onPartyChat?.call(),
-                )
-              : const SizedBox.shrink(),
-        ),
+      if (!_partyOnTop) ..._partyButtons(l10n, isTv: isTv),
       if (widget.onEnterPip != null && settings.showPip)
         PlayerIconButton(
           icon: Icons.picture_in_picture_alt_rounded,
@@ -2026,6 +2004,36 @@ class _VlcPlayerControlsState extends ConsumerState<VlcPlayerControls> {
         ),
     ];
   }
+
+  /// On touch the action strip slides, and a phone's starts with half of it out
+  /// of sight: there the party is beside the title, always in view.
+  bool get _partyOnTop => _lockAvailable;
+
+  List<Widget> _partyButtons(AppLocalizations l10n, {required bool isTv}) => [
+      if (widget.onParty case final onParty?)
+        ListenableBuilder(
+          listenable: PartySession.instance,
+          builder: (context, _) => PlayerIconButton(
+            icon: Icons.groups_rounded,
+            tooltip: l10n.party,
+            isTv: isTv,
+            highlight: PartySession.instance.active,
+            onPressed: onParty,
+          ),
+        ),
+      if (widget.onParty != null)
+        ListenableBuilder(
+          listenable: PartySession.instance,
+          builder: (context, _) => PartySession.instance.active
+              ? PlayerIconButton(
+                  icon: Icons.chat_bubble_rounded,
+                  tooltip: l10n.partyChat,
+                  isTv: isTv,
+                  onPressed: () => widget.onPartyChat?.call(),
+                )
+              : const SizedBox.shrink(),
+        ),
+  ];
 
   /// The fork made fit changeable at runtime (FORK.md section 3), so this is a
   /// straight engine call with no Dart-side state to keep in sync.
@@ -2442,6 +2450,9 @@ class _VlcPlayerControlsState extends ConsumerState<VlcPlayerControls> {
                       subtitle: widget.subtitle,
                       onBack: widget.onBack,
                       isTv: isTv,
+                      trailing: _partyOnTop
+                          ? _partyButtons(l10n, isTv: isTv)
+                          : const [],
                     ),
                   ),
                 ),

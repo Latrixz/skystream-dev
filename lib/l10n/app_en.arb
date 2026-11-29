@@ -2043,7 +2043,7 @@
   "partyOffline": "Couldn't reach the watch party server. Try again.",
   "partyScanHint": "Point the camera at the watch party's QR code.",
   "partyScanWrong": "That isn't a watch party code.",
-  "partyPressWatch": "Press Play when everyone is here.",
+  "partyPressWatch": "Share the code, then start when you are ready.",
   "partyNotStarted": "Waiting for the host to start.",
   "partyAway": "Away",
   "partySlow": "Slow connection - catching up",
@@ -2096,5 +2096,8 @@
   "partyWithMore": "with {names} and {more} more",
   "@partyWithMore": {"placeholders": {"names": {"type": "String"}, "more": {"type": "int"}}},
   "partyJustYou": "Just you so far",
-  "partyCopy": "Copy the code"
+  "partyCopy": "Copy the code",
+  "partyStartWatching": "Start watching",
+  "partyWatchNow": "Watch",
+  "partyYoursToStart": "Open a title and press Play to start"
 }

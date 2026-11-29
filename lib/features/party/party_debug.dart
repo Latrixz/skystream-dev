@@ -7,8 +7,14 @@ const bool kPartyDebug = bool.fromEnvironment('PARTY_DEBUG');
 IOSink? _sink;
 
 void partyDebug(String line) {
+  if (!kPartyDebug) return;
   final path = Platform.environment['PARTY_LOG'];
-  if (!kPartyDebug || path == null) return;
+  if (path == null) {
+    // A phone has no such place: to its log.
+    // ignore: avoid_print
+    print('PARTY $line');
+    return;
+  }
   (_sink ??= File(path).openWrite(
     mode: FileMode.append,
   )).writeln('${DateTime.now().toIso8601String().substring(11, 23)} $line');

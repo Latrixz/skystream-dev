@@ -5043,7 +5043,7 @@ abstract class AppLocalizations {
   /// No description provided for @partyPressWatch.
   ///
   /// In en, this message translates to:
-  /// **'Press Play when everyone is here.'**
+  /// **'Share the code, then start when you are ready.'**
   String get partyPressWatch;
 
   /// No description provided for @partyNotStarted.
@@ -5333,6 +5333,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copy the code'**
   String get partyCopy;
+
+  /// No description provided for @partyStartWatching.
+  ///
+  /// In en, this message translates to:
+  /// **'Start watching'**
+  String get partyStartWatching;
+
+  /// No description provided for @partyWatchNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch'**
+  String get partyWatchNow;
+
+  /// No description provided for @partyYoursToStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a title and press Play to start'**
+  String get partyYoursToStart;
 }
 
 class _AppLocalizationsDelegate

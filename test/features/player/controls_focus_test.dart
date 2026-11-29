@@ -201,6 +201,7 @@ Future<VlcPlayerController> _pumpControls(
   /// A phone gets these two and a television does not. Null by default.
   VoidCallback? onEnterPip,
   ValueNotifier<bool>? locked,
+  VoidCallback? onParty,
   ChromeVisibilityController? chrome,
   FakeVlcEngine? engine,
   PlayerSettings settings = const PlayerSettings(),
@@ -246,6 +247,7 @@ Future<VlcPlayerController> _pumpControls(
         panelTabs: panelTabs,
         onEnterPip: onEnterPip,
         locked: locked,
+        onParty: onParty,
         onToggleFullscreen: desktop ? () {} : null,
         isLive: isLive,
         systemVolumeFactory: systemVolume == null ? null : () => systemVolume,
@@ -460,6 +462,36 @@ Future<void> _letHide(WidgetTester tester) async {
 }
 
 void main() {
+  for (final (where, size) in const [
+    ('a phone', Size(360, 760)),
+    ('a phone held sideways', Size(760, 360)),
+    ('a tablet', Size(800, 1280)),
+  ]) {
+    testWidgets('$where shows the watch party button without scrolling', (
+      tester,
+    ) async {
+      final locked = ValueNotifier(false);
+      addTearDown(locked.dispose);
+      var opened = 0;
+      await _pumpControls(
+        tester,
+        isTv: false,
+        size: size,
+        locked: locked,
+        onEnterPip: () {},
+        onPreviousEpisode: () {},
+        onParty: () => opened++,
+      );
+      final button = find.byTooltip('Watch party');
+      expect(button, findsOneWidget);
+      final at = tester.getRect(button);
+      expect(Offset.zero & size, predicate<Rect>((r) => r.contains(at.topLeft) && r.contains(at.bottomRight)));
+      expect(at.bottom, lessThan(size.height / 2), reason: 'beside the title');
+      await tester.tap(button);
+      expect(opened, 1);
+    });
+  }
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('VlcPlayerControls focus on TV', () {

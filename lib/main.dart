@@ -61,6 +61,7 @@ import 'features/sync/cloud_sync.dart';
 import 'features/party/party_client.dart';
 import 'features/party/party_debug.dart';
 import 'features/party/party_dialog.dart';
+import 'features/party/party_lobby.dart';
 import 'features/party/party_opener.dart';
 import 'features/party/party_session.dart';
 import 'features/profiles/profiles.dart';
@@ -760,7 +761,11 @@ class _MyAppState extends ConsumerState<MyApp> {
             // router to know it, so they sit together here - inside
             // `MaterialApp.router`'s builder, i.e. around the Navigator that
             // builds the player route.
-            result = UpdatePromptHost(child: M3ToastOverlay(child: result));
+            result = UpdatePromptHost(
+              child: M3ToastOverlay(
+                child: PartyLobbyBar(router: appRouter, child: result),
+              ),
+            );
 
             // Outermost, so every focus indicator in the app - the browsing
             // UI, the player chrome, dialogs and the toast host alike - reads

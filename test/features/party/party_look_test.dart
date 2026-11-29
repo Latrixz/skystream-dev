@@ -14,6 +14,7 @@ import 'package:skystream/features/party/party_chat.dart';
 import 'package:skystream/features/party/party_chat_panel.dart';
 import 'package:skystream/features/party/party_client.dart';
 import 'package:skystream/features/party/party_dialog.dart';
+import 'package:skystream/features/party/party_lobby.dart';
 import 'package:skystream/features/party/party_room.dart';
 import 'package:skystream/features/party/party_session.dart';
 import 'package:skystream/features/party/party_surface.dart';
@@ -247,6 +248,52 @@ void main() {
       ),
     );
     expect(find.text('Everyone can control playback'), findsOneWidget);
+  });
+
+  for (final lobby in PartyLobby.values) {
+    testWidgets('away from the player: ${lobby.name}', (tester) async {
+      await show(
+        tester,
+        'lobby-${lobby.name}',
+        sizes['phone']!,
+        Align(
+          alignment: Alignment.bottomCenter,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 92),
+            child: PartyLobbyPill(lobby: lobby),
+          ),
+        ),
+      );
+      expect(find.text('Watch party'), findsOneWidget);
+    });
+  }
+
+  testWidgets('the host starts the title from its page', (tester) async {
+    var played = 0;
+    client.room.value = const PartyRoom(
+      you: 'me',
+      host: 'me',
+      members: [PartyMember(id: 'me', name: 'Sam', avatar: 22)],
+    );
+    await show(
+      tester,
+      'lobby-host',
+      sizes['phone']!,
+      Builder(
+        builder: (context) => Center(
+          child: FilledButton(
+            onPressed: () => showPartyDialog(context, onPlay: () => played++),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start watching'));
+    await tester.pumpAndSettle();
+    expect(played, 1);
+    expect(find.text('Start watching'), findsNothing);
   });
 
   testWidgets('a keyboard over a phone held sideways', (tester) async {

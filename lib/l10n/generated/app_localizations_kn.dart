@@ -2898,7 +2898,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get partyScanWrong => 'ಇದು ವಾಚ್ ಪಾರ್ಟಿ ಕೋಡ್ ಅಲ್ಲ.';
 
   @override
-  String get partyPressWatch => 'ಎಲ್ಲರೂ ಬಂದಾಗ ಪ್ಲೇ ಒತ್ತಿ.';
+  String get partyPressWatch => 'ಕೋಡ್ ಹಂಚಿಕೊಳ್ಳಿ, ನಂತರ ಸಿದ್ಧವಾದಾಗ ಪ್ರಾರಂಭಿಸಿ.';
 
   @override
   String get partyNotStarted => 'ಹೋಸ್ಟ್ ಪ್ರಾರಂಭಿಸಲು ಕಾಯಲಾಗುತ್ತಿದೆ.';
@@ -3063,4 +3063,13 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get partyCopy => 'ಕೋಡ್ ನಕಲಿಸಿ';
+
+  @override
+  String get partyStartWatching => 'ವೀಕ್ಷಿಸಲು ಪ್ರಾರಂಭಿಸಿ';
+
+  @override
+  String get partyWatchNow => 'ವೀಕ್ಷಿಸಿ';
+
+  @override
+  String get partyYoursToStart => 'ಪ್ರಾರಂಭಿಸಲು ಶೀರ್ಷಿಕೆ ತೆರೆದು ಪ್ಲೇ ಒತ್ತಿ';
 }

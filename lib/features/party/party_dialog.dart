@@ -34,19 +34,23 @@ const List<String> kPartyReactions = [
 
 /// Start, join or manage a watch party. From the player it can start one;
 /// elsewhere only join.
-Future<void> showPartyDialog(BuildContext context, {bool canStart = true}) =>
-    showDialog<void>(
-      context: context,
-      builder: (dialog) => Dialog(
-        insetPadding: const EdgeInsets.all(20),
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: PartyPanel(canStart: canStart),
-        ),
-      ),
-    );
+/// [onPlay] plays the title it was opened from.
+Future<void> showPartyDialog(
+  BuildContext context, {
+  bool canStart = true,
+  VoidCallback? onPlay,
+}) => showDialog<void>(
+  context: context,
+  builder: (dialog) => Dialog(
+    insetPadding: const EdgeInsets.all(20),
+    clipBehavior: Clip.antiAlias,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: PartyPanel(canStart: canStart, onPlay: onPlay),
+    ),
+  ),
+);
 
 /// The same beside the video.
 Future<void> showPartyInPlayer(BuildContext context, {bool isTv = false}) =>
@@ -134,9 +138,13 @@ Future<BuildContext?> _pastGate(BuildContext? Function() contextOf) async {
 }
 
 class PartyPanel extends ConsumerStatefulWidget {
-  const PartyPanel({required this.canStart, super.key});
+  const PartyPanel({required this.canStart, this.onPlay, super.key});
 
   final bool canStart;
+  final VoidCallback? onPlay;
+
+  /// How many are on screen.
+  static final ValueNotifier<int> open = ValueNotifier(0);
 
   @override
   ConsumerState<PartyPanel> createState() => _PartyPanelState();
@@ -153,11 +161,13 @@ class _PartyPanelState extends ConsumerState<PartyPanel> {
   void initState() {
     super.initState();
     _session.addListener(_changed);
+    PartyPanel.open.value++;
   }
 
   @override
   void dispose() {
     _session.removeListener(_changed);
+    PartyPanel.open.value--;
     _code.dispose();
     _codeFocus.dispose();
     super.dispose();
@@ -382,7 +392,11 @@ class _PartyPanelState extends ConsumerState<PartyPanel> {
             Expanded(
               child: Text(
                 room.media?.label ??
-                    (room.isHost ? l10n.partyPressWatch : l10n.partyNotStarted),
+                    (!room.isHost
+                        ? l10n.partyNotStarted
+                        : widget.onPlay != null
+                        ? l10n.partyPressWatch
+                        : l10n.partyYoursToStart),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodyMedium?.copyWith(
@@ -392,6 +406,18 @@ class _PartyPanelState extends ConsumerState<PartyPanel> {
             ),
           ],
         ),
+        if (_playLabel(l10n, room) case final label?) ...[
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            autofocus: true,
+            style: FilledButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+            ),
+            onPressed: () => _play(room),
+            icon: const Icon(Icons.play_arrow_rounded),
+            label: Text(label),
+          ),
+        ],
         const SizedBox(height: 10),
         if (_session.otherCut case final mine?)
           if (room.cut case final theirs?) _otherCut(l10n, mine, theirs),
@@ -430,6 +456,24 @@ class _PartyPanelState extends ConsumerState<PartyPanel> {
         label: Text(l10n.partyLeave),
       ),
     ];
+  }
+
+  /// What there is to play from here: the host's title before the party has
+  /// one, the party's for whoever isn't at its player.
+  String? _playLabel(AppLocalizations l10n, PartyRoom room) {
+    if (_session.hasPlayer) return null;
+    if (room.media == null) {
+      return room.isHost && widget.onPlay != null
+          ? l10n.partyStartWatching
+          : null;
+    }
+    return _session.finding == room.media!.key ? null : l10n.partyWatchNow;
+  }
+
+  void _play(PartyRoom room) {
+    final start = room.media == null ? widget.onPlay : _session.reopen;
+    Navigator.of(context).pop();
+    start?.call();
   }
 
   Widget _invite(AppLocalizations l10n, String code) {
@@ -476,7 +520,9 @@ class _PartyPanelState extends ConsumerState<PartyPanel> {
                       ),
                     ),
                     IconButton(
-                      autofocus: true,
+                      autofocus:
+                          _session.room == null ||
+                          _playLabel(l10n, _session.room!) == null,
                       tooltip: l10n.partyCopy,
                       visualDensity: VisualDensity.compact,
                       onPressed: () => _copy(code),

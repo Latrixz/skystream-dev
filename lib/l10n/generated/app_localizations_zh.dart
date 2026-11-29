@@ -2836,7 +2836,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get partyScanWrong => 'That isn\'t a watch party code.';
 
   @override
-  String get partyPressWatch => 'Press Play when everyone is here.';
+  String get partyPressWatch =>
+      'Share the code, then start when you are ready.';
 
   @override
   String get partyNotStarted => 'Waiting for the host to start.';
@@ -3001,6 +3002,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get partyCopy => 'Copy the code';
+
+  @override
+  String get partyStartWatching => 'Start watching';
+
+  @override
+  String get partyWatchNow => 'Watch';
+
+  @override
+  String get partyYoursToStart => 'Open a title and press Play to start';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
