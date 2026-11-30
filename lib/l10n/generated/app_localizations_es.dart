@@ -587,6 +587,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get noNewEpisodeYet => 'No new episode yet';
 
   @override
+  String get playerLookingForBackups => 'Looking for backup links…';
+
+  @override
   String get upNext => 'A continuación';
 
   @override

@@ -502,17 +502,45 @@ class CloudStreamProvider extends SkyStreamProvider {
     };
   }
 
+  /// Episodes whose own links were answered without the source's search of
+  /// others for backups.
+  final Set<String> _backupsLeft = {};
+
+  /// Whether [url]'s links leave out backups that [loadBackupStreams] can get.
+  bool hasBackupsLeft(String url) => _backupsLeft.contains(url);
+
+  /// [url]'s links with the backups its source finds on others.
+  Future<List<StreamResult>> loadBackupStreams(String url) {
+    _backupsLeft.remove(url);
+    return _loadStreams(url, backups: 'now');
+  }
+
+  /// [url]'s own links first: searching every other source for backups took
+  /// eight seconds and 150 MB before the first picture, for links most
+  /// playback never uses.
   @override
-  Future<List<StreamResult>> loadStreams(String url) async {
+  Future<List<StreamResult>> loadStreams(String url) =>
+      _loadStreams(url, backups: 'later');
+
+  Future<List<StreamResult>> _loadStreams(
+    String url, {
+    required String backups,
+  }) async {
     final (:data, :torrent) = _decodeToken(url);
     if (torrent)
       return [StreamResult(url: data, source: 'Torrent', providerName: name)];
 
     await _prepareLinks?.call();
     final result = await _call(
-      (e) => e.loadLinks(name, data, plugin: _pluginPath),
+      (e) => e.loadLinks(
+        name,
+        data,
+        plugin: _pluginPath,
+        backups: backups,
+      ),
       kind: 'loadLinks',
     );
+    if (result['backups'] == true) _backupsLeft.add(url);
     // Its full-screen window (a game) took the Play, and left no links: nothing to play, and nothing went wrong.
     if (_list(result['links']).isEmpty && result['fullScreen'] == true)
       throw const ExtensionScreenEnded();

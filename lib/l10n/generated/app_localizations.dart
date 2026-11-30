@@ -1227,6 +1227,12 @@ abstract class AppLocalizations {
   /// **'No new episode yet'**
   String get noNewEpisodeYet;
 
+  /// No description provided for @playerLookingForBackups.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for backup links…'**
+  String get playerLookingForBackups;
+
   /// No description provided for @upNext.
   ///
   /// In en, this message translates to:

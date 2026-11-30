@@ -103,8 +103,22 @@ class Cs3Engine {
   Future<Map<String, dynamic>> load(String provider, String url, {String? plugin}) =>
       call('load', {'provider': provider, 'url': url, 'plugin': ?plugin});
 
-  Future<Map<String, dynamic>> loadLinks(String provider, String data, {int timeoutMs = 30000, String? plugin}) =>
-      call('loadLinks', {'provider': provider, 'data': data, 'timeoutMs': timeoutMs, 'plugin': ?plugin});
+  ///
+  /// [backups] is for a source that searches others for backup links: `later` leaves them out, and the answer's
+  /// `backups` is then true; `now` takes the time to find them.
+  Future<Map<String, dynamic>> loadLinks(
+    String provider,
+    String data, {
+    int timeoutMs = 30000,
+    String? plugin,
+    String? backups,
+  }) => call('loadLinks', {
+    'provider': provider,
+    'data': data,
+    'timeoutMs': timeoutMs,
+    'plugin': ?plugin,
+    'backups': ?backups,
+  });
 
   /// The app's repositories, each `{url, name, iconUrl?}`: what plugins see as CloudStream's list.
   Future<Map<String, dynamic>> setRepositories(List<Map<String, Object?>> repositories) =>

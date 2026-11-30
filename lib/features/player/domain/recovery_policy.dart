@@ -324,6 +324,14 @@ class RecoveryPolicy {
     reset();
   }
 
+  /// More sources after the ones there are, which keep what is known of them.
+  void candidatesAdded(List<RecoveryCandidate> more) {
+    _candidates = List<RecoveryCandidate>.unmodifiable([
+      ..._candidates,
+      ...more,
+    ]);
+  }
+
   /// What the race's probe found for [source].
   void probed(int source, ProbeOutcome outcome) => _probes[source] = outcome;
 

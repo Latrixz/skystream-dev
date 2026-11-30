@@ -585,6 +585,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get noNewEpisodeYet => 'अभी कोई नया एपिसोड नहीं';
 
   @override
+  String get playerLookingForBackups => 'बैकअप लिंक खोजे जा रहे हैं…';
+
+  @override
   String get upNext => 'आगे';
 
   @override

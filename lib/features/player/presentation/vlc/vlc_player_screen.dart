@@ -2707,6 +2707,10 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
     final resolved = _resolved;
     if (resolved == null) return;
     _markFailed(_attemptIndex);
+    if (_canAddBackups) {
+      unawaited(_playBackups(detail));
+      return;
+    }
     // Say what actually went wrong: a single-source channel refused for DRM
     // should name the scheme rather than just count to one.
     final total = resolved.streams.length;
@@ -2716,6 +2720,80 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
               ? detail
               : 'None of the $total sources would play - $detail'),
     );
+  }
+
+  /// The plugin that can be asked for this episode's backup links: the source's
+  /// own were played without them (`CloudStreamProvider.hasBackupsLeft`).
+  CloudStreamProvider? get _backupProvider {
+    if (_preloaded != null) return null;
+    final plugin = pluginFor(_read, widget.item, _videoUrl);
+    return plugin is CloudStreamProvider && plugin.hasBackupsLeft(_videoUrl)
+        ? plugin
+        : null;
+  }
+
+  bool get _canAddBackups => !_backupsComing && _backupProvider != null;
+  bool _backupsComing = false;
+
+  /// Puts the backups the source finds on others after its own links. True
+  /// when there are any.
+  Future<bool> _addBackups() async {
+    final plugin = _backupProvider;
+    if (plugin == null || _backupsComing) return false;
+    _backupsComing = true;
+    final generation = _resolveGeneration;
+    final found = <StreamResult>[];
+    try {
+      found.addAll(await plugin.loadBackupStreams(_videoUrl));
+    } catch (e) {
+      talker.info('Playback: no backups ($e)');
+    }
+    _backupsComing = false;
+    final resolved = _resolved;
+    if (_disposed ||
+        !mounted ||
+        generation != _resolveGeneration ||
+        resolved == null) {
+      return false;
+    }
+    final have = {for (final stream in resolved.streams) stream.url};
+    final more = [
+      for (final stream in found)
+        if (have.add(stream.url)) stream,
+    ];
+    talker.info('Playback: ${more.length} backup links');
+    if (more.isEmpty) return false;
+    _resolved = ResolvedPlayback(
+      streams: [...resolved.streams, ...more],
+      index: resolved.index,
+      qualityFilteredFallback: resolved.qualityFilteredFallback,
+    );
+    _policy.candidatesAdded([
+      for (final stream in more)
+        RecoveryCandidate(
+          authority: Uri.tryParse(stream.url)?.authority ?? '',
+          checkable: !isUncheckableSource(stream),
+        ),
+    ]);
+    setState(_publishPanelData);
+    return true;
+  }
+
+  /// None of the source's own links plays: its backups, from the first.
+  Future<void> _playBackups(String detail) async {
+    final first = _resolved?.streams.length ?? 0;
+    final generation = _resolveGeneration;
+    _setStatus(_l10n?.playerLookingForBackups ?? '');
+    final added = await _addBackups();
+    if (_disposed || !mounted || generation != _resolveGeneration) return;
+    // A row picked meanwhile is the viewer's choice.
+    if (_policy.phase != RecoveryPhase.gaveUp) return;
+    if (!added) {
+      _giveUp(detail);
+      return;
+    }
+    _policy.reset();
+    _failOverTo(first, detail, revert: false);
   }
 
   /// Arms the one timer recovery asks for, at its next due time.
@@ -3701,6 +3779,12 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
     _autoPickPending = false;
     _subtitleToRestore = null;
     final isTv = _form == PlayerFormFactor.tv;
+    // Every source there is, for the viewer who came to change it. Not on a
+    // television: the search is too much for one beside a video, so there it
+    // waits until the source's own links have failed.
+    if (!isTv && tab == PlayerPanelTab.sources && _stage == _Stage.playing) {
+      unawaited(_addBackups());
+    }
     await showPlayerPanel(
       context,
       controller: _controller,

@@ -3,6 +3,7 @@ package dev.akash.cs3engine
 import android.content.Context
 import android.content.res.Resources
 import com.fasterxml.jackson.databind.JsonNode
+import com.lagradost.cloudstream3.CloudStreamApp
 import com.lagradost.cloudstream3.MainAPI
 import com.lagradost.cloudstream3.MainPageRequest
 import com.lagradost.cloudstream3.network.WebViewResolverHost
@@ -20,17 +21,21 @@ import dev.akash.cs3engine.host.WebClearanceStore
 import dev.akash.cs3engine.ui.ExtensionUi
 import dev.akash.cs3engine.ui.ExtensionUiHost
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.asContextElement
 import kotlinx.coroutines.async
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
 import java.io.File
 import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
@@ -258,7 +263,7 @@ class Engine(
             val api = provider(params)
             val plugin = pluginFile(api)
             ui.call(plugin) {
-                ui.personCall(plugin) { loadLinks(api, params.text("data"), params.long("timeoutMs", 30_000), plugin) }
+                ui.personCall(plugin) { loadLinks(api, params.text("data"), params.long("timeoutMs", 30_000), plugin, params.optText("backups")) }
             }
         }
         "setRepositories" -> setRepositories(params.path("repositories"))
@@ -481,11 +486,15 @@ class Engine(
      * app (Phase 7c's §4): the window was the call, a game. One the extension went on from, a check before its links,
      * leaves "No streams found" to say so.
      */
-    private suspend fun loadLinks(api: MainAPI, data: String, timeoutMs: Long, plugin: File?): Map<String, Any?> {
+    private suspend fun loadLinks(api: MainAPI, data: String, timeoutMs: Long, plugin: File?, backups: String? = null): Map<String, Any?> {
         val since = ui.now()
+        // The source's own links without its search of others for backups, or with all it can find, where it
+        // can tell them apart.
+        val named = backupCall(api, backups)
+        val own = named?.takeIf { backups == "later" }
         val links = Collections.synchronizedList(mutableListOf<Map<String, Any?>>())
         val subtitles = Collections.synchronizedList(mutableListOf<Map<String, Any?>>())
-        val call = pluginScope.async {
+        val call = pluginScope.async(named ?: EmptyCoroutineContext) {
             api.loadLinks(data, false, { subtitles += Mappers.subtitle(it) }, { links += Mappers.link(it) })
         }
         var failure: Throwable? = null
@@ -500,6 +509,8 @@ class Engine(
             call.cancel()
         }
         val found = synchronized(links) { links.toList() }
+        // Nothing of its own: the backups are what there is.
+        if (own != null && found.isEmpty()) return loadLinks(api, data, timeoutMs, plugin, "now")
         if (failure != null && found.isEmpty()) throw failure
         val answer = mutableMapOf<String, Any?>(
             "links" to found,
@@ -507,8 +518,27 @@ class Engine(
             "completed" to finished,
             "error" to failure?.let { Json.rootCause(it).message ?: it.toString() },
         )
+        if (own != null) answer["backups"] = true
         if (plugin != null && ui.fullScreenEndedWith(plugin, since, quietEndMs)) answer["fullScreen"] = true
         return answer
+    }
+
+    /**
+     * What a call for [api]'s links runs in: its own alone ("later") or with every backup ("now"). Null for a
+     * source that doesn't look for backups, and for one the person has turned them off in.
+     */
+    private fun backupCall(api: MainAPI, backups: String?): CoroutineContext? = try {
+        val source = api.javaClass.classLoader!!.loadClass("com.csasian.shared.CsBackup")
+        when (backups) {
+            "later" -> {
+                val on = CloudStreamApp.getKeyClass(BACKUPS_KEY, java.lang.Boolean::class.java)?.booleanValue() ?: true
+                if (on) CloudStreamApp.forCall.asContextElement(mapOf(BACKUPS_KEY to false)) else null
+            }
+            "now" -> CoroutineName(source.getField("MORE").get(null) as String)
+            else -> null
+        }
+    } catch (_: Throwable) {
+        null
     }
 
     /**
@@ -542,6 +572,8 @@ class Engine(
         /** System property set to "true" while this engine runs: home rows support paging. */
         const val HOME_PAGING_PROPERTY = "cs3engine.homePaging"
         private const val CALL_TIMEOUT_MS = 60_000L
+        /** CloudStream Asian's setting for its search of other sources for backup links. */
+        private const val BACKUPS_KEY = "csasian_backup_links"
         private const val MAIN_PAGE_TIMEOUT_MS = 30_000L
         private const val LOAD_TIMEOUT_MS = 120_000L
 

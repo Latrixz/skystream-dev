@@ -612,6 +612,7 @@
   "caughtUp": "已追到最新",
   "newEpisode": "新一集",
   "noNewEpisodeYet": "還沒有新的一集",
+  "playerLookingForBackups": "正在尋找備用線路…",
   "upNext": "即將播放",
   "repositories": "儲存庫",
   "noExtensionsInstalled": "尚未安裝擴充功能",

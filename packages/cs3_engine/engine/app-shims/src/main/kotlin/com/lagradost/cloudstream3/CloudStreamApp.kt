@@ -26,7 +26,16 @@ open class CloudStreamApp {
             context = value
         }
 
-        fun <T : Any> getKeyClass(path: String, valueType: Class<T>): T? = context?.getKey(path, valueType)
+        /**
+         * Settings a call answers for itself, whatever the person has them at: set around it by the engine,
+         * which looks for a source's own links first by answering its backup setting with no.
+         */
+        val forCall = ThreadLocal<Map<String, Any>?>()
+
+        fun <T : Any> getKeyClass(path: String, valueType: Class<T>): T? {
+            forCall.get()?.get(path)?.let { if (valueType.isInstance(it)) return valueType.cast(it) }
+            return context?.getKey(path, valueType)
+        }
 
         fun <T : Any> setKeyClass(path: String, value: T) {
             context?.setKey(path, value)

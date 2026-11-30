@@ -360,6 +360,13 @@ Future<ResolvedPlayback> resolvePlayback({
   } else {
     try {
       raw = await provider!.loadStreams(videoUrl);
+      // A party's host on a backup link: it is among the backups here too.
+      if (prefer != null &&
+          provider is CloudStreamProvider &&
+          provider.hasBackupsLeft(videoUrl) &&
+          !raw.any(prefer)) {
+        raw = await provider.loadBackupStreams(videoUrl);
+      }
     } on ExtensionScreenEnded {
       throw const StreamResolutionException(StreamResolutionFailure.extensionScreen);
     } catch (e) {

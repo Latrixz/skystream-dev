@@ -591,6 +591,9 @@ class AppLocalizationsKn extends AppLocalizations {
   String get noNewEpisodeYet => 'ಇನ್ನೂ ಹೊಸ ಸಂಚಿಕೆ ಇಲ್ಲ';
 
   @override
+  String get playerLookingForBackups => 'ಬ್ಯಾಕಪ್ ಲಿಂಕ್‌ಗಳನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ…';
+
+  @override
   String get upNext => 'ಮುಂದೆ';
 
   @override

@@ -85,7 +85,7 @@ Get the latest version from **[Releases](https://github.com/Latrixz/skystream-de
 |:--|:--|
 | **Android phone** | `skystream-dev-android-arm64-v8a-….apk` (older phones: `armeabi-v7a`) |
 | **Android TV / TV box** | `skystream-dev-android-armeabi-v7a-….apk` |
-| **Windows** | `skystream-dev-windows-x64-….zip` |
+| **Windows** | `skystream-dev-windows-x64-setup-….exe` (or the `.zip`, without installing) |
 | **Mac** (Apple silicon and Intel) | `skystream-dev-macos-universal-….dmg` |
 | **iPhone / iPad** | `skystream-dev-ios-unsigned-….ipa` |
 
@@ -98,7 +98,7 @@ Open the APK and tap **Install**. You may need to allow installing from your bro
 <details>
 <summary><b>Windows</b></summary>
 
-Unzip the file and run `skystream.exe`. If Windows warns about an unknown publisher, choose **More info → Run anyway**.
+Run the setup file; it installs for your account and needs no administrator. With the `.zip`, extract all of it to a folder first, then run `skystream.exe` there. If Windows warns about an unknown publisher, choose **More info → Run anyway**.
 </details>
 
 <details>

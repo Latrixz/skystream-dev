@@ -573,6 +573,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noNewEpisodeYet => '还没有新的一集';
 
   @override
+  String get playerLookingForBackups => '正在寻找备用线路…';
+
+  @override
   String get upNext => '即将播放';
 
   @override
@@ -3595,6 +3598,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get noNewEpisodeYet => '還沒有新的一集';
+
+  @override
+  String get playerLookingForBackups => '正在尋找備用線路…';
 
   @override
   String get upNext => '即將播放';
