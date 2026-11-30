@@ -161,6 +161,23 @@ void main() {
       expect(stream['name'], 'hr|p:tag,hr:tag,p:tag|/e1');
     });
 
+    // `CryptoJS.AES.encrypt(...).toString()` is how a scraper puts what it
+    // encrypted into a request. It answered "[object Object]".
+    test('an encrypted text reads as the base64 crypto-js gives it', () async {
+      final result = await run(r'''
+        var CryptoJS = require('crypto-js');
+        function getStreams() {
+          var text = CryptoJS.AES.encrypt('hello', 'key').toString();
+          return Promise.resolve([{ url: 'https://x/',
+              name: text.slice(0, 10) + '|' + ('' + CryptoJS.AES.encrypt('a', 'b')).slice(0, 10) + '|' +
+                  CryptoJS.AES.decrypt(text, 'key').toString(CryptoJS.enc.Utf8) }]);
+        }
+        module.exports = { getStreams: getStreams };
+      ''');
+      // "Salted__" in base64, as crypto-js begins it.
+      expect(nameOf(result), 'U2FsdGVkX1|U2FsdGVkX1|hello');
+    });
+
     // HDHub4u moves a search result onto the site's current domain with
     // `url.hostname = ...` and then fetches `url.toString()`. The setter was
     // lost, so the page came from a domain that no longer resolves, and a

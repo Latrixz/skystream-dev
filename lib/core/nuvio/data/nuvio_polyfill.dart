@@ -399,7 +399,10 @@ const String nuvioPolyfillSource = r'''
       CipherParams: {
         create: function (params) {
           params = params || {};
-          params.toString = params.toString || function (f) { return (f || CryptoJS.format.OpenSSL).stringify(this); };
+          // Its own: every object inherits a toString, so testing for one always found it.
+          if (!Object.prototype.hasOwnProperty.call(params, 'toString')) {
+            params.toString = function (f) { return (f || CryptoJS.format.OpenSSL).stringify(this); };
+          }
           return params;
         }
       }
