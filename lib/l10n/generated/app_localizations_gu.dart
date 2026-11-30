@@ -575,6 +575,15 @@ class AppLocalizationsGu extends AppLocalizations {
   String get playNow => 'હમણાં ચલાવો';
 
   @override
+  String get caughtUp => 'Caught up';
+
+  @override
+  String get newEpisode => 'New episode';
+
+  @override
+  String get noNewEpisodeYet => 'No new episode yet';
+
+  @override
   String get upNext => 'હવે પછી';
 
   @override

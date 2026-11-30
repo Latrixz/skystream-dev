@@ -118,6 +118,15 @@ enum VlcAndroidRenderer {
   /// once and fit and clipping are ordinary widget layout. libVLC blends
   /// subtitles into the picture because there is no second surface for them.
   texture,
+
+  /// Native surfaces behind Flutter's own, seen through a hole the widget
+  /// clears in it.
+  ///
+  /// The display hardware composes the video, and no GPU touches its frames:
+  /// for televisions, whose GPUs often can't keep up with [platformView]. Only
+  /// where the host activity offers it (`VlcUnderlay.install`): ask
+  /// [VlcPlayer.underlayAvailable].
+  underlay,
 }
 
 /// Network and HTTP behaviour.

@@ -18,6 +18,7 @@ import android.app.PictureInPictureParams
 import android.os.Build
 import android.util.Rational
 import androidx.core.content.ContextCompat
+import com.lingjhf.vlc_player.VlcUnderlay
 import androidx.core.content.FileProvider
 import java.io.File
 import kotlin.math.roundToInt
@@ -284,7 +285,9 @@ class MainActivity : com.lagradost.cloudstream3.MainActivity(), FlutterEngineCon
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         switchLaunchThemeForNormalTheme()
         super.onCreate(savedInstanceState)
-        setContentView(FrameLayout(this).apply { id = FRAGMENT_CONTAINER_ID })
+        val content = FrameLayout(this).apply { id = FRAGMENT_CONTAINER_ID }
+        setContentView(content)
+        if (isTelevision()) showVideoBehindFlutter(content)
         flutterFragment = supportFragmentManager.findFragmentByTag(TAG_FLUTTER_FRAGMENT) as FlutterFragment?
             ?: FlutterFragment.withNewEngine()
                 .shouldAutomaticallyHandleOnBackPressed(true)
@@ -322,7 +325,35 @@ class MainActivity : com.lagradost.cloudstream3.MainActivity(), FlutterEngineCon
         }
     }
 
+    private var videoHost: FrameLayout? = null
+
+    private fun isTelevision(): Boolean =
+        packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) ||
+            (getSystemService(UI_MODE_SERVICE) as android.app.UiModeManager).currentModeType ==
+            android.content.res.Configuration.UI_MODE_TYPE_TELEVISION
+
+    /// Lets the player show video on surfaces behind Flutter's (VlcUnderlay),
+    /// for the weak GPUs of television boxes. Set up as Flutter's view is made,
+    /// ahead of its surface.
+    private fun showVideoBehindFlutter(content: FrameLayout) {
+        videoHost = content
+        supportFragmentManager.registerFragmentLifecycleCallbacks(
+            object : androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks() {
+                override fun onFragmentViewCreated(
+                    fm: androidx.fragment.app.FragmentManager,
+                    fragment: androidx.fragment.app.Fragment,
+                    view: android.view.View,
+                    savedInstanceState: Bundle?,
+                ) {
+                    if (fragment is FlutterFragment) VlcUnderlay.install(content, view)
+                }
+            },
+            false,
+        )
+    }
+
     override fun onDestroy() {
+        videoHost?.let(VlcUnderlay::uninstall)
         super.onDestroy()
         try {
             unregisterReceiver(receiver)

@@ -458,7 +458,9 @@ class _ContinueWatchingCardState extends ConsumerState<ContinueWatchingCard> {
                           ] else if (episodeLabel != null) ...[
                             const SizedBox(height: 2),
                             Text(
-                              episodeLabel,
+                              widget.historyItem.caughtUp
+                                  ? '$episodeLabel · ${AppLocalizations.of(context)!.caughtUp}'
+                                  : episodeLabel,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -491,15 +493,21 @@ class _ContinueWatchingCardState extends ConsumerState<ContinueWatchingCard> {
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.70),
+                        color: widget.historyItem.newEpisode
+                            ? Theme.of(context).colorScheme.primary
+                            : Colors.black.withValues(alpha: 0.70),
                         borderRadius: BorderRadius.circular(
                           LayoutConstants.radiusMd,
                         ),
                       ),
                       child: Text(
-                        '${_formatDuration(widget.historyItem.position)} / ${_formatDuration(widget.historyItem.duration)}',
-                        style: const TextStyle(
-                          color: Colors.white,
+                        widget.historyItem.newEpisode
+                            ? AppLocalizations.of(context)!.newEpisode
+                            : '${_formatDuration(widget.historyItem.position)} / ${_formatDuration(widget.historyItem.duration)}',
+                        style: TextStyle(
+                          color: widget.historyItem.newEpisode
+                              ? Theme.of(context).colorScheme.onPrimary
+                              : Colors.white,
                           fontSize: 10,
                           fontWeight: FontWeight.w500,
                         ),

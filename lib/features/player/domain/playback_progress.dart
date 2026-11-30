@@ -27,6 +27,7 @@ import '../../../core/storage/history_repository.dart';
 import '../../library/presentation/history_provider.dart';
 import '../../tracking/data/sync_manager.dart';
 import '../../tracking/domain/sync_progress_item.dart';
+import 'caught_up.dart';
 import 'stream_resolver.dart' show ProviderReader;
 
 /// Shorter than this and there is nothing worth resuming — and a value this
@@ -285,11 +286,11 @@ bool _isSeries(MultimediaItem item) =>
 ///
 /// Reading the stored values back and rewriting them keeps the card pointing at
 /// the right episode without touching its position.
-void rollForwardHistory({
+Future<void> rollForwardHistory({
   required ProviderReader read,
   required MultimediaItem item,
   required Episode next,
-}) {
+}) async {
   final repo = read(historyRepositoryProvider);
   final positionMs = repo.getEpisodePosition(
     next.url,
@@ -304,7 +305,7 @@ void rollForwardHistory({
     episode: next.episode,
   );
 
-  read(watchHistoryProvider.notifier).saveProgress(
+  await read(watchHistoryProvider.notifier).saveProgress(
     item.copyWith(provider: item.provider ?? 'Unknown'),
     positionMs > 0 ? positionMs : 0,
     durationMs > 0 ? durationMs : 0,
@@ -319,7 +320,8 @@ void rollForwardHistory({
   );
 }
 
-/// Drops a finished title from Continue Watching.
+/// Drops a finished title from Continue Watching, unless it is a show that may
+/// have more to come: that one stays, caught up (see [isCaughtUp]).
 ///
 /// Only safe when the caller *knows* the series ended — see
 /// [NextEpisodeLookup.isFinalEpisode]. The underlying delete cascades across
@@ -329,6 +331,7 @@ void clearFinishedFromHistory({
   required ProviderReader read,
   required MultimediaItem item,
 }) {
+  if (_isSeries(item) && !showHasEnded(item)) return;
   read(watchHistoryProvider.notifier).removeFromHistory(item.url);
 }
 
@@ -400,7 +403,9 @@ class PlaybackProgressRecorder {
     // point the row back at the episode just completed.
     if (_completed) return false;
 
-    if (!force) {
+    // The write that finishes the episode comes as it does: left to the rate
+    // limit it came after Continue Watching had moved on, and took it back.
+    if (!force && !sample.isComplete) {
       final moved = (sample.position - _lastWritten).abs();
       final threshold =
           sample.duration.inMilliseconds * _writeThresholdFraction;

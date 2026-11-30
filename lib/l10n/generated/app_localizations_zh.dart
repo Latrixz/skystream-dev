@@ -564,6 +564,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get playNow => '立即播放';
 
   @override
+  String get caughtUp => '已追到最新';
+
+  @override
+  String get newEpisode => '新一集';
+
+  @override
+  String get noNewEpisodeYet => '还没有新的一集';
+
+  @override
   String get upNext => '即将播放';
 
   @override
@@ -3577,6 +3586,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get playNow => '立即播放';
+
+  @override
+  String get caughtUp => '已追到最新';
+
+  @override
+  String get newEpisode => '新一集';
+
+  @override
+  String get noNewEpisodeYet => '還沒有新的一集';
 
   @override
   String get upNext => '即將播放';

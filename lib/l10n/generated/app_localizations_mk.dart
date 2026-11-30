@@ -576,6 +576,15 @@ class AppLocalizationsMk extends AppLocalizations {
   String get playNow => 'Гледај сега';
 
   @override
+  String get caughtUp => 'Caught up';
+
+  @override
+  String get newEpisode => 'New episode';
+
+  @override
+  String get noNewEpisodeYet => 'No new episode yet';
+
+  @override
   String get upNext => 'Следно';
 
   @override

@@ -9,6 +9,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'dart:io';
 import '../domain/entity/multimedia_item.dart';
+import '../../features/player/domain/caught_up.dart';
 import '../../features/profiles/profiles.dart';
 import 'app_temp_directory.dart';
 
@@ -540,6 +541,16 @@ class StorageService {
       'episodeTitle': episodeTitle,
       'episodePosterUrl': episodePosterUrl,
       'timestamp': DateTime.now().millisecondsSinceEpoch,
+      'status': item.status.name,
+      // The newest episode out, finished: see `isCaughtUp`.
+      'caughtUp': isCaughtUp(
+        item: item,
+        position: positionMillis,
+        duration: durationMillis,
+        episodeUrl: lastEpisodeUrl,
+        season: season,
+        episode: episode,
+      ),
     };
 
     // Save main entry (keyed by series/movie URL)
@@ -607,6 +618,19 @@ class StorageService {
       }
       _historyCacheDirty = true;
     }
+  }
+
+  /// Marks the show at [url] as having an episode that came out since it was
+  /// last watched. The next progress written clears it.
+  Future<void> markNewEpisode(String url) async {
+    final key = _getKey(url);
+    final entry = _historyBox.get(key);
+    if (entry == null) return;
+    await _historyBox.put(key, {
+      ...Map<String, dynamic>.from(entry as Map),
+      'newEpisode': true,
+    });
+    _historyCacheDirty = true;
   }
 
   Future<void> clearAllHistory() async {

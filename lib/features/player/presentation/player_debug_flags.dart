@@ -41,7 +41,19 @@ VlcDarwinRenderer get playerDarwinRenderer => kPlayerDebugPlatformView
 
 VlcAndroidRenderer get playerAndroidRenderer => kPlayerDebugPlatformView
     ? VlcAndroidRenderer.platformView
+    : PlayerUnderlay.available
+    ? VlcAndroidRenderer.underlay
     : VlcPlayerConfig.defaultAndroidRenderer;
+
+/// Whether video can be shown on the display hardware's own surfaces behind
+/// Flutter's: on televisions, where the activity offers it (MainActivity).
+abstract final class PlayerUnderlay {
+  static bool available = false;
+
+  static Future<void> detect() async {
+    available = await VlcPlayer.underlayAvailable();
+  }
+}
 
 Color get playerScaffoldColor =>
     kPlayerDebugColors ? const Color(0xFFFF00FF) : Colors.black;

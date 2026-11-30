@@ -576,6 +576,15 @@ class AppLocalizationsHr extends AppLocalizations {
   String get playNow => 'Gledaj sada';
 
   @override
+  String get caughtUp => 'Caught up';
+
+  @override
+  String get newEpisode => 'New episode';
+
+  @override
+  String get noNewEpisodeYet => 'No new episode yet';
+
+  @override
   String get upNext => 'Slijedi';
 
   @override

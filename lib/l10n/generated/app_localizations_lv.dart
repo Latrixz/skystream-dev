@@ -582,6 +582,15 @@ class AppLocalizationsLv extends AppLocalizations {
   String get playNow => 'Atskaņot tūlīt';
 
   @override
+  String get caughtUp => 'Caught up';
+
+  @override
+  String get newEpisode => 'New episode';
+
+  @override
+  String get noNewEpisodeYet => 'No new episode yet';
+
+  @override
   String get upNext => 'Tālāk';
 
   @override

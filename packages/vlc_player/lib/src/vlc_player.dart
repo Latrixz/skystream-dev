@@ -59,6 +59,22 @@ class VlcPlayer extends StatefulWidget {
   /// in [State.initState] because switching it means tearing the engine down.
   final VlcAndroidRenderer androidRenderer;
 
+  /// Whether the host activity offers a place behind Flutter's surface for
+  /// [VlcAndroidRenderer.underlay].
+  static Future<bool> underlayAvailable() async {
+    if (defaultTargetPlatform != TargetPlatform.android) return false;
+    try {
+      return await const MethodChannel('vlc_player').invokeMethod<bool>(
+            'underlayAvailable',
+          ) ??
+          false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
   @override
   State<VlcPlayer> createState() => _VlcPlayerState();
 }
@@ -218,6 +234,38 @@ class _VlcPlayerState extends State<VlcPlayer> {
             return const Center(child: CircularProgressIndicator());
           },
         ),
+      );
+    }
+
+    if (defaultTargetPlatform == TargetPlatform.android &&
+        widget.androidRenderer == VlcAndroidRenderer.underlay) {
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          // Only the view's life is Flutter's: the video is behind.
+          Positioned(
+            left: 0,
+            top: 0,
+            width: 1,
+            height: 1,
+            child: _excludeFromFocus(
+              AndroidView(
+                key: ValueKey<String>(_platformViewKey),
+                viewType: _viewType,
+                creationParams: <String, Object?>{
+                  'options': widget.controller.options,
+                  'fit': widget.fit.name,
+                  'underlay': true,
+                },
+                creationParamsCodec: const StandardMessageCodec(),
+                onPlatformViewCreated: _handlePlatformViewCreated,
+              ),
+            ),
+          ),
+          const IgnorePointer(
+            child: CustomPaint(painter: _HolePainter(), size: Size.infinite),
+          ),
+        ],
       );
     }
 
@@ -457,4 +505,21 @@ class _VlcPlayerState extends State<VlcPlayer> {
       ),
     );
   }
+}
+
+/// Clears everything Flutter has painted below, for the video behind its
+/// surface to show through.
+class _HolePainter extends CustomPainter {
+  const _HolePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(Offset.zero & size, Paint()..blendMode = BlendMode.clear);
+  }
+
+  @override
+  bool shouldRepaint(_HolePainter oldDelegate) => false;
+
+  @override
+  bool hitTest(Offset position) => false;
 }

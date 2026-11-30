@@ -128,6 +128,29 @@ void main() {
       expect(recorder.isCompleted, isFalse);
     });
 
+    test('the write that finishes an episode is not held back', () {
+      // Held to the 5% rate limit, it came after Continue Watching had moved
+      // on at 90%, and pointed it back at the finished episode.
+      final stub = _StubHistory();
+      final recorder = PlaybackProgressRecorder(
+        read: <T>(_) => stub as T,
+        item: MultimediaItem(
+          title: 'T',
+          url: 'https://example.com/t',
+          posterUrl: '',
+          contentType: MultimediaContentType.series,
+        ),
+        episode: null,
+        videoUrl: 'https://example.com/t',
+        token: 1,
+      );
+      expect(recorder.record(sample(3200000, 3600000)), isTrue); // 88.9%
+      expect(recorder.record(sample(3241000, 3600000)), isTrue); // 90.0%
+      expect(recorder.record(sample(3420000, 3600000)), isFalse); // 95%
+      expect(recorder.record(sample(3420000, 3600000), force: true), isFalse);
+      expect(stub.writes, 2);
+    });
+
     test('a rewind back below the line reopens the latch', () {
       // The latch stops a finished episode's row being written back over the
       // roll-forward. It must not also mean "this session never writes again":

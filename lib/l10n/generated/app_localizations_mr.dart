@@ -574,6 +574,15 @@ class AppLocalizationsMr extends AppLocalizations {
   String get playNow => 'आत्ता पहा';
 
   @override
+  String get caughtUp => 'Caught up';
+
+  @override
+  String get newEpisode => 'New episode';
+
+  @override
+  String get noNewEpisodeYet => 'No new episode yet';
+
+  @override
   String get upNext => 'पुढे';
 
   @override

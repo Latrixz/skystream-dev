@@ -579,6 +579,15 @@ class AppLocalizationsNl extends AppLocalizations {
   String get playNow => 'Nu afspelen';
 
   @override
+  String get caughtUp => 'Caught up';
+
+  @override
+  String get newEpisode => 'New episode';
+
+  @override
+  String get noNewEpisodeYet => 'No new episode yet';
+
+  @override
   String get upNext => 'Hierna';
 
   @override

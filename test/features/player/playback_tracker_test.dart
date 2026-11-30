@@ -289,10 +289,39 @@ void main() {
       expect(history.removed, isEmpty);
     });
 
-    test('drops the series only once the last episode is located', () {
-      complete(trackerFor(series, episode: episodes.last));
+    test('drops an ended series only once the last episode is located', () {
+      complete(
+        trackerFor(
+          series.copyWith(status: ShowStatus.completed),
+          episode: episodes.last,
+        ),
+      );
       expect(history.savedEpisodeUrls, isEmpty);
       expect(history.removed, <String>['https://ex/show']);
+    });
+
+    test('a series that may have more to come stays, caught up', () {
+      for (final status in [ShowStatus.ongoing, ShowStatus.unknown]) {
+        history = _RecordingHistory();
+        complete(
+          trackerFor(series.copyWith(status: status), episode: episodes.last),
+        );
+        expect(history.savedEpisodeUrls, <String>['https://ex/e2']);
+        expect(history.removed, isEmpty);
+      }
+    });
+
+    test('so does one called completed with an episode still to air', () {
+      complete(
+        trackerFor(
+          series.copyWith(
+            status: ShowStatus.completed,
+            nextAiring: NextAiring(episode: 3, unixTime: 4102444800),
+          ),
+          episode: episodes.last,
+        ),
+      );
+      expect(history.removed, isEmpty);
     });
 
     test('an unlocatable episode makes no claim about the series', () {

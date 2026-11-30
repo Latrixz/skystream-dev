@@ -582,6 +582,15 @@ class AppLocalizationsKn extends AppLocalizations {
   String get playNow => 'ಈಗಲೇ ಪ್ಲೇ ಮಾಡಿ';
 
   @override
+  String get caughtUp => 'ಎಲ್ಲವನ್ನೂ ನೋಡಲಾಗಿದೆ';
+
+  @override
+  String get newEpisode => 'ಹೊಸ ಸಂಚಿಕೆ';
+
+  @override
+  String get noNewEpisodeYet => 'ಇನ್ನೂ ಹೊಸ ಸಂಚಿಕೆ ಇಲ್ಲ';
+
+  @override
   String get upNext => 'ಮುಂದೆ';
 
   @override

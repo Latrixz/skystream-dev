@@ -580,6 +580,15 @@ class AppLocalizationsMl extends AppLocalizations {
   String get playNow => 'ഇപ്പോൾ പ്ലേ ചെയ്യുക';
 
   @override
+  String get caughtUp => 'Caught up';
+
+  @override
+  String get newEpisode => 'New episode';
+
+  @override
+  String get noNewEpisodeYet => 'No new episode yet';
+
+  @override
   String get upNext => 'അടുത്തത്';
 
   @override

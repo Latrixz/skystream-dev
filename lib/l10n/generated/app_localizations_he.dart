@@ -572,6 +572,15 @@ class AppLocalizationsHe extends AppLocalizations {
   String get playNow => 'נגן עכשיו';
 
   @override
+  String get caughtUp => 'Caught up';
+
+  @override
+  String get newEpisode => 'New episode';
+
+  @override
+  String get noNewEpisodeYet => 'No new episode yet';
+
+  @override
   String get upNext => 'הבא בתור';
 
   @override

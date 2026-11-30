@@ -17,6 +17,7 @@ import 'package:skystream/core/utils/responsive_breakpoints.dart';
 
 import 'package:skystream/shared/widgets/custom_widgets.dart';
 
+import '../../library/presentation/history_provider.dart';
 import '../../library/presentation/library_provider.dart';
 import '../../library/presentation/library_state.dart';
 
@@ -99,6 +100,22 @@ class _DetailsScreenState extends ConsumerState<DetailsScreen> {
       _didTriggerAutoPlay = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!context.mounted) return;
+        // Caught up, and nothing new has come out: the page, not the same
+        // episode from the start again.
+        if (caughtUpOn(
+          ref.read(watchHistoryProvider),
+          widget.item.url,
+          nextState.targetEpisode,
+        )) {
+          ref
+              .read(notificationServiceProvider)
+              .showInfo(
+                AppLocalizations.of(context)!.noNewEpisodeYet,
+                title: item.title,
+                icon: Icons.schedule_rounded,
+              );
+          return;
+        }
         ref
             .read(detailsControllerProvider(widget.item.url).notifier)
             .handlePlayPress(context, item);

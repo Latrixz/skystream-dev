@@ -61,6 +61,10 @@ class VlcPlayerPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Activity
             createTexturePlayer(call, result)
             return
         }
+        if (call.method == "underlayAvailable") {
+            result.success(VlcUnderlay.host != null)
+            return
+        }
         // Ahead of the guard too: the device's volume and brightness name no
         // player.
         if (handleDevice(call, result)) {

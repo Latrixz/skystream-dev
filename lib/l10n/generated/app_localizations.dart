@@ -1209,6 +1209,24 @@ abstract class AppLocalizations {
   /// **'Play Now'**
   String get playNow;
 
+  /// No description provided for @caughtUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Caught up'**
+  String get caughtUp;
+
+  /// No description provided for @newEpisode.
+  ///
+  /// In en, this message translates to:
+  /// **'New episode'**
+  String get newEpisode;
+
+  /// No description provided for @noNewEpisodeYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No new episode yet'**
+  String get noNewEpisodeYet;
+
   /// No description provided for @upNext.
   ///
   /// In en, this message translates to:

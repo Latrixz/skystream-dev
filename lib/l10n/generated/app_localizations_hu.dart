@@ -578,6 +578,15 @@ class AppLocalizationsHu extends AppLocalizations {
   String get playNow => 'Lejátszás most';
 
   @override
+  String get caughtUp => 'Caught up';
+
+  @override
+  String get newEpisode => 'New episode';
+
+  @override
+  String get noNewEpisodeYet => 'No new episode yet';
+
+  @override
   String get upNext => 'Következik';
 
   @override

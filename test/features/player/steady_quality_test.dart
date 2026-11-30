@@ -8,9 +8,8 @@ void main() {
   test('given up at the third stall in two minutes, once', () {
     final q = SteadyQuality();
     bool stall(int s) {
-      final gaveUp = q.sample(stalled: true, now: at(s));
-      q.sample(stalled: false, now: at(s + 1));
-      return gaveUp;
+      q.sample(stalled: true, now: at(s));
+      return q.sample(stalled: false, now: at(s + 2));
     }
 
     expect(stall(0), isFalse);
@@ -20,6 +19,17 @@ void main() {
     expect(q.steady, isFalse);
     expect(stall(61), isFalse);
     q.reset();
+    expect(q.steady, isTrue);
+  });
+
+  test('not for moments a busy device was late to hear from its player', () {
+    final q = SteadyQuality();
+    for (var i = 0; i < 20; i++) {
+      final began = t0.add(Duration(milliseconds: 3000 * i));
+      q.sample(stalled: true, now: began);
+      final ended = began.add(const Duration(milliseconds: 900));
+      expect(q.sample(stalled: false, now: ended), isFalse);
+    }
     expect(q.steady, isTrue);
   });
 

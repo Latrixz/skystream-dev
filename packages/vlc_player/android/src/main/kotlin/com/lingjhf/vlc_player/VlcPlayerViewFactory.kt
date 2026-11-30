@@ -12,13 +12,14 @@ internal class VlcPlayerViewFactory(
     private val onDispose: (Long, VlcPlayerPlatformView) -> Unit,
 ) : PlatformViewFactory(StandardMessageCodec.INSTANCE) {
     override fun create(viewContext: Context, viewId: Int, args: Any?): PlatformView {
+        val underlay = VlcUnderlay.host.takeIf { (args as? Map<*, *>)?.get("underlay") == true }
         val view = VlcPlayerPlatformView(
             viewContext,
             messenger,
             viewId.toLong(),
             readVlcOptions((args as? Map<*, *>)?.get("options")),
             readFit(args),
-            VlcRenderTarget.VideoLayout(viewContext),
+            VlcRenderTarget.VideoLayout(underlay?.context ?: viewContext, underlay),
             onDispose,
         )
         onCreate(viewId.toLong(), view)

@@ -567,6 +567,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get playNow => '지금 재생하기';
 
   @override
+  String get caughtUp => 'Caught up';
+
+  @override
+  String get newEpisode => 'New episode';
+
+  @override
+  String get noNewEpisodeYet => 'No new episode yet';
+
+  @override
   String get upNext => '다음 화';
 
   @override

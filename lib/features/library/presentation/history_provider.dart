@@ -132,3 +132,18 @@ String historyTitleKey(String title) {
   );
   return key.isEmpty ? title : key;
 }
+
+/// Whether the show at [url] is caught up and [episode] is the one it was
+/// caught up on.
+bool caughtUpOn(List<HistoryItem> history, String url, Episode? episode) {
+  if (episode == null) return false;
+  for (final h in history) {
+    if (h.item.url != url) continue;
+    if (!h.caughtUp) return false;
+    return h.lastEpisodeUrl == episode.url ||
+        (episode.episode > 0 &&
+            h.season == episode.season &&
+            h.episode == episode.episode);
+  }
+  return false;
+}

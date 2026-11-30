@@ -305,7 +305,7 @@ internal class VlcPlayerPlatformView(
         eventChannel.setStreamHandler(streamHandler)
     }
 
-    override fun getView(): View? = videoLayouts?.container
+    override fun getView(): View? = videoLayouts?.placed
 
     fun setSource(
         uri: String,
@@ -949,6 +949,8 @@ internal class VlcPlayerPlatformView(
             is VlcRenderTarget.VideoLayout -> {
                 target.container.removeOnAttachStateChangeListener(attachStateListener)
                 target.container.removeOnLayoutChangeListener(layoutChangeListener)
+                // As Flutter has already done with a platform view's.
+                target.remove()
             }
             is VlcRenderTarget.Texture -> target.producer.setCallback(null)
         }
@@ -1287,7 +1289,12 @@ internal class VlcPlayerPlatformView(
                     return
                 }
                 releaseViews()
-                mediaPlayer.attachViews(layout, null, false, true)
+                // Behind Flutter, a surface rather than a TextureView. No
+                // surface for subtitles: given one, libVLC hands MediaCodec's
+                // buffers to the video's itself, and on a Mi Box 4 (Amlogic
+                // S905X) the decoder stopped after ten of them. Without, it
+                // draws both with the GPU, once.
+                mediaPlayer.attachViews(layout, null, false, !target.isUnderlay)
                 mediaPlayer.setVideoScale(videoScale)
                 watchFirstPicture(mediaPlayer, layout)
             }

@@ -2,6 +2,7 @@ package com.lingjhf.vlc_player
 
 import android.content.Context
 import android.graphics.Color
+import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import io.flutter.view.TextureRegistry
@@ -29,9 +30,31 @@ internal sealed interface VlcRenderTarget {
      * player gets a layout of its own (FORK.md 29). [container] stacks them,
      * with the held picture over them.
      */
-    class VideoLayout(private val context: Context) : VlcRenderTarget {
-        /** The platform view's view. */
-        val container = FrameLayout(context).apply { setBackgroundColor(Color.BLACK) }
+    class VideoLayout(private val context: Context, private val underlay: FrameLayout? = null) : VlcRenderTarget {
+        /** The video is on surfaces behind Flutter's: see [VlcUnderlay]. */
+        val isUnderlay: Boolean get() = underlay != null
+
+        /** The platform view's view, or the one behind Flutter's. */
+        val container = FrameLayout(context).apply {
+            // Behind Flutter the window is above the video: nothing of its own.
+            if (underlay == null) setBackgroundColor(Color.BLACK)
+        }
+
+        init {
+            underlay?.addView(
+                container,
+                0,
+                FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
+            )
+        }
+
+        /** What Flutter places: an empty view where the video is behind it. */
+        val placed: View = if (underlay == null) container else View(context)
+
+        /** Takes the video's views away, where Flutter doesn't. */
+        fun remove() {
+            underlay?.removeView(container)
+        }
 
         /** A layout for a new player, under every other one until its first picture. */
         fun newLayout(): VLCVideoLayout {

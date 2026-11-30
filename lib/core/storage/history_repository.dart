@@ -16,6 +16,12 @@ class HistoryItem {
   final String? episodePosterUrl;
   final int timestamp;
 
+  /// The newest episode out is finished, and the show may have more to come.
+  final bool caughtUp;
+
+  /// The episode it points at came out since the show was last watched.
+  final bool newEpisode;
+
   HistoryItem({
     required this.item,
     required this.position,
@@ -27,6 +33,8 @@ class HistoryItem {
     this.episodeTitle,
     this.episodePosterUrl,
     required this.timestamp,
+    this.caughtUp = false,
+    this.newEpisode = false,
   });
 
   double get progress => duration > 0 ? position / duration : 0;
@@ -50,6 +58,7 @@ class HistoryItem {
         source: map['source'] as String?,
         addonUrl: map['addonUrl'] as String?,
         addonType: map['addonType'] as String?,
+        status: ShowStatus.values.asNameMap()[map['status']] ?? ShowStatus.unknown,
       ),
       position: (map['position'] as int?) ?? 0,
       duration: (map['duration'] as int?) ?? 0,
@@ -60,6 +69,8 @@ class HistoryItem {
       episodeTitle: map['episodeTitle'] as String?,
       episodePosterUrl: map['episodePosterUrl'] as String?,
       timestamp: (map['timestamp'] as int?) ?? 0,
+      caughtUp: map['caughtUp'] == true,
+      newEpisode: map['newEpisode'] == true,
     );
   }
 }
@@ -101,6 +112,9 @@ class HistoryRepository {
   Future<void> removeFromHistory(String url) async {
     await _storageService.removeFromHistory(url);
   }
+
+  Future<void> markNewEpisode(String url) =>
+      _storageService.markNewEpisode(url);
 
   Future<void> updateHistoryItemTimestampAndPosition(
     HistoryItem item,

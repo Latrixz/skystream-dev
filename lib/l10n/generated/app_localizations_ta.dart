@@ -580,6 +580,15 @@ class AppLocalizationsTa extends AppLocalizations {
   String get playNow => 'இப்போது பிளே செய்';
 
   @override
+  String get caughtUp => 'Caught up';
+
+  @override
+  String get newEpisode => 'New episode';
+
+  @override
+  String get noNewEpisodeYet => 'No new episode yet';
+
+  @override
   String get upNext => 'அடுத்து';
 
   @override

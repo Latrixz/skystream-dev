@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import '../../../shared/perf/lite_graphics.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'home_provider.dart';
 import 'home_state.dart';
@@ -57,6 +58,7 @@ import 'dart:math' as math;
 
 import 'package:skystream/features/sync/cloud_sync.dart';
 
+import '../domain/new_episode_check.dart';
 import 'widgets/dashboard_header_bar.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -84,6 +86,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
+    // After the sources have loaded and the page is up; then as the app stays
+    // open. The check itself keeps to each show's own interval.
+    _newEpisodes = Timer(const Duration(seconds: 25), () {
+      _checkNewEpisodes();
+      _newEpisodes = Timer.periodic(
+        const Duration(minutes: 30),
+        (_) => _checkNewEpisodes(),
+      );
+    });
+  }
+
+  Timer? _newEpisodes;
+
+  void _checkNewEpisodes() {
+    if (!mounted || !ref.read(generalSettingsProvider).watchHistoryEnabled) {
+      return;
+    }
+    unawaited(
+      ref
+          .read(newEpisodeCheckProvider)
+          .run(
+            busy: () => !mounted || playerRouteIsOnTop(GoRouter.of(context)),
+          ),
+    );
   }
 
   bool _isWidescreenForScroll() {
@@ -115,6 +141,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   @override
   void dispose() {
+    _newEpisodes?.cancel();
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     _appBarOpacityNotifier.dispose();
@@ -127,7 +154,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   Widget build(BuildContext context) {
     super.build(context);
     final homeDataAsync = ref.watch(homeDataProvider);
-    final history = ref.watch(watchHistoryProvider);
+    final now = DateTime.now();
+    final history = [
+      for (final h in ref.watch(watchHistoryProvider))
+        if (showsInContinueWatching(h, now)) h,
+    ];
     final syncedProgressAsync = ref.watch(syncedProgressProvider);
     final generalSettings = ref.watch(generalSettingsProvider);
     final l10n = AppLocalizations.of(context)!;

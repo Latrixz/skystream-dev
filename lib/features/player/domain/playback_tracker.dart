@@ -33,6 +33,7 @@ import '../../../core/logger/app_logger.dart';
 import '../../../core/storage/episode_watch_repository.dart';
 import '../../library/presentation/history_provider.dart';
 import '../../tracking/data/sync_manager.dart';
+import 'caught_up.dart';
 import 'episode_navigator.dart';
 import 'playback_progress.dart';
 import 'stream_resolver.dart' show ProviderReader;
@@ -224,12 +225,41 @@ class PlaybackTracker {
       );
       final next = lookup.next;
       if (next != null) {
-        rollForwardHistory(read: read, item: item, next: next);
+        unawaited(
+          rollForwardHistory(read: read, item: item, next: next).catchError((
+            Object e,
+          ) {
+            talker.error('Failed to move on in history', e);
+          }),
+        );
         return;
       }
       // Not located in the list means "don't know", not "the series ended".
       // The delete below cascades across every per-episode row for this title.
       if (!lookup.isFinalEpisode) return;
+      // The newest episode out isn't the end of a show that may have more: it
+      // stays, where it is, caught up (storage marks it, see isCaughtUp).
+      if (!showHasEnded(item)) {
+        final sample = _lastGood;
+        if (sample == null) return;
+        unawaited(
+          read(watchHistoryProvider.notifier)
+              .saveProgress(
+                item.copyWith(provider: item.provider ?? 'Unknown'),
+                sample.position.inMilliseconds,
+                sample.duration.inMilliseconds,
+                lastEpisodeUrl: currentEpisode?.url ?? videoUrl,
+                season: currentEpisode?.season,
+                episode: currentEpisode?.episode,
+                episodeTitle: currentEpisode?.name,
+                episodePosterUrl: currentEpisode?.posterUrl,
+              )
+              .catchError((Object e) {
+                talker.error('Failed to keep the caught-up show', e);
+              }),
+        );
+        return;
+      }
     }
 
     unawaited(

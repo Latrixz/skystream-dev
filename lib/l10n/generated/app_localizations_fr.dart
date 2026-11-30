@@ -581,6 +581,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get playNow => 'Lire maintenant';
 
   @override
+  String get caughtUp => 'Caught up';
+
+  @override
+  String get newEpisode => 'New episode';
+
+  @override
+  String get noNewEpisodeYet => 'No new episode yet';
+
+  @override
   String get upNext => 'À suivre';
 
   @override

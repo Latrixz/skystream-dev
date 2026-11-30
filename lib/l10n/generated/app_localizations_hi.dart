@@ -576,6 +576,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get playNow => 'अभी चलाएं';
 
   @override
+  String get caughtUp => 'सब देख लिया';
+
+  @override
+  String get newEpisode => 'नया एपिसोड';
+
+  @override
+  String get noNewEpisodeYet => 'अभी कोई नया एपिसोड नहीं';
+
+  @override
   String get upNext => 'आगे';
 
   @override

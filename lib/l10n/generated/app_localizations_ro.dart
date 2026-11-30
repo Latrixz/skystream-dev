@@ -580,6 +580,15 @@ class AppLocalizationsRo extends AppLocalizations {
   String get playNow => 'Redă acum';
 
   @override
+  String get caughtUp => 'Caught up';
+
+  @override
+  String get newEpisode => 'New episode';
+
+  @override
+  String get noNewEpisodeYet => 'No new episode yet';
+
+  @override
   String get upNext => 'Urmează';
 
   @override

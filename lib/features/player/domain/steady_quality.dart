@@ -9,18 +9,26 @@ class SteadyQuality {
   static const int limit = 3;
   static const Duration within = Duration(minutes: 2);
 
+  /// How long a stall lasts to count. A slow television too busy to hear from
+  /// its player for a second reads as stalled for as long as it takes to hear.
+  static const Duration real = Duration(milliseconds: 1500);
+
   bool _steady = true;
-  bool _stalled = false;
+  DateTime? _since;
   final List<DateTime> _stalls = [];
 
   bool get steady => _steady;
 
   /// Takes whether playback stands [stalled] for want of data. True once, when
-  /// it has so often that one quality is given up.
+  /// it has so often that one quality is given up: as the last one ends.
   bool sample({required bool stalled, required DateTime now}) {
-    final began = stalled && !_stalled;
-    _stalled = stalled;
-    if (!began || !_steady) return false;
+    if (stalled) {
+      _since ??= now;
+      return false;
+    }
+    final since = _since;
+    _since = null;
+    if (since == null || now.difference(since) < real || !_steady) return false;
     _stalls
       ..removeWhere((at) => now.difference(at) > within)
       ..add(now);
@@ -32,7 +40,7 @@ class SteadyQuality {
   /// Another title or source: judged by itself.
   void reset() {
     _steady = true;
-    _stalled = false;
+    _since = null;
     _stalls.clear();
   }
 }

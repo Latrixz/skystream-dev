@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import 'shared/perf/lite_graphics.dart';
 
+import 'features/player/presentation/player_debug_flags.dart';
 import 'features/player/presentation/player_debug_flags.dart'
     show kPlayerRepaintRainbow;
 
@@ -146,6 +147,9 @@ void main() async {
   // Light graphics, decided before the first frame: widgets built earlier
   // (the home banner) would keep their heavy effects. See lite_graphics.dart.
   await LiteGraphics.init();
+
+  // Where the player's video goes, before any player is made.
+  if (Platform.isAndroid) await PlayerUnderlay.detect();
 
   // AppRoot opens storage and then builds the app's ProviderScope, which the
   // rule cannot see through.

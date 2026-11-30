@@ -579,6 +579,15 @@ class AppLocalizationsEl extends AppLocalizations {
   String get playNow => 'Προβολή τώρα';
 
   @override
+  String get caughtUp => 'Caught up';
+
+  @override
+  String get newEpisode => 'New episode';
+
+  @override
+  String get noNewEpisodeYet => 'No new episode yet';
+
+  @override
   String get upNext => 'Ακολουθεί';
 
   @override

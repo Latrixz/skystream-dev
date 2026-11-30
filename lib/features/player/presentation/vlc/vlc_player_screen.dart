@@ -1498,6 +1498,7 @@ class _VlcPlayerScreenState extends ConsumerState<VlcPlayerScreen>
     bool autoPlay = true,
     String status = '',
   }) async {
+    if (reason != 'first') talker.info('Playback: reopening ($reason)');
     final resolved = _resolved;
     if (resolved == null || _disposed) return;
     if (index < 0 || index >= resolved.streams.length) {
